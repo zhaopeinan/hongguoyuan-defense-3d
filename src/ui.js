@@ -1814,7 +1814,7 @@ export class UI {
     const data = this.lastResult;
     const text = data
       ? `我在《红果园保卫战》守住了 ${data.wavesCleared}/${data.totalWaves} 波，击败 ${data.kills} 个敌人，获得 ${data.coinsEarned} 银杏币。`
-      : '红果园保卫战 · 北京交通大学 3D 校园塔防';
+      : '红果园保卫战 · 3D 校园塔防';
     try {
       if (navigator.share) {
         await navigator.share({ title: '红果园保卫战', text });

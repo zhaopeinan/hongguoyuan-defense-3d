@@ -1383,7 +1383,7 @@ export function buildWorld(scene, { mobile = false } = {}) {
   gate.add(gateLeft, gateRight);
   gate.add(body(0.75, 0.4, 4.7, mats.brickDark, 0, 2.7, 0));
   gate.add(body(0.4, 0.22, 5.1, mats.roofDark, 0, 2.98, 0));
-  const gateSignTex = makeLabelTexture('北京交通大学', {
+  const gateSignTex = makeLabelTexture('红果园', {
     width: 1024,
     height: 300,
     background: 'rgba(20,64,102,0.97)',
