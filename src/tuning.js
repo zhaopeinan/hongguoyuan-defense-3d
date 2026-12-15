@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '16.1.0',
+  version: '16.2.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -504,6 +504,17 @@ export const LEGENDS = [
         { type: 'medic', count: 1, gap: 1, delay: 12 },
       ] },
     ],
+  },
+  {
+    id: 'xueyuan',
+    name: '学苑路 · 广播体操',
+    mapId: 'xueyuan',
+    theme: 'spring',
+    difficulty: 'normal',
+    modifier: 'midterm',
+    boss: 'graduation',
+    reward: 4,
+    blurb: '校园广播与断网路由混编：优先击破增益源，别让队伍越跑越快。',
   },
 ];
 
@@ -1247,6 +1258,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 12, text: '耐久不低于 12' },
     { type: 'useTowerType', value: 'lab', text: '建造至少 1 座实验室塔' },
   ],
+  xueyuan: [
+    { type: 'survive', text: '守住学苑路' },
+    { type: 'hp', value: 13, text: '耐久不低于 13' },
+    { type: 'noTowerType', value: 'signal', text: '不建造信号塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1264,6 +1280,7 @@ export const LEVEL_WAVE_PROFILES = {
   finale: { tag: '毕业设计', hpMul: 1.15, replace: {}, extra: { 7: [{ type: 'smog', count: 4, gap: 1.4, delay: 4 }, { type: 'delivery', count: 2, gap: 2.2, delay: 9 }] } },
   duckfog: { tag: '明湖雾夜', hpMul: 1.05, replace: { paper: 'smog' }, extra: { 5: [{ type: 'smog', count: 3, gap: 1.8, delay: 6 }] } },
   bossrush: { tag: '期末加时赛', hpMul: 1.0, replace: {}, extra: {} },
+  xueyuan: { tag: '晨跑广播', hpMul: 1.0, replace: {}, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 6 }], 8: [{ type: 'jammer', count: 1, gap: 1, delay: 7 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1282,7 +1299,7 @@ export const ACHIEVEMENTS = [
   { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次 Boss 阶段转换', kind: 'bossPhases', threshold: 3 },
   { id: 'drone_hunter', name: '空域管制', desc: '累计击落 20 架航拍无人机', kind: 'droneKills', threshold: 20 },
   { id: 'lab_master', name: '连锁反应', desc: '用实验室塔击败 40 个敌人', kind: 'labKills', threshold: 40 },
-  { id: 'all_legends', name: '传说收集者', desc: '通关全部 9 个校园传说', kind: 'legendStars', threshold: 9 },
+  { id: 'all_legends', name: '传说收集者', desc: '通关全部 10 个校园传说', kind: 'legendStars', threshold: 10 },
   { id: 'boss_rush', name: '加时赛冠军', desc: '通关期末加时赛', kind: 'bossRushWins', threshold: 1 },
   { id: 'medic_hunter', name: '补给拦截', desc: '累计拦截 10 辆医疗补给车', kind: 'medicKills', threshold: 10 },
   { id: 'daily_one', name: '今日事今日毕', desc: '完成 1 次每日挑战', kind: 'challenges', threshold: 1 },
@@ -1305,6 +1322,7 @@ export const LEVEL_ELITES = {
   sports: { wave: 8, name: '校庆冲刺', groups: [{ type: 'early', count: 12, gap: 0.5, delay: 2 }, { type: 'train', count: 4, gap: 0.8, delay: 8 }] },
   finale: { wave: 8, name: '答辩风暴', groups: [{ type: 'plagiarism', count: 1, gap: 1, delay: 3 }, { type: 'paper', count: 4, gap: 1.5, delay: 7 }] },
   duckfog: { wave: 8, name: '雾夜车流', groups: [{ type: 'train', count: 8, gap: 0.65, delay: 2 }, { type: 'smog', count: 4, gap: 1.4, delay: 7 }] },
+  xueyuan: { wave: 8, name: '广播体操', groups: [{ type: 'speaker', count: 1, gap: 1, delay: 2 }, { type: 'jammer', count: 1, gap: 1, delay: 7 }] },
 };
 
 export const TIPS = [

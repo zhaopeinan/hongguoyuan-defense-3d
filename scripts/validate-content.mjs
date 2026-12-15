@@ -79,7 +79,7 @@ for (const achievement of ACHIEVEMENTS) {
   if (!(achievement.threshold > 0)) warn(`achievement ${achievement.id} threshold invalid`);
 }
 
-if (LEGENDS.length !== 9) warn(`LEGENDS should contain 9 levels, got ${LEGENDS.length}`);
+if (LEGENDS.length < 9) warn(`LEGENDS should contain at least 9 levels, got ${LEGENDS.length}`);
 const legendIds = new Set();
 for (const level of LEGENDS) {
   if (legendIds.has(level.id)) warn(`legend ${level.id} duplicate id`);
