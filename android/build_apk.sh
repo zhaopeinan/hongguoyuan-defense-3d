@@ -86,6 +86,20 @@ echo "== dexing =="
 echo "== adding classes.dex =="
 (cd "$BUILD/dex" && zip -q "$BUILD/app-unsigned.apk" classes.dex)
 
+# Java-only APK: add small ABI marker libraries so TapTap and other stores
+# recognise the package as supporting arm64-v8a / armeabi-v7a / x86 / x86_64.
+# The libraries are never loaded; they only carry the ELF machine type.
+echo "== adding ABI markers =="
+for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+  mkdir -p "$BUILD/lib/$abi"
+  cp "$BUILD_TOOLS/renderscript/lib/packaged/$abi/librsjni.so" "$BUILD/lib/$abi/libhgyabi.so"
+done
+(cd "$BUILD" && zip -q "$BUILD/app-unsigned.apk" \
+  lib/arm64-v8a/libhgyabi.so \
+  lib/armeabi-v7a/libhgyabi.so \
+  lib/x86/libhgyabi.so \
+  lib/x86_64/libhgyabi.so)
+
 echo "== aligning =="
 "$BUILD_TOOLS/zipalign" -f -p 4 \
   "$BUILD/app-unsigned.apk" "$BUILD/app-aligned.apk"
