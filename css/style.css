@@ -6286,3 +6286,47 @@ body.reduce-motion *::after {
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
+
+/* Tutorial pacing: step dots, target highlight, deferred toasts. */
+.tutorial-coach-dots {
+  flex: none;
+  display: flex;
+  gap: 3px;
+}
+
+.tutorial-coach-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.tutorial-coach-dots i.done {
+  background: var(--gold);
+}
+
+.tutorial-coach-dots i.active {
+  background: var(--gold-light);
+  box-shadow: 0 0 6px rgba(232, 182, 76, 0.7);
+}
+
+body.tutorial-active .toasts {
+  top: calc(118px + var(--safe-top));
+}
+
+.tutorial-focus {
+  animation: tutorial-pulse 1.2s ease-in-out infinite;
+  outline: 2px solid rgba(232, 182, 76, 0.72);
+  outline-offset: 2px;
+}
+
+@keyframes tutorial-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(232, 182, 76, 0.45); }
+  50% { box-shadow: 0 0 0 7px rgba(232, 182, 76, 0); }
+}
+
+body.reduce-motion .tutorial-focus {
+  animation: none;
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}

@@ -1828,6 +1828,7 @@ export class Game {
     this.ui?.toast(`${def.name} 已就位`, 'good');
     this.world.setPadActive(pad, false);
     this.selectTower(tower);
+    if (this.tutorial) this.deselect();
     this.saveCheckpoint();
     this.ui?.sync(true);
     return true;
@@ -1870,6 +1871,7 @@ export class Game {
       gravity: 3,
     });
     this.ui?.toast(`${tower.def.name} 升至 Lv.${tower.level}`, 'good');
+    if (this.tutorial) this.deselect();
     this.rangeRing.scale.setScalar(tower.displayRange);
     this.rangeFill.scale.setScalar(tower.displayRange);
     this.saveCheckpoint();

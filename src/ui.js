@@ -186,7 +186,7 @@ export class UI {
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
       'heroSkillState', 'heroSkillRing', 'heroSkillIcon', 'heroUltimateBtn', 'heroUltimateName', 'heroUltimateState', 'heroUltimateRing', 'heroUltimateIcon', 'helpBtn', 'helpModal', 'helpTowers', 'helpEnemies',
       'targetModeLabel',
-      'tutorialCoach', 'tutorialCoachStep', 'tutorialCoachText', 'tutorialCoachSkip',
+      'tutorialCoach', 'tutorialCoachStep', 'tutorialCoachDots', 'tutorialCoachText', 'tutorialCoachSkip',
       'pauseModal', 'resumeBtn', 'pauseSettingsBtn', 'pauseHelpBtn', 'pausePhotoBtn', 'pauseRestartBtn', 'pauseExitBtn', 'pauseObjectives',
       'photoOverlay', 'photoShareBtn', 'photoSaveBtn', 'photoExitBtn',
       'settingsModal', 'masterVolume', 'masterVolumeValue', 'musicVolume',
@@ -1297,11 +1297,21 @@ export class UI {
     if (!coach) return;
     const active = Boolean(game.tutorial) && (game.phase === 'prep' || game.phase === 'wave') && !game.paused;
     coach.classList.toggle('hidden', !active);
-    if (!active) return;
+    document.body.classList.toggle('tutorial-active', active);
+    if (!active) {
+      this.el.startWaveBtn?.classList.remove('tutorial-focus');
+      this.el.upgradeBtn?.classList.remove('tutorial-focus');
+      this.el.towerCards?.querySelector('[data-type="ginkgo"]')?.classList.remove('tutorial-focus');
+      return;
+    }
     const towers = game.towers || [];
     const highestLevel = towers.reduce((max, tower) => Math.max(max, tower.level || 1), 0);
+    const buildOpen = !this.el.buildPanel.classList.contains('hidden');
+    const towerOpen = !this.el.towerPanel.classList.contains('hidden');
     let step = 1;
-    let text = '点击发光的圆形塔位，建造一座银杏塔';
+    let text = buildOpen
+      ? '在下方选择「银杏塔」，它能让敌人减速'
+      : '点击发光的圆形塔位，建造一座银杏塔';
     if (towers.length && game.phase === 'prep' && game.waveIndex === 0) {
       step = 2;
       text = '点击右下角「开始第 1 波」，敌人会沿道路走向思源楼';
@@ -1310,7 +1320,9 @@ export class UI {
       text = '守住第 1 波；银杏塔会减速敌人，给其他塔争取时间';
     } else if (towers.length && game.phase === 'prep' && highestLevel < 2) {
       step = 4;
-      text = '点击已建塔，再点「升级至 Lv.2」强化输出';
+      text = towerOpen
+        ? '点击「升级至 Lv.2」，强化银杏塔的输出与减速'
+        : '点击已建塔，再点「升级至 Lv.2」强化输出';
     } else if (towers.length && game.phase === 'prep') {
       step = 5;
       text = '点击「开始第 2 波」，守住最后一批敌人';
@@ -1318,10 +1330,17 @@ export class UI {
       step = 6;
       text = '最后一波，守住思源楼就完成教学';
     }
+    this.el.startWaveBtn.classList.toggle('tutorial-focus', step === 2 || step === 5);
+    this.el.upgradeBtn.classList.toggle('tutorial-focus', step === 4 && towerOpen);
+    this.el.towerCards.querySelector('[data-type="ginkgo"]')?.classList.toggle('tutorial-focus', step === 1 && buildOpen);
     const key = `${step}:${text}`;
     if (this.tutorialStepKey === key) return;
     this.tutorialStepKey = key;
     this.el.tutorialCoachStep.textContent = `${step} / 6`;
+    this.el.tutorialCoachDots.innerHTML = Array.from({ length: 6 }, (_, index) => {
+      const state = index + 1 < step ? 'done' : index + 1 === step ? 'active' : '';
+      return `<i class="${state}"></i>`;
+    }).join('');
     this.el.tutorialCoachText.textContent = text;
   }
 
@@ -1331,6 +1350,7 @@ export class UI {
     meta.tutorialLevelDone = true;
     saveMeta(meta);
     this.el.tutorialCoach.classList.add('hidden');
+    document.body.classList.remove('tutorial-active');
     this.exitToTitle();
   }
 
@@ -2111,6 +2131,7 @@ export class UI {
     this.el.pauseModal.classList.add('hidden');
     this.el.resultModal.classList.add('hidden');
     this.el.tutorialCoach?.classList.add('hidden');
+    document.body.classList.remove('tutorial-active');
     this.el.helpModal.classList.add('hidden');
     this.el.settingsModal.classList.add('hidden');
     this.el.campaignModal.classList.add('hidden');
@@ -2141,6 +2162,7 @@ export class UI {
     this.el.pauseModal.classList.add('hidden');
     this.el.resultModal.classList.add('hidden');
     this.el.tutorialCoach?.classList.add('hidden');
+    document.body.classList.remove('tutorial-active');
     this.el.helpModal.classList.add('hidden');
     this.el.settingsModal.classList.add('hidden');
     this.el.campaignModal.classList.add('hidden');
