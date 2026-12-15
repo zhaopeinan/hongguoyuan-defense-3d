@@ -76,6 +76,7 @@ export class Game {
     this.umbrellaHintShown = false;
     this.bellHintShown = false;
     this.windHintShown = false;
+    this.wardHintShown = false;
     this.buildGhost = null;
     this.buildGhostType = null;
     this.buildGhostPad = null;
@@ -377,6 +378,7 @@ export class Game {
     this.umbrellaHintShown = false;
     this.bellHintShown = false;
     this.windHintShown = false;
+    this.wardHintShown = false;
     this.ngPlus = ngPlus;
     this.eliteEvent = null;
     this.waves = tutorial
@@ -1129,7 +1131,10 @@ export class Game {
       tower.jamFactor = factor;
     }
 
-    for (const enemy of this.enemies) enemy.speedBonus = 0;
+    for (const enemy of this.enemies) {
+      enemy.speedBonus = 0;
+      enemy.wardFactor = 1;
+    }
     for (const speaker of this.enemies) {
       if (!speaker.alive || !speaker.type.hasteAura) continue;
       for (const enemy of this.enemies) {
@@ -1140,6 +1145,20 @@ export class Game {
         );
         if (distance <= speaker.type.hasteAura) {
           enemy.speedBonus = Math.max(enemy.speedBonus, speaker.type.hastePct || 0.18);
+        }
+      }
+    }
+
+    for (const ward of this.enemies) {
+      if (!ward.alive || !ward.type.wardAura) continue;
+      for (const enemy of this.enemies) {
+        if (!enemy.alive || enemy === ward) continue;
+        const distance = Math.hypot(
+          enemy.position.x - ward.position.x,
+          enemy.position.z - ward.position.z,
+        );
+        if (distance <= ward.type.wardAura) {
+          enemy.wardFactor = Math.min(enemy.wardFactor, 1 - (ward.type.wardPct || 0.2));
         }
       }
     }
@@ -1249,6 +1268,7 @@ export class Game {
       groups.push({ type: 'parcel', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.7, delay: 12 });
       groups.push({ type: 'bell', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.8, delay: 9 });
       groups.push({ type: 'wind', count: Math.min(8, 3 + tier), gap: 0.7, delay: 4 });
+      groups.push({ type: 'ward', count: Math.min(3, 1 + Math.floor(tier / 4)), gap: 1.8, delay: 11 });
     }
     if (tier >= 2) {
       groups.push({ type: 'jammer', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.6, delay: 6 });

@@ -915,6 +915,33 @@ function buildMorningWind() {
   return { group, anim: { leaves } };
 }
 
+function buildWardServer() {
+  const group = new THREE.Group();
+  const rackMat = material('wardRack', '#3d4d5c', { roughness: 0.7, metalness: 0.15 });
+  const panelMat = material('wardPanel', '#20303d', { roughness: 0.6 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: '#8fe3ff',
+    emissive: '#3fb6e8',
+    emissiveIntensity: 1.2,
+    toneMapped: false,
+  });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.0, 0.4), rackMat);
+  body.position.y = 0.68;
+  group.add(body);
+  for (let i = 0; i < 3; i++) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.2, 0.02), panelMat);
+    panel.position.set(0, 0.4 + i * 0.27, 0.21);
+    group.add(panel);
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 5), glowMat);
+    led.position.set(0.15, 0.44 + i * 0.27, 0.23);
+    group.add(led);
+  }
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.3, 6), rackMat);
+  top.position.y = 1.3;
+  group.add(top);
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -929,6 +956,7 @@ const builders = {
   parcel: buildParcel,
   bell: buildExamBell,
   wind: buildMorningWind,
+  ward: buildWardServer,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -1004,6 +1032,10 @@ export class Enemy {
     if (typeId === 'wind' && !this.game.windHintShown) {
       this.game.windHintShown = true;
       this.game.ui?.toast('晨跑风会越跑越快 · 尽早拦截', 'warn');
+    }
+    if (typeId === 'ward' && !this.game.wardHintShown) {
+      this.game.wardHintShown = true;
+      this.game.ui?.toast('选课系统正在减伤周围敌人 · 优先击破', 'warn');
     }
 
     this.container = new THREE.Group();
@@ -1552,6 +1584,9 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'ward') {
+      this.walk += dt * 2;
+      this.model.position.y = Math.sin(this.walk) * 0.02;
     } else if (typeId === 'wind') {
       this.walk += dt * 6;
       this.model.rotation.y += dt * 1.6;
@@ -1605,7 +1640,7 @@ export class Enemy {
     if (this.type.shield && this.slowTimer <= 0) armor = Math.max(armor, 0.5);
     armor = Math.min(0.75, armor);
     const markMultiplier = this.markTimer > 0 ? 1.25 : 1;
-    const actual = Math.max(1, amount * markMultiplier * (1 - armor));
+    const actual = Math.max(1, amount * markMultiplier * (1 - armor) * (this.wardFactor || 1));
     this.hp -= actual;
     this.hitFlash = 1;
     const appliedSlow = slow * (1 - (this.type.slowResist || 0));
