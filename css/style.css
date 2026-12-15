@@ -1584,8 +1584,8 @@ body.core-low .core-low-vignette {
 }
 
 .help-row .help-ico {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -1598,6 +1598,13 @@ body.core-low .core-low-vignette {
 .help-row .help-ico svg {
   width: 17px;
   height: 17px;
+}
+
+.help-row .help-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
 }
 
 .help-row b {

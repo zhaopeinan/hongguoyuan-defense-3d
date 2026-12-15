@@ -109,6 +109,10 @@ for (const viewport of viewports) {
     ['赶课身影', '瞌睡幽灵', '医疗补给车', '迷雾怪'].every((name) => helpEnemies.includes(name))
     && !['迟到生', '僵尸', '救护车', '保洁', '雾霾'].some((word) => helpEnemies.includes(word)),
     helpEnemies.slice(0, 120));
+  check('help bestiary has 3D thumbnails',
+    (await page.locator('#helpTowers img.help-thumb').count()) === 7
+    && (await page.locator('#helpEnemies img.help-thumb').count()) === 13);
+  check('help thumbnails loaded', await page.locator('#helpModal img.help-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.click('#helpModal [data-close="helpModal"]');
   await page.waitForTimeout(200);
 

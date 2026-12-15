@@ -247,13 +247,13 @@ export class UI {
   buildHelpLists() {
     this.el.helpTowers.innerHTML = Object.values(TOWER_TYPES).map((def) => `
       <div class="help-row" style="--accent:${def.accent}">
-        <span class="help-ico">${icon('tower-' + def.id)}</span>
+        <span class="help-ico"><img class="help-thumb" src="assets/image/thumbs/tower-${def.id}.png" alt=""></span>
         <b>${def.name}</b>
         <p>${def.tag} · ${def.desc}</p>
       </div>`).join('');
     this.el.helpEnemies.innerHTML = Object.values(ENEMY_TYPES).map((def) => `
       <div class="help-row" style="--accent:${def.boss ? '#e8a4d6' : '#c9bfae'}">
-        <span class="help-ico">${icon('enemy-' + def.id)}</span>
+        <span class="help-ico"><img class="help-thumb" src="assets/image/thumbs/enemy-${def.id}.png" alt=""></span>
         <b>${def.name}</b>
         <p>${def.blurb}</p>
       </div>`).join('');
