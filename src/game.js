@@ -331,10 +331,6 @@ export class Game {
     const ngPlus = Math.max(0, Math.floor(Number(options.ngPlus) || 0));
     const mapId = tutorial ? 'siyuan' : options.mapId || level?.mapId || chapter?.mapId || 'siyuan';
     const meta = loadMeta();
-    if (tutorial) {
-      meta.tutorialDone = true;
-      saveMeta(meta);
-    }
     clearSavedRun();
     this.clearEntities();
     this.mapId = mapId;

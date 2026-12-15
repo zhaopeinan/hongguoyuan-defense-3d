@@ -2917,6 +2917,8 @@ body.photo-mode .floaters {
 
 .tutorial-modal { z-index: 82; }
 .tutorial-panel { width: min(560px, 100%); padding: 16px 18px; }
+.tutorial-lead { margin: 0 0 8px; font-size: 10.5px; line-height: 1.5; color: var(--cream-soft); }
+.tutorial-note { margin: 0 0 10px; font-size: 9px; line-height: 1.45; color: var(--cream-dim); }
 .tutorial-steps { display: grid; gap: 7px; margin: 4px 0 10px; }
 .tutorial-step {
   display: flex;

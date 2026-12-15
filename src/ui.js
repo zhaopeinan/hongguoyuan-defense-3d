@@ -1292,10 +1292,11 @@ export class UI {
   }
 
   maybeShowTutorial() {
-    if (this.game.tutorial) return;
-    if (location.search.includes('debug=1')) return;
+    if (location.search.includes('debug=1') && !this.game.tutorial) return;
     const meta = loadMeta();
     if (meta.tutorialDone) return;
+    this.el.tutorialCoach?.classList.add('hidden');
+    document.body.classList.remove('tutorial-active');
     this.el.tutorialModal.classList.remove('hidden');
     this.game.paused = true;
     this.sfx.click();
