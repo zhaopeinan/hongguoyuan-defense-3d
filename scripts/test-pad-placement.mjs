@@ -16,6 +16,7 @@ const LIMITS = {
   ginkgo: 2.8,
   fanghua: 2.8,
   history: 2.8,
+  sports: 2.8,
 };
 
 const pointSegmentDistance = (point, a, b) => {

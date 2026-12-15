@@ -333,6 +333,7 @@ window.addEventListener('pointermove', (event) => {
 
   const dx = event.clientX - gesture.lastX;
   const dy = event.clientY - gesture.lastY;
+  if (Math.hypot(dx, dy) < 0.6) return;
   gesture.lastX = event.clientX;
   gesture.lastY = event.clientY;
   const travelled = Math.hypot(
@@ -555,5 +556,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '15.2.0',
+  version: '15.3.0',
 };
