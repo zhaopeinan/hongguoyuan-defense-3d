@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>红果园保卫战 · 缩略图生成器</title>
+  <style>
+    body { margin: 0; background: #0b2336; color: #e8dfc9; font: 14px/1.5 sans-serif; padding: 24px; }
+    #status { margin-bottom: 12px; }
+    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
+    figure { margin: 0; background: rgba(255,255,255,.04); border-radius: 10px; padding: 8px; text-align: center; }
+    img { width: 100%; image-rendering: auto; }
+    figcaption { font-size: 11px; color: #b9c9d6; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <div id="status">准备中…</div>
+  <div id="grid"></div>
+  <script type="module">
+    import * as THREE from '../vendor/three.module.js';
+    import { Enemy } from '../src/enemies.js';
+    import { Tower } from '../src/towers.js';
+    import { ENEMY_TYPES, TOWER_TYPES } from '../src/tuning.js';
+
+    const SIZE = 256;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(SIZE, SIZE);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xfff0d0, 0x28445e, 2.2));
+    const key = new THREE.DirectionalLight(0xffe9c4, 2.6);
+    key.position.set(4, 7, 5);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x9ed4ff, 1.5);
+    rim.position.set(-5, 4, -4);
+    scene.add(rim);
+    const fill = new THREE.DirectionalLight(0xffffff, 0.9);
+    fill.position.set(0, 2, 6);
+    scene.add(fill);
+
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, -12),
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, 12),
+    ]);
+
+    function makeEnemy(typeId) {
+      const game = {
+        scene: new THREE.Scene(),
+        world: { curve, curveLength: 24 },
+        waveIndex: 0,
+        levelModifier: null,
+        medicHintShown: true,
+        ui: null,
+        settings: {},
+        enemies: [],
+      };
+      const enemy = new Enemy(game, typeId);
+      const model = enemy.model;
+      model.removeFromParent();
+      return model;
+    }
+
+    function makeTower(typeId) {
+      const pad = { group: new THREE.Group() };
+      const tower = new Tower({}, pad, typeId);
+      const model = tower.group;
+      model.removeFromParent();
+      if (tower.silenceRing) tower.silenceRing.visible = false;
+      return model;
+    }
+
+    function frame(model) {
+      const box = new THREE.Box3().setFromObject(model);
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      const fov = camera.fov * Math.PI / 180;
+      const distance = (sphere.radius / Math.sin(fov / 2)) * 1.06;
+      const direction = new THREE.Vector3(1, 0.72, 1.3).normalize();
+      camera.position.copy(sphere.center).addScaledVector(direction, distance);
+      camera.lookAt(sphere.center);
+      camera.near = Math.max(0.05, distance - sphere.radius * 3);
+      camera.far = distance + sphere.radius * 5;
+      camera.updateProjectionMatrix();
+    }
+
+    function render(model) {
+      scene.add(model);
+      frame(model);
+      renderer.render(scene, camera);
+      const url = renderer.domElement.toDataURL('image/png');
+      scene.remove(model);
+      return url;
+    }
+
+    function addPreview(key, url) {
+      const figure = document.createElement('figure');
+      const img = document.createElement('img');
+      img.src = url;
+      img.alt = key;
+      const caption = document.createElement('figcaption');
+      caption.textContent = key;
+      figure.append(img, caption);
+      document.getElementById('grid').append(figure);
+    }
+
+    window.renderThumbs = () => {
+      const out = {};
+      for (const id of Object.keys(TOWER_TYPES)) {
+        const key = `tower-${id}`;
+        out[key] = render(makeTower(id));
+        addPreview(key, out[key]);
+      }
+      for (const id of Object.keys(ENEMY_TYPES)) {
+        const key = `enemy-${id}`;
+        out[key] = render(makeEnemy(id));
+        addPreview(key, out[key]);
+      }
+      document.getElementById('status').textContent = `已生成 ${Object.keys(out).length} 张缩略图`;
+      return out;
+    };
+
+    window.__THUMBS_READY__ = true;
+  </script>
+</body>
+</html>

@@ -150,7 +150,9 @@ for (const viewport of viewports) {
       check('gallery category counts', parsed.length === 4 && parsed.every(([unlocked, total]) => unlocked <= total && total > 0), counts.join(','));
       check('gallery counts sum matches tab', unlockedSum === tabCount[0] && totalSum === tabCount[1], `${unlockedSum}/${totalSum} vs ${tabCount.join('/')}`);
       check('gallery has visual cards', (await page.locator('.gallery-card').count()) === 36);
-      check('gallery hero portraits', (await page.locator('.gallery-thumb img').count()) === 5);
+      check('gallery hero portraits', (await page.locator('.gallery-thumb img:not(.gallery-model)').count()) === 5);
+      check('gallery 3D model thumbs', (await page.locator('.gallery-model').count()) === 20);
+      check('gallery model images loaded', await page.locator('.gallery-model').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
       check('gallery map thumbnails', (await page.locator('.gallery-map').count()) === 11);
       check('gallery locked overlays', (await page.locator('.gallery-lock').count()) === 36);
     }

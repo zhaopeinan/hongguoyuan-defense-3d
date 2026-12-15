@@ -1366,7 +1366,7 @@ export class UI {
         } else if (kind === 'map') {
           thumb = `<span class="gallery-thumb-map" style="--map-accent:${mapAccents[def.theme] || '#e8b64c'}">${mapThumb(def)}</span>`;
         } else {
-          thumb = icon(`${kind}-${id}`);
+          thumb = `<img class="gallery-model" src="assets/image/thumbs/${kind}-${id}.png" alt="">`;
         }
         return `<div class="gallery-card ${isUnlocked ? '' : 'locked'}" title="${isUnlocked ? name : `未点亮 · ${galleryHints[kind]}`}" aria-label="${isUnlocked ? name : `未点亮 · ${galleryHints[kind]}`}">
           <span class="gallery-thumb">${thumb}${isUnlocked ? '' : `<i class="gallery-lock">${icon('lock')}</i>`}</span>
