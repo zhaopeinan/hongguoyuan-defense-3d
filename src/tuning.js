@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '19.2.0',
+  version: '19.3.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -751,6 +751,17 @@ export const LEGENDS = [
     boss: 'graduation',
     reward: 5,
     blurb: '通宵自习的人潮与选课系统混编，图书馆光环是翻盘关键。',
+  },
+  {
+    id: 'teachingfinal',
+    name: '教学楼 · 期末周',
+    mapId: 'teaching',
+    theme: 'autumn',
+    difficulty: 'nightmare',
+    modifier: 'midterm',
+    boss: 'graduation',
+    reward: 6,
+    blurb: '期末周的教学楼，考试铃与选课系统混编；噩梦难度，贡献 +6。',
   },
 ];
 
@@ -1634,6 +1645,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 13, text: '耐久不低于 13' },
     { type: 'useTowerType', value: 'library', text: '建造至少 1 座图书馆塔' },
   ],
+  teachingfinal: [
+    { type: 'survive', text: '守住教学楼' },
+    { type: 'hp', value: 15, text: '耐久不低于 15' },
+    { type: 'noAbility', text: '不使用校钟长鸣' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1660,6 +1676,7 @@ export const LEVEL_WAVE_PROFILES = {
   gymnight: { tag: '联赛夜', hpMul: 1.05, replace: { paper: 'parcel' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'umbrella', count: 2, gap: 1.2, delay: 6 }] } },
   fieldday: { tag: '校运会', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'wind', count: 4, gap: 0.8, delay: 6 }] } },
   studyallnight: { tag: '通宵自习', hpMul: 1.05, replace: { paper: 'card' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bell', count: 1, gap: 1, delay: 6 }] } },
+  teachingfinal: { tag: '期末周', hpMul: 1.15, replace: { paper: 'card' }, extra: { 3: [{ type: 'bell', count: 1, gap: 1, delay: 4 }], 7: [{ type: 'ward', count: 1, gap: 1, delay: 6 }], 9: [{ type: 'parcel', count: 2, gap: 1.5, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1715,6 +1732,7 @@ export const LEVEL_ELITES = {
   gymnight: { wave: 8, name: '联赛冲刺', groups: [{ type: 'parcel', count: 3, gap: 1.4, delay: 2 }, { type: 'ward', count: 1, gap: 1, delay: 6 }] },
   fieldday: { wave: 8, name: '校运会冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'speaker', count: 1, gap: 1, delay: 6 }] },
   studyallnight: { wave: 8, name: '通宵冲刺', groups: [{ type: 'ward', count: 2, gap: 1.2, delay: 2 }, { type: 'card', count: 3, gap: 0.9, delay: 6 }] },
+  teachingfinal: { wave: 8, name: '期末冲刺', groups: [{ type: 'bell', count: 2, gap: 1.2, delay: 2 }, { type: 'parcel', count: 3, gap: 1.2, delay: 5 }] },
 };
 
 export const TIPS = [

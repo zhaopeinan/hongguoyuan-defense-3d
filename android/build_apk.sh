@@ -116,7 +116,7 @@ if [ ! -f "$KEYSTORE" ]; then
     >/dev/null
 fi
 
-APK="$DIST/HongguoyuanDefense-19.2.0.apk"
+APK="$DIST/HongguoyuanDefense-19.3.0.apk"
 rm -f "$APK" "$APK.idsig"
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
