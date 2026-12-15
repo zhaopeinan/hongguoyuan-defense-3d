@@ -153,6 +153,9 @@ for (const viewport of viewports) {
   const talentCards = page.locator('#heroSpotlight .talent-row button');
   check('talent cards show descriptions', (await talentCards.count()) === 2 && (await talentCards.first().locator('small').innerText()).length > 0);
   check('active talent highlighted', (await page.locator('#heroSpotlight .talent-row button.active').count()) === 1);
+  const statsText = (await page.locator('#heroSpotlight .hero-detail-stats').innerText()).replace(/\s+/g, ' ');
+  check('hero stats include armor', statsText.includes('护甲'));
+  check('talent changes stats preview', statsText.includes('→') && statsText.includes('16%'), statsText);
   await page.locator('#heroList button[data-hero-focus]').nth(1).click();
   await page.waitForTimeout(200);
   check('hero preview switches', (await page.locator('#heroSpotlight').innerText()).includes('实验室学姐'));

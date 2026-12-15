@@ -1075,6 +1075,15 @@ export class UI {
     const unlocked = Boolean(meta.unlockedHeroes[hero.id]);
     const talentOptions = HERO_TALENTS[hero.id] || [];
     const activeTalent = meta.heroTalents?.[hero.id] || talentOptions[0]?.id;
+    const activeTalentData = talentOptions.find((talent) => talent.id === activeTalent);
+    const talentStats = activeTalentData?.stats || {};
+    const effectiveHp = Math.round(hero.hp * (talentStats.hpMul || 1));
+    const effectiveDamage = Math.round(hero.damage * (talentStats.damageMul || 1));
+    const effectiveBlock = hero.block + (talentStats.blockBonus || 0);
+    const effectiveArmor = Math.min(0.9, hero.armor + (talentStats.armorBonus || 0));
+    const statChip = (label, base, effective, suffix = '') => (
+      `<span>${label} <b>${base}${suffix}</b>${effective !== base ? `<em>→ ${effective}${suffix}</em>` : ''}</span>`
+    );
     const ultimate = HERO_ULTIMATES[hero.id];
     const masteryXp = meta.heroMastery?.[hero.id] || 0;
     const masteryLevel = this.masteryLevel(masteryXp);
@@ -1112,7 +1121,10 @@ export class UI {
         </div>
       </div>
       <div class="hero-detail-stats">
-        <span>生命 <b>${hero.hp}</b></span><span>伤害 <b>${hero.damage}</b></span><span>阻挡 <b>${hero.block}</b></span>
+        ${statChip('生命', hero.hp, effectiveHp)}
+        ${statChip('伤害', hero.damage, effectiveDamage)}
+        ${statChip('阻挡', hero.block, effectiveBlock)}
+        ${statChip('护甲', Math.round(hero.armor * 100), Math.round(effectiveArmor * 100), '%')}
       </div>
       <p class="hero-detail-story">“${HERO_STORIES[hero.id] || ''}”</p>
       <div class="hero-detail-section-title">技能与天赋</div>

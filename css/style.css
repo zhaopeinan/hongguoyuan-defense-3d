@@ -5602,6 +5602,12 @@ body.reduce-motion *::after {
   color: var(--cream);
 }
 
+.hero-detail-stats em {
+  margin-left: 3px;
+  font-style: normal;
+  color: var(--gold-light);
+}
+
 .hero-detail-story {
   margin: 0;
   font-size: 9.5px;
