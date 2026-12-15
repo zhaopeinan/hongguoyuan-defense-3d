@@ -1,4 +1,13 @@
-# TapTap 上架准备（v13.2.1）
+# TapTap 上架准备（v14.3.0）
+
+## 0. 当前发布状态（2026-12-15）
+
+- 开发者：安培的工作室（ID 583780）
+- 游戏：《红果园保卫战》（App ID 1166455）
+- 已提交审核：版本 V-20261215 / APK 13.2.1（包体 ID 1100708，versionCode 196），审核单 1496363，状态「审核中」
+- 资质：隐私合规、AI 接入声明、8+ 适龄分级已提交审核（审核单 523504）；防沉迷在 APK 包体侧设为「未接入，使用 TapPlay」并授权 TapPlay
+- 分发：Android 已设为「正式上线」，审核通过后立即上线；iOS 保持「敬请期待」
+- 仓库最新版本 v14.3.0 已包含与上架包相同的去校名文案和全部后续可视化改动；审核通过后可上传 14.3.0 作为首次更新
 
 > 依据 TapTap 官方文档整理：
 > - 开发者服务入口：<https://developer.taptap.cn/docs/skill.md>
@@ -8,7 +17,7 @@
 > - 包体管理与自测：<https://developer.taptap.cn/v3/cli/skills/taptap-package-management.md>
 > - 资料编辑与版本发布：<https://developer.taptap.cn/v3/cli/skills/taptap-app-edit.md>
 
-## 1. 当前可发布的构建
+## 1. 可发布的构建
 
 | 产物 | 路径 | 说明 |
 | --- | --- | --- |
