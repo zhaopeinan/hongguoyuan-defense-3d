@@ -19,9 +19,17 @@ const LIMITS = {
   sports: 2.8,
 };
 const MIN_LIMITS = {
-  library: 1.0,
-  history: 1.0,
-  hall: 1.0,
+  siyuan: 1.2,
+  lab: 1.2,
+  library: 1.2,
+  yifu: 1.2,
+  minghu: 1.2,
+  orchard: 1.2,
+  hall: 1.2,
+  ginkgo: 1.2,
+  fanghua: 1.2,
+  history: 1.2,
+  sports: 1.2,
 };
 
 const pointSegmentDistance = (point, a, b) => {
