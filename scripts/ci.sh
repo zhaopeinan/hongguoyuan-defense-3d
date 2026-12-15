@@ -17,7 +17,21 @@ echo "== audio asset audit =="
 node scripts/test-audio-assets.mjs
 echo "== image asset audit =="
 node scripts/test-image-assets.mjs
-if [ "${1:-}" = "--apk" ]; then
+
+FULL=0
+APK=0
+for arg in "$@"; do
+  case "$arg" in
+    --full) FULL=1 ;;
+    --apk) APK=1 ;;
+  esac
+done
+
+if [ "$FULL" = "1" ]; then
+  echo "== smoke tests (browser, 3 viewports) =="
+  node scripts/test-smoke.mjs
+fi
+if [ "$APK" = "1" ]; then
   echo "== android apk =="
   ./android/build_apk.sh
 fi

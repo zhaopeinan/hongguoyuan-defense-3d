@@ -908,7 +908,25 @@ export class UI {
     this.onSettingsChanged?.(this.settings);
   }
 
+  setCampaignUnder(isUnder) {
+    const modal = this.el.campaignModal;
+    if (!modal) return;
+    modal.classList.toggle('modal-under', isUnder);
+    modal.inert = isUnder;
+    if (isUnder) modal.setAttribute('aria-hidden', 'true');
+    else modal.removeAttribute('aria-hidden');
+  }
+
+  stashCampaignForChild() {
+    if (!this.el.campaignModal.classList.contains('hidden')) this.setCampaignUnder(true);
+  }
+
+  restoreCampaignAfterChild() {
+    if (this.el.campaignModal.classList.contains('modal-under')) this.setCampaignUnder(false);
+  }
+
   openCampaign() {
+    this.setCampaignUnder(false);
     this.refreshHeroLabels();
     this.renderCampaign();
     this.el.campaignModal.classList.remove('hidden');
@@ -916,10 +934,12 @@ export class UI {
   }
 
   closeCampaign() {
+    this.setCampaignUnder(false);
     this.el.campaignModal.classList.add('hidden');
   }
 
   openLegend() {
+    this.stashCampaignForChild();
     this.renderLegends();
     this.el.legendModal.classList.remove('hidden');
     this.resetModalScroll('legendModal');
@@ -927,6 +947,7 @@ export class UI {
 
   closeLegend() {
     this.el.legendModal.classList.add('hidden');
+    this.restoreCampaignAfterChild();
   }
 
   resetModalScroll(id) {
@@ -939,6 +960,7 @@ export class UI {
   }
 
   openHeroModal() {
+    this.stashCampaignForChild();
     this.focusedHeroId = null;
     this.renderHeroes();
     this.el.heroModal.classList.remove('hidden');
@@ -947,6 +969,7 @@ export class UI {
 
   closeHeroModal() {
     this.el.heroModal.classList.add('hidden');
+    this.restoreCampaignAfterChild();
   }
 
   refreshHeroLabels() {
@@ -1203,6 +1226,7 @@ export class UI {
   }
 
   openArchive() {
+    this.stashCampaignForChild();
     this.renderArchive();
     this.el.archiveModal.classList.remove('hidden');
     this.showArchiveTab('challenges');
@@ -1222,6 +1246,7 @@ export class UI {
 
   closeArchive() {
     this.el.archiveModal.classList.add('hidden');
+    this.restoreCampaignAfterChild();
   }
 
   renderArchive() {

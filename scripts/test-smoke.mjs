@@ -1,0 +1,203 @@
+// Full smoke test: serves the game, then checks title, campaign, archive,
+// heroes, legends, modal stacking/return behavior and a short gameplay run
+// at several landscape viewports. Run with: npm run smoke
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
+import { chromium } from 'playwright';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const PORT = 8161;
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.md': 'text/markdown; charset=utf-8',
+};
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+    let pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/') pathname = '/index.html';
+    const filePath = normalize(join(ROOT, pathname));
+    if (!filePath.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) {
+      res.writeHead(403);
+      res.end('forbidden');
+      return;
+    }
+    const data = await readFile(filePath);
+    res.writeHead(200, {
+      'Content-Type': MIME[extname(filePath).toLowerCase()] || 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    });
+    res.end(data);
+  } catch {
+    res.writeHead(404);
+    res.end('not found');
+  }
+});
+await new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve));
+
+const candidates = [
+  process.env.PLAYWRIGHT_CHROMIUM,
+  `${homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell`,
+  `${homedir()}/Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell`,
+].filter(Boolean);
+const executablePath = candidates.find((candidate) => existsSync(candidate));
+const launchOptions = {
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
+};
+if (executablePath) launchOptions.executablePath = executablePath;
+else launchOptions.channel = 'chrome';
+
+let failures = 0;
+let checks = 0;
+function check(name, ok, detail = '') {
+  checks += 1;
+  if (ok) {
+    console.log(`  ok ${name}`);
+  } else {
+    failures += 1;
+    console.error(`  FAIL ${name}${detail ? ` (${detail})` : ''}`);
+  }
+}
+
+const browser = await chromium.launch(launchOptions);
+const viewports = [
+  { width: 952, height: 426 },
+  { width: 844, height: 390 },
+  { width: 640, height: 360 },
+];
+
+for (const viewport of viewports) {
+  console.log(`\n== ${viewport.width}x${viewport.height} ==`);
+  const page = await browser.newPage({ viewport });
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+  });
+
+  await page.goto(`http://127.0.0.1:${PORT}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await page.waitForTimeout(2400);
+
+  const visible = (selector) => page.locator(selector).isVisible();
+  const panelVisibility = (selector) => page.locator(`${selector} .modal-panel`).evaluate((el) => getComputedStyle(el).visibility);
+  const campaignUnder = () => page.locator('#campaignModal').evaluate((el) => el.classList.contains('modal-under'));
+
+  check('title screen visible', await visible('#titleScreen'));
+  check('play button visible', await visible('#playBtn'));
+
+  await page.click('#campaignBtn');
+  await page.waitForTimeout(350);
+  check('campaign opens', await visible('#campaignModal'));
+
+  // Archive opened from campaign: one panel only, then back to campaign.
+  await page.click('#archiveBtn');
+  await page.waitForTimeout(350);
+  check('archive opens', await visible('#archiveModal'));
+  check('campaign panel hidden under archive', (await panelVisibility('#campaignModal')) === 'hidden');
+  check('campaign marked under', await campaignUnder());
+  await page.screenshot({ path: `/tmp/hgy-smoke-${viewport.width}-archive.png` });
+  for (const tab of ['achievements', 'records', 'gallery', 'challenges']) {
+    await page.click(`[data-archive-tab="${tab}"]`);
+    await page.waitForTimeout(120);
+    check(`archive tab ${tab}`, await visible(`[data-archive-panel="${tab}"]`));
+  }
+  await page.click('#archiveModal [data-close="archiveModal"]');
+  await page.waitForTimeout(250);
+  check('archive closes', !(await visible('#archiveModal')));
+  check('campaign restored after archive', (await panelVisibility('#campaignModal')) === 'visible');
+  check('campaign no longer under', !(await campaignUnder()));
+
+  // Escape closes the child dialog and returns to campaign.
+  await page.click('#archiveBtn');
+  await page.waitForTimeout(250);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  check('escape closes archive', !(await visible('#archiveModal')));
+  check('campaign restored after escape', await visible('#campaignModal') && !(await campaignUnder()));
+
+  // Heroes opened from campaign.
+  await page.click('#heroesBtn');
+  await page.waitForTimeout(350);
+  check('hero modal opens', await visible('#heroModal'));
+  check('campaign panel hidden under heroes', (await panelVisibility('#campaignModal')) === 'hidden');
+  const rosterCount = await page.locator('#heroList button[data-hero-focus]').count();
+  check('hero roster has 5 entries', rosterCount === 5, `count=${rosterCount}`);
+  await page.locator('#heroList button[data-hero-focus]').nth(1).click();
+  await page.waitForTimeout(200);
+  check('hero preview switches', (await page.locator('#heroSpotlight').innerText()).includes('实验室学姐'));
+  await page.click('#heroModal [data-close="heroModal"]');
+  await page.waitForTimeout(250);
+  check('campaign restored after heroes', (await panelVisibility('#campaignModal')) === 'visible' && !(await campaignUnder()));
+
+  // Legends opened from campaign.
+  await page.click('#legendsBtn');
+  await page.waitForTimeout(350);
+  check('legend modal opens', await visible('#legendModal'));
+  check('campaign panel hidden under legends', (await panelVisibility('#campaignModal')) === 'hidden');
+  const legendCards = await page.locator('#legendList button[data-legend]').count();
+  check('legend list has 9 entries', legendCards === 9, `count=${legendCards}`);
+  await page.click('#legendModal [data-close="legendModal"]');
+  await page.waitForTimeout(250);
+  check('campaign restored after legends', (await panelVisibility('#campaignModal')) === 'visible' && !(await campaignUnder()));
+  await page.click('#campaignModal [data-close="campaignModal"]');
+  await page.waitForTimeout(200);
+
+  // Title hero roster opens the same hero modal.
+  await page.locator('#titleHeroRoster button[data-hero-roster]').first().click();
+  await page.waitForTimeout(300);
+  check('title roster opens heroes', await visible('#heroModal'));
+  await page.click('#heroModal [data-close="heroModal"]');
+  await page.waitForTimeout(200);
+
+  // Short gameplay run: build three towers, clear wave 1.
+  await page.evaluate(() => window.__TD__.start());
+  await page.waitForTimeout(1600);
+  check('game starts', !(await visible('#titleScreen')));
+  await page.evaluate(() => {
+    const T = window.__TD__;
+    T.addCoins(2000);
+    T.build(0, 'ginkgo');
+    T.build(1, 'signal');
+    T.build(2, 'bell');
+    T.startWave();
+    T.advance(25);
+  });
+  await page.waitForTimeout(700);
+  const state = await page.evaluate(() => window.__TD__.state());
+  check('three towers built', state.towers.length === 3, `towers=${state.towers.length}`);
+  check('wave advanced', state.waveIndex >= 1, `waveIndex=${state.waveIndex}`);
+  check('enemies killed', state.stats.kills > 0, `kills=${state.stats.kills}`);
+  check('no leaks', state.stats.leaked === 0, `leaked=${state.stats.leaked}`);
+  check('core alive', state.hp > 0 && state.hp <= state.maxHp, `hp=${state.hp}/${state.maxHp}`);
+  check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  if (viewport.width === 952) await page.screenshot({ path: '/tmp/hgy-smoke-952-game.png' });
+
+  await page.close();
+}
+
+await browser.close();
+await new Promise((resolve) => server.close(resolve));
+
+console.log(`\n${checks - failures}/${checks} checks passed`);
+if (failures > 0) {
+  console.error(`Smoke tests FAILED: ${failures}`);
+  process.exit(1);
+}
+console.log('Smoke tests OK');

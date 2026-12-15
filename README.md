@@ -40,7 +40,7 @@ python3 -m http.server 8123
 
 ## 版本管理
 
-项目使用 Git 管理源码（`main` 分支，当前 tag `v12.3.0`）。构建产物与签名文件不入库，已在 `.gitignore` 中排除：
+项目使用 Git 管理源码（`main` 分支，当前 tag `v12.4.0`）。构建产物与签名文件不入库，已在 `.gitignore` 中排除：
 
 - `dist/`（APK 与宣传素材）、`android/build/`、`android/assets/game/`、`node_modules/`
 - `android/hongguoyuan-defense.keystore` 是签名私钥，**不在 Git 中**，请自行备份；丢失后新构建的 APK 签名会变化，需要卸载重装。
@@ -63,13 +63,13 @@ cd hongguoyuan-defense-3d
 产物：
 
 ```
-dist/HongguoyuanDefense-12.3.0.apk
+dist/HongguoyuanDefense-12.4.0.apk
 ```
 
 安装：
 
 ```bash
-adb install -r dist/HongguoyuanDefense-12.3.0.apk
+adb install -r dist/HongguoyuanDefense-12.4.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，minSdk 24，targetSdk 36，横屏全屏。
@@ -136,7 +136,7 @@ __TD__.advance(20)        // 快速推进 20 秒模拟
 
 ## 下一轮计划
 
-v12.3.0 之后的 v3.0 生产版计划见 [ROADMAP-V3.md](ROADMAP-V3.md)，内含 24 周路线和 12 页 PPT 结构。
+v12.4.0 之后的 v3.0 生产版计划见 [ROADMAP-V3.md](ROADMAP-V3.md)，内含 24 周路线和 12 页 PPT 结构。
 
 ## 迭代计划 PPT
 

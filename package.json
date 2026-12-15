@@ -6,6 +6,7 @@
   "scripts": {
     "validate": "node scripts/validate-content.mjs",
     "ci": "bash scripts/ci.sh",
+    "smoke": "node scripts/test-smoke.mjs",
     "build:apk": "bash android/build_apk.sh"
   },
   "keywords": [],
