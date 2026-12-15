@@ -890,6 +890,31 @@ function buildExamBell() {
   return { group, anim: {} };
 }
 
+function buildMorningWind() {
+  const group = new THREE.Group();
+  const windMat = material('windBody', '#8fd3c7', { roughness: 0.5, transparent: true, opacity: 0.55 });
+  const leafMat = material('windLeaf', '#e8c96a', { roughness: 0.8 });
+  const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 6, 18), windMat);
+  ring1.rotation.x = Math.PI / 2;
+  ring1.position.y = 0.55;
+  group.add(ring1);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.04, 6, 16), windMat);
+  ring2.rotation.x = Math.PI / 2;
+  ring2.position.y = 0.9;
+  group.add(ring2);
+  const core = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.9, 8, 1, true), windMat);
+  core.position.y = 0.65;
+  group.add(core);
+  const leaves = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.02, 0.18), leafMat);
+    leaf.position.set(Math.cos(i * 1.6) * 0.36, 0.5 + i * 0.14, Math.sin(i * 1.6) * 0.36);
+    leaves.add(leaf);
+  }
+  group.add(leaves);
+  return { group, anim: { leaves } };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -903,6 +928,7 @@ const builders = {
   umbrella: buildUmbrella,
   parcel: buildParcel,
   bell: buildExamBell,
+  wind: buildMorningWind,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -974,6 +1000,10 @@ export class Enemy {
     if (typeId === 'bell' && !this.game.bellHintShown) {
       this.game.bellHintShown = true;
       this.game.ui?.toast('考试铃会震停附近防御塔 · 优先击破', 'warn');
+    }
+    if (typeId === 'wind' && !this.game.windHintShown) {
+      this.game.windHintShown = true;
+      this.game.ui?.toast('晨跑风会越跑越快 · 尽早拦截', 'warn');
     }
 
     this.container = new THREE.Group();
@@ -1379,6 +1409,9 @@ export class Enemy {
         }
       }
     }
+    if (this.type.speedRamp) {
+      this.speed = Math.min(this.type.speed * (this.type.maxSpeedMul || 1.8), this.speed + this.type.speedRamp * dt);
+    }
     const speed = this.speed * (this.game.challengeModifier === 'broadcast' ? 1.1 : 1) * (1 - this.slowFactor) * (1 + (this.speedBonus || 0));
     if (!blocked && !stunned) this.progress += speed * dt;
     if (this.progress >= this.game.world.curveLength) {
@@ -1519,6 +1552,10 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'wind') {
+      this.walk += dt * 6;
+      this.model.rotation.y += dt * 1.6;
+      this.anim.leaves.rotation.y -= dt * 2.2;
     } else if (typeId === 'bell') {
       this.walk += dt * 2;
       this.model.position.y = Math.sin(this.walk) * 0.02;
