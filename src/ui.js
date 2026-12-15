@@ -2174,6 +2174,7 @@ export class UI {
   hideOverlays() {
     this.el.pauseModal.classList.add('hidden');
     this.el.resultModal.classList.add('hidden');
+    this.el.toasts.innerHTML = '';
     this.el.tutorialCoach?.classList.add('hidden');
     document.body.classList.remove('tutorial-active');
     this.el.helpModal.classList.add('hidden');

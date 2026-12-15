@@ -547,6 +547,7 @@ window.__TD__ = {
     targetYaw: orbit.targetYaw,
     targetPitch: orbit.targetPitch,
     targetZoom: orbit.targetZoom,
+    distance: camera.position.distanceTo(cameraTarget),
   }),
   screenProject: (x, y, z) => {
     const vector = new THREE.Vector3(x, y, z).project(camera);
@@ -556,5 +557,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '15.5.0',
+  version: '15.6.0',
 };

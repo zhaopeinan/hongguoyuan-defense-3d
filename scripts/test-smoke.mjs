@@ -232,10 +232,15 @@ for (const viewport of viewports) {
   await page.evaluate(() => window.__TD__.start());
   await page.waitForTimeout(1600);
   check('game starts', !(await visible('#titleScreen')));
+  await page.waitForFunction(() => window.__TD__.game.introBlend >= 0.999, null, { timeout: 5000 });
+  await page.evaluate(() => window.__TD__.setCamera({ yaw: 0 }));
+  await page.waitForTimeout(200);
+  const centerDistance = (await page.evaluate(() => window.__TD__.cameraState())).distance;
   await page.evaluate(() => window.__TD__.setCamera({ yaw: -1.0, pitch: 0.75 }));
-  await page.waitForTimeout(120);
+  await page.waitForTimeout(200);
   const cameraState = await page.evaluate(() => window.__TD__.cameraState());
   check('camera orbit responds at limits', Math.abs(cameraState.yaw + 1.0) < 0.01 && cameraState.pitch >= 0.62 && cameraState.pitch <= 1.34, JSON.stringify(cameraState));
+  check('camera distance stays fixed while rotating', Math.abs(cameraState.distance - centerDistance) < 0.2, `${centerDistance} vs ${cameraState.distance}`);
   await page.evaluate(() => window.__TD__.resetCamera());
   check('tower cards use 3D thumbs', (await page.locator('#towerCards img.tc-thumb').count()) === 7);
   check('tower card thumbs loaded', await page.locator('#towerCards img.tc-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
