@@ -942,6 +942,36 @@ function buildWardServer() {
   return { group, anim: {} };
 }
 
+function buildCampusBus() {
+  const group = new THREE.Group();
+  const bodyMat = material('busBody', '#e0b84e', { roughness: 0.55, metalness: 0.12 });
+  const glassMat = material('busGlass', '#2e4d63', { roughness: 0.3, metalness: 0.2 });
+  const wheelMat = material('busWheel', '#2c2f36', { roughness: 0.85 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.66, 0.68), bodyMat);
+  body.position.y = 0.62;
+  group.add(body);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.6), bodyMat);
+  roof.position.y = 0.98;
+  group.add(roof);
+  const windshield = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.3, 0.5), glassMat);
+  windshield.position.set(0.66, 0.72, 0);
+  group.add(windshield);
+  for (const z of [-0.36, 0.36]) {
+    const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.26, 0.02), glassMat);
+    sideGlass.position.set(0, 0.72, z);
+    group.add(sideGlass);
+  }
+  for (const x of [-0.42, 0.42]) {
+    for (const z of [-0.38, 0.38]) {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.1, 10), wheelMat);
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(x, 0.22, z);
+      group.add(wheel);
+    }
+  }
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -957,6 +987,7 @@ const builders = {
   bell: buildExamBell,
   wind: buildMorningWind,
   ward: buildWardServer,
+  bus: buildCampusBus,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -1584,6 +1615,9 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'bus') {
+      this.walk += dt * 3;
+      this.model.position.y = Math.sin(this.walk) * 0.015;
     } else if (typeId === 'ward') {
       this.walk += dt * 2;
       this.model.position.y = Math.sin(this.walk) * 0.02;

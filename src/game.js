@@ -1272,6 +1272,7 @@ export class Game {
       groups.push({ type: 'bell', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.8, delay: 9 });
       groups.push({ type: 'wind', count: Math.min(8, 3 + tier), gap: 0.7, delay: 4 });
       groups.push({ type: 'ward', count: Math.min(3, 1 + Math.floor(tier / 4)), gap: 1.8, delay: 11 });
+      groups.push({ type: 'bus', count: Math.min(3, 1 + Math.floor(tier / 4)), gap: 2.2, delay: 14 });
     }
     if (tier >= 2) {
       groups.push({ type: 'jammer', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.6, delay: 6 });

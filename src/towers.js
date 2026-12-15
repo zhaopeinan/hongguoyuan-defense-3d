@@ -720,7 +720,7 @@ export class Tower {
     } else {
       this.game.projectiles.push(new BellShot(this.game.scene, this.game, this, target, stats, origin));
       if (this.branchEffect === 'stun' && target.alive) {
-        target.stunTimer = Math.max(target.stunTimer || 0, stats.stun || 0.6);
+        target.stunTimer = Math.max(target.stunTimer || 0, (stats.stun || 0.6) * (1 - (target.type.stunResist || 0)));
         this.game.effects.burst(aim, '#b8a6e8', 7, { speed: 1.9, up: 1.6, life: 0.4, gravity: 2 });
         this.game.ui?.floatText(aim.clone(), '眩晕', 'stun');
       }
