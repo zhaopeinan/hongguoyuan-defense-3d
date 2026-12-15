@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '16.4.0',
+  version: '16.5.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1322,6 +1322,10 @@ export const ACHIEVEMENTS = [
   { id: 'daily_streak7', name: '七日连击', desc: '连续 7 天完成每日挑战', kind: 'dailyStreak', threshold: 7 },
   { id: 'endless15', name: '晚自习之王', desc: '无尽晚自习坚持到第 15 波', kind: 'endlessBest', threshold: 15 },
   { id: 'weekly_one', name: '一周守护者', desc: '完成 1 次每周挑战', kind: 'weeklyChallenges', threshold: 1 },
+  { id: 'jammer_hunter', name: '断网终结者', desc: '累计击败 10 台断网路由', kind: 'jammerKills', threshold: 10 },
+  { id: 'speaker_hunter', name: '静音广播', desc: '累计击败 10 个校园广播', kind: 'speakerKills', threshold: 10 },
+  { id: 'card_collector', name: '补卡达人', desc: '累计击败 20 张校园卡', kind: 'cardKills', threshold: 20 },
+  { id: 'nightmare_win', name: '噩梦幸存者', desc: '在噩梦难度通关一次', kind: 'nightmareWins', threshold: 1 },
 ];
 
 export const LEVEL_ELITES = {

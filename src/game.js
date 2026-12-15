@@ -201,6 +201,10 @@ export class Game {
       droneKills: 0,
       labKills: 0,
       medicKills: 0,
+      jammerKills: 0,
+      speakerKills: 0,
+      cardKills: 0,
+      nightmareWins: 0,
     };
   }
 
@@ -1297,6 +1301,10 @@ export class Game {
     meta.totals.droneKills = (meta.totals.droneKills || 0) + (this.stats.droneKills || 0);
     meta.totals.labKills = (meta.totals.labKills || 0) + (this.stats.labKills || 0);
     meta.totals.medicKills = (meta.totals.medicKills || 0) + (this.stats.medicKills || 0);
+    meta.totals.jammerKills = (meta.totals.jammerKills || 0) + (this.stats.jammerKills || 0);
+    meta.totals.speakerKills = (meta.totals.speakerKills || 0) + (this.stats.speakerKills || 0);
+    meta.totals.cardKills = (meta.totals.cardKills || 0) + (this.stats.cardKills || 0);
+    meta.totals.nightmareWins = (meta.totals.nightmareWins || 0) + (won && this.difficultyId === 'nightmare' ? 1 : 0);
     if (won && this.levelId === 'bossrush') meta.totals.bossRushWins = (meta.totals.bossRushWins || 0) + 1;
     if (this.endless) {
       meta.totals.endlessBest = Math.max(meta.totals.endlessBest || 0, this.stats.wavesCleared || 0);
@@ -1576,6 +1584,9 @@ export class Game {
     this.stats.kills += 1;
     if (enemy.typeId === 'drone') this.stats.droneKills = (this.stats.droneKills || 0) + 1;
     if (enemy.typeId === 'medic') this.stats.medicKills = (this.stats.medicKills || 0) + 1;
+    if (enemy.typeId === 'jammer') this.stats.jammerKills = (this.stats.jammerKills || 0) + 1;
+    if (enemy.typeId === 'speaker') this.stats.speakerKills = (this.stats.speakerKills || 0) + 1;
+    if (enemy.typeId === 'card') this.stats.cardKills = (this.stats.cardKills || 0) + 1;
     if (enemy.lastDamageSource?.typeId === 'lab') this.stats.labKills = (this.stats.labKills || 0) + 1;
     this.stats.coinsEarned += reward;
     const point = enemy.getAimPoint(new THREE.Vector3());

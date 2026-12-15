@@ -22,6 +22,10 @@ const ACHIEVEMENT_ICONS = {
   dailyStreak: 'calendar',
   endlessBest: 'rate',
   weeklyChallenges: 'calendar',
+  jammerKills: 'enemy-jammer',
+  speakerKills: 'enemy-speaker',
+  cardKills: 'enemy-card',
+  nightmareWins: 'special',
 };
 
 const MODIFIER_ICONS = {
