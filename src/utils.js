@@ -27,7 +27,7 @@ export function makeCanvasTexture(width, height, draw, { repeatX = 1, repeatY = 
   draw(ctx, width, height);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   if (repeatX !== 1 || repeatY !== 1) {
     texture.wrapS = THREE.RepeatWrapping;
     texture.wrapT = THREE.RepeatWrapping;

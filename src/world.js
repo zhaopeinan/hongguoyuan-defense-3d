@@ -323,6 +323,7 @@ export function buildWorld(scene, { mobile = false } = {}) {
     }),
   };
   mats.path.map.wrapT = THREE.RepeatWrapping;
+  mats.path.map.anisotropy = 8;
 
   // --------------------------------------------------------------- island
   const island = new THREE.Group();
