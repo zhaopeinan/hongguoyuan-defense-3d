@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-19.9.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-20.0.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -43,7 +43,7 @@
 - **低多边形 3D 校园**：思源楼、明湖、图书馆、红果园、天佑会堂、银杏大道、逸夫楼、轨道实验室、校史馆、西操场等 25 张独立地图；秋 / 冬 / 春三季场景。
 - **7 种防御塔 × 2 个 Lv.3 分支**：银杏塔减速、信号塔点射、天佑钟塔范围震击、图书馆光环、食堂范围减速、体育场击退、实验室连锁电击。
 - **5 位可移动英雄**：点到点移动、自动攻击、阻挡、死亡与复活、局内升级、主动技能、Lv.6 终极技能、熟练度与二选一天赋。
-- **26 个关卡**：5 章校园战役 + 21 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
+- **27 个关卡**：5 章校园战役 + 22 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
 - **难度收益**：轻松 / 标准 / 硬核 / 噩梦分别提供 80% / 100% / 125% / 160% 的校园贡献。
 - **长线内容**：每日 / 每周挑战、25 个成就、校园图鉴、最佳记录、无尽晚自习、Boss Rush、NG+。
 - **完整表现层**：低多边形建模、程序化粒子与光束、5 条预渲染配乐、WebAudio 合成音效、拍照模式、震动反馈。
@@ -89,7 +89,7 @@ python3 -m http.server 8123
 
 ```bash
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-19.9.0.apk
+adb install -r dist/HongguoyuanDefense-20.0.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
@@ -139,7 +139,7 @@ npm run ci              # 语法、内容校验、进度测试、UI id 审计、
 npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，248 项检查）
 ```
 
-- 内容校验覆盖 7 塔 / 14 分支、22 敌人、5 英雄、5 章、25 地图、21 传说、25 成就。
+- 内容校验覆盖 7 塔 / 14 分支、22 敌人、5 英雄、5 章、25 地图、22 传说、25 成就。
 - UI id 审计确保 180 个 DOM 绑定与 `index.html` 一致。
 - 浏览器冒烟测试覆盖标题、战役、档案四栏、成就筛选、英雄详情与天赋、传说列表、记录页、建塔与波次结算。
 - Android 构建使用 `apksigner` 验签，`aapt2` 校验版本号、SDK 与权限。

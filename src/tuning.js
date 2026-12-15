@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '19.9.0',
+  version: '20.0.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -828,6 +828,17 @@ export const LEGENDS = [
     boss: 'boss',
     reward: 5,
     blurb: '夜练的人潮与校车混编，体育场击退守住西操场。',
+  },
+  {
+    id: 'northsnow',
+    name: '北门 · 初雪',
+    mapId: 'north',
+    theme: 'winter',
+    difficulty: 'hard',
+    modifier: 'duckFog',
+    boss: 'boss',
+    reward: 5,
+    blurb: '初雪落在北门，校车与考试铃在雾里压过来。',
   },
 ];
 
@@ -1742,6 +1753,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 13, text: '耐久不低于 13' },
     { type: 'useTowerType', value: 'stadium', text: '建造至少 1 座体育场塔' },
   ],
+  northsnow: [
+    { type: 'survive', text: '守住北门' },
+    { type: 'hp', value: 13, text: '耐久不低于 13' },
+    { type: 'noSell', text: '不出售任何防御塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1771,6 +1787,7 @@ export const LEVEL_WAVE_PROFILES = {
   teachingfinal: { tag: '期末周', hpMul: 1.15, replace: { paper: 'card' }, extra: { 3: [{ type: 'bell', count: 1, gap: 1, delay: 4 }], 7: [{ type: 'ward', count: 1, gap: 1, delay: 6 }], 9: [{ type: 'parcel', count: 2, gap: 1.5, delay: 6 }] } },
   leafseason: { tag: '落叶季', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'umbrella', count: 2, gap: 1.3, delay: 4 }], 8: [{ type: 'card', count: 3, gap: 1.0, delay: 6 }] } },
   westfieldnight: { tag: '夜练', hpMul: 1.05, replace: { paper: 'bus' }, extra: { 4: [{ type: 'wind', count: 4, gap: 0.8, delay: 4 }], 8: [{ type: 'parcel', count: 2, gap: 1.6, delay: 6 }] } },
+  northsnow: { tag: '初雪', hpMul: 1.05, replace: { paper: 'umbrella' }, extra: { 4: [{ type: 'bus', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bell', count: 2, gap: 1.2, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1829,6 +1846,7 @@ export const LEVEL_ELITES = {
   teachingfinal: { wave: 8, name: '期末冲刺', groups: [{ type: 'bell', count: 2, gap: 1.2, delay: 2 }, { type: 'parcel', count: 3, gap: 1.2, delay: 5 }] },
   leafseason: { wave: 8, name: '落叶冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'wind', count: 4, gap: 0.8, delay: 6 }] },
   westfieldnight: { wave: 8, name: '夜练冲刺', groups: [{ type: 'bus', count: 1, gap: 1, delay: 2 }, { type: 'wind', count: 5, gap: 0.8, delay: 6 }] },
+  northsnow: { wave: 8, name: '初雪冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'bell', count: 2, gap: 1.2, delay: 6 }] },
 };
 
 export const TIPS = [
