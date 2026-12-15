@@ -165,7 +165,7 @@ function updateCamera(dt) {
     Math.sin(orbit.pitch),
     Math.cos(orbit.yaw) * cosPitch,
   );
-  const rotationMargin = 1 + Math.abs(Math.sin(orbit.yaw - baseYaw)) * 0.1;
+  const rotationMargin = 1 + Math.abs(Math.sin(orbit.yaw - baseYaw)) * 0.04;
   const distance = fitDistance() * rotationMargin * orbit.zoom;
   const titleDistance = fitDistance() * 1.12;
   const blend = smoothstep(game.introBlend);
@@ -556,5 +556,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '14.8.0',
+  version: '14.9.0',
 };

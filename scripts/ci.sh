@@ -11,6 +11,8 @@ echo "== content validation =="
 node scripts/validate-content.mjs
 echo "== progress tests =="
 node scripts/test-progress.mjs
+echo "== pad placement audit =="
+node scripts/test-pad-placement.mjs
 echo "== UI id audit =="
 node scripts/test-ui-ids.mjs
 echo "== audio asset audit =="

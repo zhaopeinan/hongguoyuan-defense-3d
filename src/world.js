@@ -1573,10 +1573,10 @@ export function buildWorld(scene, { mobile = false } = {}) {
   });
   const puffBaseGeo = new THREE.SphereGeometry(1, 10, 8);
   const cloudShapes = [
-    { x: -15, y: 18, z: -20, s: 2.6 },
-    { x: 10, y: 20, z: -24, s: 3.4 },
-    { x: 21, y: 16.5, z: -12, s: 2.2 },
-    { x: -24, y: 17, z: 4, s: 2.0 },
+    { x: -46, y: 34, z: -58, s: 5.0 },
+    { x: 30, y: 38, z: -70, s: 6.0 },
+    { x: 62, y: 32, z: -34, s: 5.0 },
+    { x: -68, y: 32, z: 14, s: 4.8 },
   ];
   for (const cfg of cloudShapes) {
     const cloud = new THREE.Group();

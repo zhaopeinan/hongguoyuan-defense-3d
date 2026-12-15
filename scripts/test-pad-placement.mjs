@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+// Reports every map's farthest tower-pad distance from its road.
+// Maps listed in LIMITS must stay within their limit; raise the list
+// map by map as each map's pads are pulled closer to the path.
+import assert from 'node:assert/strict';
+import { MAPS } from '../src/tuning.js';
+
+const LIMITS = {
+  lab: 2.8,
+};
+
+const pointSegmentDistance = (point, a, b) => {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const lengthSq = dx * dx + dz * dz || 1;
+  let t = ((point.x - a[0]) * dx + (point.z - a[1]) * dz) / lengthSq;
+  t = Math.max(0, Math.min(1, t));
+  const x = a[0] + t * dx;
+  const z = a[1] + t * dz;
+  return Math.hypot(point.x - x, point.z - z);
+};
+
+const failures = [];
+for (const [mapId, map] of Object.entries(MAPS)) {
+  const path = map.path.map((point) => (Array.isArray(point) ? point : [point.x, point.z]));
+  let worst = 0;
+  let worstPad = 0;
+  map.pads.forEach((pad, index) => {
+    let nearest = Infinity;
+    for (let i = 0; i < path.length - 1; i += 1) {
+      nearest = Math.min(nearest, pointSegmentDistance(pad, path[i], path[i + 1]));
+    }
+    if (nearest > worst) {
+      worst = nearest;
+      worstPad = index;
+    }
+  });
+  const limit = LIMITS[mapId];
+  const status = limit ? (worst <= limit ? 'ok' : 'FAIL') : 'audit';
+  console.log(`${mapId.padEnd(10)} max ${worst.toFixed(2)} (#${worstPad}) ${status}`);
+  if (limit && worst > limit) failures.push(`${mapId}: pad #${worstPad} is ${worst.toFixed(2)} from road (limit ${limit})`);
+}
+
+assert.deepEqual(failures, [], failures.join('\n'));
+console.log(`Pad placement OK: ${Object.keys(LIMITS).length} map(s) within limits; other maps remain under audit.`);

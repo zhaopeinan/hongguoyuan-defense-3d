@@ -136,7 +136,7 @@ export function makePavingTexture() {
     }
     ctx.strokeStyle = 'rgba(120, 92, 68, 0.35)';
     ctx.lineWidth = 2;
-    for (let row = 0; row <= 4; row++) {
+    for (let row = 0; row < 4; row++) {
       ctx.beginPath();
       ctx.moveTo(0, row * brickH);
       ctx.lineTo(w, row * brickH);
