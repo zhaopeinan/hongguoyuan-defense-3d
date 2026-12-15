@@ -137,6 +137,7 @@ for (const viewport of viewports) {
     if (tab === 'achievements') {
       check('achievement filters present', (await page.locator('#achievementFilters button').count()) === 3);
       check('all achievements listed', (await page.locator('#achievementList .achievement').count()) === 20);
+      check('achievement category icons', (await page.locator('#achievementList .achievement-check svg').count()) === 20);
       await page.click('[data-achievement-filter="unlocked"]');
       await page.waitForTimeout(120);
       check('unlocked filter empty', (await page.locator('#achievementList .achievement').count()) === 0 && (await page.locator('.achievement-empty').count()) === 1);
@@ -299,6 +300,7 @@ console.log('\n== archive records with seeded runs ==');
   await page.click('[data-achievement-filter="unlocked"]');
   await page.waitForTimeout(150);
   check('seeded unlocked achievement shown', (await page.locator('#achievementList .achievement').count()) === 1);
+  check('unlocked achievement badge', (await page.locator('#achievementList .achievement.on .achievement-badge').count()) === 1);
   check('unlocked filter count', (await page.locator('#achievementFilterUnlocked').innerText()).trim() === '1');
   await page.click('[data-archive-tab="gallery"]');
   await page.waitForTimeout(200);

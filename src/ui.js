@@ -4,6 +4,26 @@ import { pickNextCampaignChapter } from './progress.js';
 
 const THREAT_PRIORITY = ['medic', 'plagiarism', 'graduation', 'delayTrain', 'drone', 'smog', 'paper', 'bike', 'delivery', 'train', 'early', 'late'];
 
+const ACHIEVEMENT_ICONS = {
+  victories: 'special',
+  kills: 'damage',
+  noLeakWins: 'target-close',
+  heroesUsed: 'users',
+  towersUsed: 'building',
+  mapsPlayed: 'map',
+  maxHeroLevel: 'skill-senior',
+  bossPhases: 'enemy-boss',
+  droneKills: 'enemy-drone',
+  labKills: 'tower-lab',
+  legendStars: 'special',
+  bossRushWins: 'enemy-boss',
+  medicKills: 'enemy-medic',
+  challenges: 'calendar',
+  dailyStreak: 'calendar',
+  endlessBest: 'rate',
+  weeklyChallenges: 'calendar',
+};
+
 const svgWrap = (inner, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
 
 const ICONS = {
@@ -13,6 +33,7 @@ const ICONS = {
   users: svgWrap('<circle cx="9" cy="8" r="3"/><path d="M3.5 20c.4-3.4 2.3-5.4 5.5-5.4s5.1 2 5.5 5.4M16 5.5a3 3 0 0 1 0 5.8M16.5 14.8c2.3.5 3.7 2.2 4 5.2"/>'),
   archive: svgWrap('<path d="M4 7.5h16v13H4zM3 4h18v3.5H3zM9 12h6"/>'),
   lock: svgWrap('<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
+  map: svgWrap('<path d="m3.5 6 5-2 7 2 5-2v14l-5 2-7-2-5 2Z"/><path d="M8.5 4v14M15.5 6v14"/>'),
   pause: svgWrap('<rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/>'),
   arrow: svgWrap('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   sound: svgWrap('<path d="M5 9.5v5h3l4 3.2V6.3L8 9.5Z"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a7.8 7.8 0 0 1 0 10.8"/>'),
@@ -1344,7 +1365,7 @@ export class UI {
         const progress = unlocked ? '已解锁' : `${Math.min(current, achievement.threshold)}/${achievement.threshold}`;
         const percent = unlocked ? 100 : Math.max(0, Math.min(100, (current / Math.max(1, achievement.threshold)) * 100));
         return `<div class="achievement ${unlocked ? 'on' : ''}">
-          <span class="achievement-check">${unlocked ? '★' : '○'}</span>
+          <span class="achievement-check">${icon(ACHIEVEMENT_ICONS[achievement.kind] || 'special')}${unlocked ? '<i class="achievement-badge">★</i>' : ''}</span>
           <div><b>${achievement.name}</b><span>${achievement.desc}</span><small class="achievement-progress">${progress}</small><i class="achievement-bar"><em style="width:${percent}%"></em></i></div>
         </div>`;
       }).join('')

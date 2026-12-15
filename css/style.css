@@ -3110,7 +3110,47 @@ body.photo-mode .floaters {
   opacity: 0.58;
 }
 .achievement.on { opacity: 1; border-color: rgba(232, 182, 76, 0.28); background: rgba(232, 182, 76, 0.06); }
-.achievement-check { flex: none; width: 15px; color: var(--gold); font-size: 11px; }
+.achievement .achievement-check {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-top: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--gold);
+  background: rgba(232, 182, 76, 0.08);
+  border: 1px solid rgba(232, 182, 76, 0.16);
+}
+
+.achievement .achievement-check svg {
+  width: 16px;
+  height: 16px;
+}
+
+.achievement.on .achievement-check {
+  color: var(--gold-light);
+  background: rgba(232, 182, 76, 0.14);
+  border-color: rgba(232, 182, 76, 0.34);
+}
+
+.achievement .achievement-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 7px;
+  line-height: 1;
+  color: #182535;
+  background: var(--gold-light);
+}
 .achievement b { display: block; font-size: 9.5px; color: var(--cream); }
 .achievement span { display: block; margin-top: 1px; font-size: 8.5px; line-height: 1.35; color: var(--cream-dim); }
 
