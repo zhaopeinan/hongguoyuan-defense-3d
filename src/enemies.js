@@ -756,6 +756,40 @@ function buildJammer() {
   return { group, anim: { lights } };
 }
 
+function buildSpeaker() {
+  const group = new THREE.Group();
+  const poleMat = material('speakerPole', '#5e6b78', { roughness: 0.55, metalness: 0.35 });
+  const bodyMat = material('speakerBody', '#c98a48', { roughness: 0.7 });
+  const darkMat = material('speakerDark', '#3a3330', { roughness: 0.8 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: '#ffd79a',
+    emissive: '#ff9c3a',
+    emissiveIntensity: 1.3,
+    toneMapped: false,
+  });
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.12, 10), darkMat);
+  base.position.y = 0.26;
+  group.add(base);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 6), poleMat);
+  pole.position.y = 0.75;
+  group.add(pole);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.3, 0.32), bodyMat);
+  body.position.y = 1.24;
+  group.add(body);
+  const lights = [];
+  for (const x of [-0.16, 0.16]) {
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.36, 10, 1, true), darkMat);
+    horn.rotation.x = Math.PI / 2;
+    horn.position.set(x, 1.24, 0.3);
+    group.add(horn);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), glowMat);
+    cap.position.set(x, 1.24, 0.48);
+    group.add(cap);
+    lights.push(cap);
+  }
+  return { group, anim: { lights } };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -765,6 +799,7 @@ const builders = {
   drone: buildDrone,
   medic: buildMedic,
   jammer: buildJammer,
+  speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
   train: buildTrain,
@@ -820,6 +855,10 @@ export class Enemy {
       this.game.jammerHintShown = true;
       this.game.ui?.toast('断网路由正在干扰塔攻速 · 优先击破', 'warn');
     }
+    if (typeId === 'speaker' && !this.game.speakerHintShown) {
+      this.game.speakerHintShown = true;
+      this.game.ui?.toast('校园广播正在加速敌人 · 优先击破', 'warn');
+    }
 
     this.container = new THREE.Group();
     const model = getModel(typeId);
@@ -858,6 +897,7 @@ export class Enemy {
     this.buildStatusBadges();
     this.buildSlowRing();
     if (this.type.jamAura) this.buildJamRing();
+    if (this.type.hasteAura) this.buildHasteRing();
     this.buildBlobShadow();
     if (this.game.levelModifier === 'signalDispatch') this.buildMarkRing();
     if (this.type.shield) this.buildShield();
@@ -1023,6 +1063,25 @@ export class Enemy {
     ring.scale.setScalar(Math.max(0.8, this.type.radius / 0.45));
     ring.visible = false;
     this.slowRing = ring;
+    this.container.add(ring);
+  }
+
+  buildHasteRing() {
+    this.hasteMat = new THREE.MeshBasicMaterial({
+      color: '#ffb45c',
+      transparent: true,
+      opacity: 0.12,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const radius = this.type.hasteAura || 3.8;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.12, radius, 48), this.hasteMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.04 - this.hover;
+    ring.renderOrder = 2;
+    this.hasteRing = ring;
     this.container.add(ring);
   }
 
@@ -1204,7 +1263,7 @@ export class Enemy {
         }
       }
     }
-    const speed = this.speed * (1 - this.slowFactor);
+    const speed = this.speed * (1 - this.slowFactor) * (1 + (this.speedBonus || 0));
     if (!blocked && !stunned) this.progress += speed * dt;
     if (this.progress >= this.game.world.curveLength) {
       this.leak();
@@ -1327,6 +1386,11 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'speaker') {
+      for (const light of this.anim.lights || []) {
+        light.material.emissiveIntensity = 1.0 + Math.sin(elapsed * 6 + this.phase) * 0.55;
+      }
+      if (this.hasteMat) this.hasteMat.opacity = 0.09 + Math.sin(elapsed * 2.6 + this.phase) * 0.04;
     } else if (typeId === 'smog') {
       this.model.rotation.y += dt * 0.25;
       this.model.position.y = Math.sin(elapsed * 1.4 + this.phase) * 0.06;

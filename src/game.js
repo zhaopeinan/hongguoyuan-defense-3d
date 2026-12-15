@@ -71,6 +71,7 @@ export class Game {
     this.bestRecord = null;
     this.medicHintShown = false;
     this.jammerHintShown = false;
+    this.speakerHintShown = false;
     this.buildGhost = null;
     this.buildGhostType = null;
     this.buildGhostPad = null;
@@ -363,6 +364,7 @@ export class Game {
     this.bestRecord = null;
     this.medicHintShown = false;
     this.jammerHintShown = false;
+    this.speakerHintShown = false;
     this.ngPlus = ngPlus;
     this.eliteEvent = null;
     this.waves = tutorial
@@ -1114,6 +1116,21 @@ export class Game {
       }
       tower.jamFactor = factor;
     }
+
+    for (const enemy of this.enemies) enemy.speedBonus = 0;
+    for (const speaker of this.enemies) {
+      if (!speaker.alive || !speaker.type.hasteAura) continue;
+      for (const enemy of this.enemies) {
+        if (!enemy.alive || enemy === speaker) continue;
+        const distance = Math.hypot(
+          enemy.position.x - speaker.position.x,
+          enemy.position.z - speaker.position.z,
+        );
+        if (distance <= speaker.type.hasteAura) {
+          enemy.speedBonus = Math.max(enemy.speedBonus, speaker.type.hastePct || 0.18);
+        }
+      }
+    }
   }
 
   updateEnemies(dt) {
@@ -1218,6 +1235,9 @@ export class Game {
     }
     if (tier >= 2) {
       groups.push({ type: 'jammer', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.6, delay: 6 });
+    }
+    if (tier >= 3) {
+      groups.push({ type: 'speaker', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.8, delay: 9 });
     }
     if (tier >= 3) {
       groups.push({ type: 'medic', count: 1 + Math.floor(tier / 6), gap: 2, delay: 10 });

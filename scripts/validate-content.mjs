@@ -121,6 +121,7 @@ for (const [id, enemy] of Object.entries(ENEMY_TYPES)) {
     if (!(enemy[key] > 0)) warn(`enemy ${id} ${key} invalid`);
   }
   if (enemy.jamAura && !(enemy.jamPct > 0)) warn(`enemy ${id} jamPct invalid`);
+  if (enemy.hasteAura && !(enemy.hastePct > 0)) warn(`enemy ${id} hastePct invalid`);
 }
 
 for (const [index, wave] of WAVES.entries()) {
