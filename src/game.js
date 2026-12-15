@@ -73,6 +73,7 @@ export class Game {
     this.jammerHintShown = false;
     this.speakerHintShown = false;
     this.cardHintShown = false;
+    this.umbrellaHintShown = false;
     this.buildGhost = null;
     this.buildGhostType = null;
     this.buildGhostPad = null;
@@ -371,6 +372,7 @@ export class Game {
     this.jammerHintShown = false;
     this.speakerHintShown = false;
     this.cardHintShown = false;
+    this.umbrellaHintShown = false;
     this.ngPlus = ngPlus;
     this.eliteEvent = null;
     this.waves = tutorial
@@ -1239,6 +1241,7 @@ export class Game {
     if (tier >= 1) {
       groups.push({ type: 'drone', count: Math.min(6, 1 + Math.floor(tier / 2)), gap: 1.3, delay: 5 });
       groups.push({ type: 'card', count: Math.min(6, 2 + tier), gap: 0.9, delay: 7 });
+      groups.push({ type: 'umbrella', count: Math.min(5, 1 + Math.floor(tier / 2)), gap: 1.2, delay: 10 });
     }
     if (tier >= 2) {
       groups.push({ type: 'jammer', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.6, delay: 6 });

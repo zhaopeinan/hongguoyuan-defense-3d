@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '16.7.0',
+  version: '16.8.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1014,6 +1014,20 @@ export const ENEMY_TYPES = {
     jamPct: 0.25,
     blurb: '持续干扰附近防御塔的攻速，优先击破它。',
   },
+  umbrella: {
+    id: 'umbrella',
+    name: '雨伞精',
+    hp: 220,
+    speed: 1.8,
+    reward: 22,
+    coreDamage: 1,
+    radius: 0.5,
+    height: 1.3,
+    color: '#7f9bd6',
+    armor: 0.08,
+    slowResist: 0.6,
+    blurb: '对减速有很强抗性，需要直接火力压制。',
+  },
   card: {
     id: 'card',
     name: '校园卡',
@@ -1124,6 +1138,7 @@ export const WAVES = [
     bonus: 80,
     groups: [
       { type: 'paper', count: 3, gap: 2.2, delay: 0 },
+      { type: 'umbrella', count: 2, gap: 1.2, delay: 3 },
       { type: 'late', count: 8, gap: 0.9, delay: 2 },
     ],
   },
@@ -1173,6 +1188,7 @@ export const WAVES = [
     bonus: 120,
     groups: [
       { type: 'paper', count: 6, gap: 1.7, delay: 0 },
+      { type: 'umbrella', count: 2, gap: 1.2, delay: 2 },
       { type: 'card', count: 2, gap: 1.1, delay: 4 },
       { type: 'medic', count: 1, gap: 1, delay: 6 },
       { type: 'late', count: 6, gap: 0.7, delay: 3 },

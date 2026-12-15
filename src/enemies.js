@@ -815,6 +815,33 @@ function buildCard() {
   return { group, anim: {} };
 }
 
+function buildUmbrella() {
+  const group = new THREE.Group();
+  const canopyMat = material('umbrellaCanopy', '#7f9bd6', { roughness: 0.6, metalness: 0.08 });
+  const poleMat = material('umbrellaPole', '#4b4f63', { roughness: 0.55, metalness: 0.3 });
+  const bodyMat = material('umbrellaBody', '#3f587a', { roughness: 0.85 });
+  const skinMat = material('umbrellaSkin', '#e8c9a8', { roughness: 0.9 });
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 0.28, 4, 8), bodyMat);
+  body.position.y = 0.55;
+  group.add(body);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), skinMat);
+  head.position.y = 0.92;
+  group.add(head);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 6), poleMat);
+  pole.position.set(0, 1.12, 0.05);
+  group.add(pole);
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.26, 12, 1, true), canopyMat);
+  canopy.position.set(0, 1.45, 0.05);
+  group.add(canopy);
+  for (const angle of [-0.9, 0, 0.9]) {
+    const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.5, 4), poleMat);
+    rib.position.set(Math.sin(angle) * 0.22, 1.36, 0.05 + Math.cos(angle) * 0.22);
+    rib.rotation.z = angle * 0.55;
+    group.add(rib);
+  }
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -825,6 +852,7 @@ const builders = {
   medic: buildMedic,
   jammer: buildJammer,
   card: buildCard,
+  umbrella: buildUmbrella,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -888,6 +916,10 @@ export class Enemy {
     if (typeId === 'card' && !this.game.cardHintShown) {
       this.game.cardHintShown = true;
       this.game.ui?.toast('校园卡会闪避 · 用减速或标记破解', 'warn');
+    }
+    if (typeId === 'umbrella' && !this.game.umbrellaHintShown) {
+      this.game.umbrellaHintShown = true;
+      this.game.ui?.toast('雨伞精抗减速 · 用直接伤害压制', 'warn');
     }
 
     this.container = new THREE.Group();
@@ -1416,6 +1448,10 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'umbrella') {
+      this.walk += dt * 4;
+      this.model.position.y = Math.sin(this.walk) * 0.025;
+      this.model.rotation.y = Math.sin(elapsed * 1.2 + this.phase) * 0.08;
     } else if (typeId === 'card') {
       this.walk += dt * 3;
       this.model.position.y = Math.sin(this.walk) * 0.05;
@@ -1458,9 +1494,10 @@ export class Enemy {
     const actual = Math.max(1, amount * markMultiplier * (1 - armor));
     this.hp -= actual;
     this.hitFlash = 1;
-    if (slow > 0 && slowDur > 0) {
-      if (slow > this.slowFactor || this.slowTimer <= 0) {
-        this.slowFactor = Math.max(this.slowFactor, slow);
+    const appliedSlow = slow * (1 - (this.type.slowResist || 0));
+    if (appliedSlow > 0 && slowDur > 0) {
+      if (appliedSlow > this.slowFactor || this.slowTimer <= 0) {
+        this.slowFactor = Math.max(this.slowFactor, appliedSlow);
       }
       this.slowTimer = Math.max(this.slowTimer, slowDur);
     }

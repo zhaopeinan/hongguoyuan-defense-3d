@@ -123,6 +123,7 @@ for (const [id, enemy] of Object.entries(ENEMY_TYPES)) {
   if (enemy.jamAura && !(enemy.jamPct > 0)) warn(`enemy ${id} jamPct invalid`);
   if (enemy.hasteAura && !(enemy.hastePct > 0)) warn(`enemy ${id} hastePct invalid`);
   if (enemy.evade && !(enemy.evade > 0 && enemy.evade < 1)) warn(`enemy ${id} evade invalid`);
+  if (enemy.slowResist && !(enemy.slowResist > 0 && enemy.slowResist < 1)) warn(`enemy ${id} slowResist invalid`);
 }
 
 for (const [index, wave] of WAVES.entries()) {
