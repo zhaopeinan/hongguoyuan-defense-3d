@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '20.3.0',
+  version: '20.4.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -552,9 +552,23 @@ export const MAPS = {
       [11.1, 0.8], [9.8, -4.4],
     ].map(([x, z]) => ({ x, z })),
   },
+  southplaza: {
+    id: 'southplaza',
+    name: '南门广场',
+    theme: 'spring',
+    path: [
+      [6.0, 15.0], [2.0, 13.0], [-2.0, 11.0], [-6.0, 9.0], [-3.0, 6.0],
+      [0.0, 4.0], [4.0, 3.0], [8.0, 1.0], [10.0, -1.0], [12.9, -5.2],
+    ],
+    pads: [
+      [5.0, 11.9], [2.0, 11.2], [-0.4, 9.2], [-5.2, 12.1], [-6.9, 6.9],
+      [-4.7, 4.4], [0.5, 6.4], [1.6, 1.2], [6.0, 4.6], [6.6, -0.8],
+      [11.6, 0.6], [9.7, -4.6],
+    ].map(([x, z]) => ({ x, z })),
+  },
 };
 
-export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan', 'main', 'south', 'east', 'west', 'dorm', 'backhill', 'gym', 'southfield', 'libraryplaza', 'teaching', 'avenue', 'westfield', 'north', 'science'];
+export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan', 'main', 'south', 'east', 'west', 'dorm', 'backhill', 'gym', 'southfield', 'libraryplaza', 'teaching', 'avenue', 'westfield', 'north', 'science', 'southplaza'];
 
 export const LEGENDS = [
   {
