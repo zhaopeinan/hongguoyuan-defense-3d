@@ -249,6 +249,14 @@ for (const viewport of viewports) {
   check('enemies killed', state.stats.kills > 0, `kills=${state.stats.kills}`);
   check('no leaks', state.stats.leaked === 0, `leaked=${state.stats.leaked}`);
   check('core alive', state.hp > 0 && state.hp <= state.maxHp, `hp=${state.hp}/${state.maxHp}`);
+  await page.evaluate(() => {
+    const T = window.__TD__;
+    T.ui.showTowerPanel(T.game.towers[0]);
+  });
+  await page.waitForTimeout(250);
+  check('tower panel shows 3D thumb', await page.locator('#towerThumb').evaluate((img) => img.complete && img.naturalWidth > 0 && img.getAttribute('src').includes('tower-ginkgo')));
+  await page.click('#towerClose');
+  await page.waitForTimeout(150);
   check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   if (viewport.width === 952) await page.screenshot({ path: '/tmp/hgy-smoke-952-game.png' });
 

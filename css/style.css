@@ -994,6 +994,26 @@ body.sheet-open .dock {
   gap: 8px;
 }
 
+.tower-thumb {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tower-thumb img {
+  width: 100%;
+  height: 100%;
+  padding: 1px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+}
+
 .tower-dot {
   width: 9px;
   height: 9px;

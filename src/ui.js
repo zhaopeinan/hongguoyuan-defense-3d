@@ -173,7 +173,7 @@ export class UI {
       'hud', 'dock', 'hpValue', 'hpFill', 'coinValue', 'waveLabel', 'waveState', 'objectivesBtn', 'objectivePopover',
       'speedBtn', 'speedText', 'soundBtn', 'pauseBtn', 'startWaveBtn', 'startWaveText', 'autoWaveFill',
       'startWaveSub', 'waveHint', 'nextTag', 'nextEnemies', 'buildPanel', 'towerPanel',
-      'towerCards', 'towerName', 'towerDesc', 'towerLevel', 'towerDot', 'statDamage',
+      'towerCards', 'towerName', 'towerDesc', 'towerLevel', 'towerDot', 'towerThumb', 'statDamage',
       'statRange', 'statRate', 'statExtra', 'upgradeBtn', 'upgradeText', 'upgradeCost',
       'sellBtn', 'sellValue', 'maxNote', 'branchRow', 'branchButtons', 'toasts', 'floaters', 'titleScreen',
       'titleSoundBtn', 'titleSettingsBtn', 'titleProgress', 'playBtn', 'playBtnText',
@@ -2159,6 +2159,7 @@ export class UI {
   fillTowerPanel(tower) {
     const info = tower.getInfo();
     this.el.towerName.textContent = info.name;
+    this.el.towerThumb.src = `assets/image/thumbs/tower-${tower.typeId}.png`;
     this.el.towerDot.style.background = info.accent;
     this.el.towerDot.style.boxShadow = `0 0 10px ${info.accent}aa`;
     this.el.towerLevel.textContent = `Lv.${info.level}`;
