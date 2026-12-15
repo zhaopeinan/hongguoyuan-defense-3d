@@ -105,8 +105,8 @@ function resetCamera() {
 function fitDistance() {
   const aspect = Math.max(0.35, window.innerWidth / Math.max(1, window.innerHeight));
   const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const neededHeight = 37;
-  const neededWidth = 52;
+  const neededHeight = 39;
+  const neededWidth = 55;
   const distanceForHeight = neededHeight / (2 * Math.tan(vFov / 2));
   const distanceForWidth = neededWidth / (2 * Math.tan(vFov / 2) * aspect);
   return Math.max(distanceForHeight, distanceForWidth);
@@ -556,5 +556,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '15.3.0',
+  version: '15.4.0',
 };

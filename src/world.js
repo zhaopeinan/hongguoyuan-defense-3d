@@ -483,7 +483,7 @@ export function buildWorld(scene, { mobile = false } = {}) {
         const sideCurve = curveFromPoints(side.points, 0.3);
         mapSideCurves.push(sideCurve);
         const mesh = new THREE.Mesh(
-          createRibbonGeometry(sideCurve, side.width, 0.055),
+          createRibbonGeometry(sideCurve, side.width, 0.075),
           mats.path,
         );
         mesh.material.side = THREE.DoubleSide;
@@ -494,12 +494,12 @@ export function buildWorld(scene, { mobile = false } = {}) {
 
     const plaza = new THREE.Mesh(new THREE.CircleGeometry(4.1, 44), mats.path);
     plaza.rotation.x = -Math.PI / 2;
-    plaza.position.set(13.1, 0.055, -6.2);
+    plaza.position.set(13.1, 0.08, -6.2);
     plaza.receiveShadow = true;
     group.add(plaza);
     const plazaRim = new THREE.Mesh(new THREE.RingGeometry(4.1, 4.4, 48), mats.pathEdge);
     plazaRim.rotation.x = -Math.PI / 2;
-    plazaRim.position.set(13.1, 0.052, -6.2);
+    plazaRim.position.set(13.1, 0.07, -6.2);
     plazaRim.receiveShadow = true;
     group.add(plazaRim);
 

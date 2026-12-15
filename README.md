@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-15.3.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-15.4.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -88,7 +88,7 @@ python3 -m http.server 8123
 
 ```bash
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-15.3.0.apk
+adb install -r dist/HongguoyuanDefense-15.4.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。

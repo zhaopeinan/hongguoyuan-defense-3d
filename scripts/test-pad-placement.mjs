@@ -18,6 +18,11 @@ const LIMITS = {
   history: 2.8,
   sports: 2.8,
 };
+const MIN_LIMITS = {
+  library: 1.0,
+  history: 1.0,
+  hall: 1.0,
+};
 
 const pointSegmentDistance = (point, a, b) => {
   const dx = b[0] - a[0];
@@ -35,6 +40,8 @@ for (const [mapId, map] of Object.entries(MAPS)) {
   const path = map.path.map((point) => (Array.isArray(point) ? point : [point.x, point.z]));
   let worst = 0;
   let worstPad = 0;
+  let closest = Infinity;
+  let closestPad = 0;
   map.pads.forEach((pad, index) => {
     let nearest = Infinity;
     for (let i = 0; i < path.length - 1; i += 1) {
@@ -44,11 +51,18 @@ for (const [mapId, map] of Object.entries(MAPS)) {
       worst = nearest;
       worstPad = index;
     }
+    if (nearest < closest) {
+      closest = nearest;
+      closestPad = index;
+    }
   });
   const limit = LIMITS[mapId];
+  const minLimit = MIN_LIMITS[mapId];
   const status = limit ? (worst <= limit ? 'ok' : 'FAIL') : 'audit';
-  console.log(`${mapId.padEnd(10)} max ${worst.toFixed(2)} (#${worstPad}) ${status}`);
+  const minStatus = minLimit ? (closest >= minLimit ? 'ok' : 'FAIL') : '';
+  console.log(`${mapId.padEnd(10)} max ${worst.toFixed(2)} (#${worstPad}) ${status} · min ${closest.toFixed(2)} (#${closestPad}) ${minStatus}`);
   if (limit && worst > limit) failures.push(`${mapId}: pad #${worstPad} is ${worst.toFixed(2)} from road (limit ${limit})`);
+  if (minLimit && closest < minLimit) failures.push(`${mapId}: pad #${closestPad} is ${closest.toFixed(2)} from road (min ${minLimit})`);
 }
 
 assert.deepEqual(failures, [], failures.join('\n'));
