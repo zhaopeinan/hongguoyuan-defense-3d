@@ -8,6 +8,8 @@ import { MAPS } from '../src/tuning.js';
 const LIMITS = {
   siyuan: 2.8,
   lab: 2.8,
+  library: 2.8,
+  yifu: 2.8,
 };
 
 const pointSegmentDistance = (point, a, b) => {
