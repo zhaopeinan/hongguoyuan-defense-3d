@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-17.2.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-17.3.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -44,6 +44,7 @@
 - **7 种防御塔 × 2 个 Lv.3 分支**：银杏塔减速、信号塔点射、天佑钟塔范围震击、图书馆光环、食堂范围减速、体育场击退、实验室连锁电击。
 - **5 位可移动英雄**：点到点移动、自动攻击、阻挡、死亡与复活、局内升级、主动技能、Lv.6 终极技能、熟练度与二选一天赋。
 - **17 个关卡**：5 章校园战役 + 12 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
+- **难度收益**：轻松 / 标准 / 硬核 / 噩梦分别提供 80% / 100% / 125% / 160% 的校园贡献。
 - **长线内容**：每日 / 每周挑战、24 个成就、校园图鉴、最佳记录、无尽晚自习、Boss Rush、NG+。
 - **完整表现层**：低多边形建模、程序化粒子与光束、5 条预渲染配乐、WebAudio 合成音效、拍照模式、震动反馈。
 - **移动端优先**：全屏 WebGL、动态镜头、安全区适配、小地图、自动开波、1×/2×/3× 加速、画质档位与可访问性选项。
@@ -88,7 +89,7 @@ python3 -m http.server 8123
 
 ```bash
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-17.2.0.apk
+adb install -r dist/HongguoyuanDefense-17.3.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。

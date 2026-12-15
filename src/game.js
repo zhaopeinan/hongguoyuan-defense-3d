@@ -1436,12 +1436,13 @@ export class Game {
       const previous = meta.chapterStars[this.chapter.id] || 0;
       meta.chapterStars[this.chapter.id] = Math.max(previous, rating);
       meta.stars = Object.values(meta.chapterStars).reduce((sum, value) => sum + value, 0);
-      meta.points += this.chapter.reward;
+      const chapterPoints = Math.round(this.chapter.reward * (this.difficulty.reward || 1));
+      meta.points += chapterPoints;
       saveMeta(meta);
       this.chapterReward = {
         rating,
         best: meta.chapterStars[this.chapter.id],
-        points: this.chapter.reward,
+        points: chapterPoints,
         chapter: this.chapter.name,
         objectives: this.objectiveResults,
         totalStars: meta.stars,
@@ -1452,12 +1453,13 @@ export class Game {
       const meta = loadMeta();
       const previous = meta.legendStars[this.level.id] || 0;
       meta.legendStars[this.level.id] = Math.max(previous, rating);
-      meta.points += this.level.reward;
+      const levelPoints = Math.round(this.level.reward * (this.difficulty.reward || 1));
+      meta.points += levelPoints;
       saveMeta(meta);
       this.levelRewardInfo = {
         rating,
         best: meta.legendStars[this.level.id],
-        points: this.level.reward,
+        points: levelPoints,
         level: this.level.name,
         objectives: this.objectiveResults,
         pointsTotal: meta.points,
