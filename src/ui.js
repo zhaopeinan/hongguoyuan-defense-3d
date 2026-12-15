@@ -1272,6 +1272,32 @@ export class UI {
     this.restoreCampaignAfterChild();
   }
 
+  mapThumb(map) {
+    const points = (map.path || []).map((point) => (Array.isArray(point) ? point : [point.x, point.z]));
+    if (points.length < 2) return '';
+    const xs = points.map(([x]) => x);
+    const zs = points.map(([, z]) => z);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minZ = Math.min(...zs);
+    const maxZ = Math.max(...zs);
+    const span = Math.max(maxX - minX, maxZ - minZ, 1);
+    const scale = 82 / span;
+    const offsetX = (100 - (maxX - minX) * scale) / 2;
+    const offsetZ = (100 - (maxZ - minZ) * scale) / 2;
+    const px = (x) => offsetX + (x - minX) * scale;
+    const pz = (z) => offsetZ + (z - minZ) * scale;
+    const route = points.map(([x, z], index) => `${index ? 'L' : 'M'}${px(x).toFixed(1)},${pz(z).toFixed(1)}`).join(' ');
+    const pads = (map.pads || []).map((pad) => `<circle cx="${px(pad.x).toFixed(1)}" cy="${pz(pad.z).toFixed(1)}" r="1.8"/>`).join('');
+    const accent = { autumn: '#e8b64c', winter: '#9fd4ef', spring: '#9fdc8f' }[map.theme] || '#e8b64c';
+    return `<svg class="gallery-map" viewBox="0 0 100 100" style="--map-accent:${accent}" aria-hidden="true">
+      <rect x="2" y="2" width="96" height="96" rx="14" class="gallery-map-bg"/>
+      <path d="${route}" class="gallery-map-glow"/>
+      <path d="${route}" class="gallery-map-path"/>
+      <g class="gallery-map-pads">${pads}</g>
+    </svg>`;
+  }
+
   renderArchive() {
     const meta = loadMeta();
     const daily = this.buildChallenge('daily');
@@ -1324,37 +1350,12 @@ export class UI {
       }).join('')
       : '<div class="achievement-empty">没有符合筛选的成就</div>';
 
-    const mapThumb = (map) => {
-      const points = (map.path || []).map((point) => (Array.isArray(point) ? point : [point.x, point.z]));
-      if (points.length < 2) return '';
-      const xs = points.map(([x]) => x);
-      const zs = points.map(([, z]) => z);
-      const minX = Math.min(...xs);
-      const maxX = Math.max(...xs);
-      const minZ = Math.min(...zs);
-      const maxZ = Math.max(...zs);
-      const span = Math.max(maxX - minX, maxZ - minZ, 1);
-      const scale = 82 / span;
-      const offsetX = (100 - (maxX - minX) * scale) / 2;
-      const offsetZ = (100 - (maxZ - minZ) * scale) / 2;
-      const px = (x) => offsetX + (x - minX) * scale;
-      const pz = (z) => offsetZ + (z - minZ) * scale;
-      const route = points.map(([x, z], index) => `${index ? 'L' : 'M'}${px(x).toFixed(1)},${pz(z).toFixed(1)}`).join(' ');
-      const pads = (map.pads || []).map((pad) => `<circle cx="${px(pad.x).toFixed(1)}" cy="${pz(pad.z).toFixed(1)}" r="1.8"/>`).join('');
-      return `<svg class="gallery-map" viewBox="0 0 100 100" aria-hidden="true">
-        <rect x="2" y="2" width="96" height="96" rx="14" class="gallery-map-bg"/>
-        <path d="${route}" class="gallery-map-glow"/>
-        <path d="${route}" class="gallery-map-path"/>
-        <g class="gallery-map-pads">${pads}</g>
-      </svg>`;
-    };
     const galleryHints = {
       tower: '建造一次后点亮',
       hero: '使用一次后点亮',
       enemy: '遭遇后点亮',
       map: '作战一次后点亮',
     };
-    const mapAccents = { autumn: '#e8b64c', winter: '#9fd4ef', spring: '#9fdc8f' };
     const group = (label, entries, used, kind) => {
       const unlocked = entries.filter(([id]) => used[id]).length;
       const cards = entries.map(([id, def]) => {
@@ -1364,7 +1365,7 @@ export class UI {
         if (kind === 'hero') {
           thumb = `<img src="assets/image/heroes/${id}.webp" alt="">`;
         } else if (kind === 'map') {
-          thumb = `<span class="gallery-thumb-map" style="--map-accent:${mapAccents[def.theme] || '#e8b64c'}">${mapThumb(def)}</span>`;
+          thumb = `<span class="gallery-thumb-map">${this.mapThumb(def)}</span>`;
         } else {
           thumb = `<img class="gallery-model" src="assets/image/thumbs/${kind}-${id}.png" alt="">`;
         }
@@ -1525,7 +1526,10 @@ export class UI {
       const difficulty = DIFFICULTIES[level.difficulty]?.name || '标准';
       const best = meta.records?.[level.id];
       return `<article class="legend-card${level.customWaves ? ' legend-card-rush' : ''}">
-        <div class="legend-card-head"><b>${level.name}</b><span>贡献 +${level.reward}</span></div>
+        <div class="legend-card-head">
+          <span class="legend-card-map">${this.mapThumb(MAPS[level.mapId])}</span>
+          <div class="legend-card-title"><b>${level.name}</b><span>贡献 +${level.reward}</span></div>
+        </div>
         <div class="legend-card-meta">${mapName} · ${difficulty}难度 · ${level.customWaves?.length || WAVES.length} 波${level.customWaves ? ' <b class="legend-rush">BOSS RUSH</b>' : ''}</div>
         <p>${level.blurb}</p>
         <div class="legend-goal">${(LEVEL_OBJECTIVES[level.id] || []).slice(1).map((objective) => objective.text).join(' · ')}</div>
@@ -1561,6 +1565,13 @@ export class UI {
     this.el.campaignStars.textContent = String(meta.stars);
     this.el.campaignPoints.textContent = String(meta.points);
     if (this.el.legendsBtn) this.el.legendsBtn.textContent = `校园传说 · ${LEGENDS.length} 关`;
+    if (this.el.freeMapButtons) {
+      this.el.freeMapButtons.innerHTML = ['siyuan', 'minghu', 'library', 'orchard', 'hall'].map((id) => {
+        const map = MAPS[id];
+        if (!map) return '';
+        return `<button type="button" data-map="${id}"><span class="free-map-thumb">${this.mapThumb(map)}</span><b>${map.name}</b></button>`;
+      }).join('');
+    }
     const positions = {
       autumn: [8, 76],
       winter: [25, 64],

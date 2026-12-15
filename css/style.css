@@ -2792,22 +2792,45 @@ body.photo-mode .floaters {
 }
 
 .free-map-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
 }
 
 .free-map-buttons button {
-  flex: 1 0 30%;
-  min-height: 28px;
-  padding: 0 4px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  padding: 4px;
   border-radius: 7px;
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 600;
   color: var(--cream-soft);
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  white-space: nowrap;
+  white-space: normal;
+}
+
+.free-map-thumb {
+  width: 100%;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.free-map-thumb .gallery-map {
+  width: 100%;
+  height: 100%;
+}
+
+.free-map-buttons button b {
+  font-size: 8.5px;
+  font-weight: 600;
+  text-align: center;
+  color: inherit;
 }
 
 .free-map-buttons button:hover {
@@ -3587,6 +3610,29 @@ body.photo-mode .floaters {
 }
 
 .legend-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.legend-card-head .legend-card-map {
+  width: 58px;
+  height: 42px;
+  flex: none;
+  overflow: hidden;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.legend-card-head .legend-card-map .gallery-map {
+  width: 100%;
+  height: 100%;
+}
+
+.legend-card-title {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
