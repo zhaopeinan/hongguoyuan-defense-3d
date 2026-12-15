@@ -1300,6 +1300,8 @@ export class Game {
         return Object.keys(meta.mapsPlayed || {}).length;
       case 'legendStars':
         return Object.values(meta.legendStars || {}).filter((value) => value > 0).length;
+      case 'totalStars':
+        return meta.stars || 0;
       case 'dailyStreak': {
         const completed = meta.challenges || {};
         const cursor = new Date();

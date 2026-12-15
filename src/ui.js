@@ -26,6 +26,7 @@ const ACHIEVEMENT_ICONS = {
   speakerKills: 'enemy-speaker',
   cardKills: 'enemy-card',
   nightmareWins: 'special',
+  totalStars: 'special',
 };
 
 const MODIFIER_ICONS = {

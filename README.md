@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-18.4.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-18.5.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -45,7 +45,7 @@
 - **5 位可移动英雄**：点到点移动、自动攻击、阻挡、死亡与复活、局内升级、主动技能、Lv.6 终极技能、熟练度与二选一天赋。
 - **21 个关卡**：5 章校园战役 + 16 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
 - **难度收益**：轻松 / 标准 / 硬核 / 噩梦分别提供 80% / 100% / 125% / 160% 的校园贡献。
-- **长线内容**：每日 / 每周挑战、24 个成就、校园图鉴、最佳记录、无尽晚自习、Boss Rush、NG+。
+- **长线内容**：每日 / 每周挑战、25 个成就、校园图鉴、最佳记录、无尽晚自习、Boss Rush、NG+。
 - **完整表现层**：低多边形建模、程序化粒子与光束、5 条预渲染配乐、WebAudio 合成音效、拍照模式、震动反馈。
 - **移动端优先**：全屏 WebGL、动态镜头、安全区适配、小地图、自动开波、1×/2×/3× 加速、画质档位与可访问性选项。
 
@@ -89,7 +89,7 @@ python3 -m http.server 8123
 
 ```bash
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-18.4.0.apk
+adb install -r dist/HongguoyuanDefense-18.5.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
@@ -139,7 +139,7 @@ npm run ci              # 语法、内容校验、进度测试、UI id 审计、
 npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，248 项检查）
 ```
 
-- 内容校验覆盖 7 塔 / 14 分支、21 敌人、5 英雄、5 章、19 地图、16 传说、24 成就。
+- 内容校验覆盖 7 塔 / 14 分支、21 敌人、5 英雄、5 章、19 地图、16 传说、25 成就。
 - UI id 审计确保 180 个 DOM 绑定与 `index.html` 一致。
 - 浏览器冒烟测试覆盖标题、战役、档案四栏、成就筛选、英雄详情与天赋、传说列表、记录页、建塔与波次结算。
 - Android 构建使用 `apksigner` 验签，`aapt2` 校验版本号、SDK 与权限。

@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '18.4.0',
+  version: '18.5.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1596,7 +1596,7 @@ export const ACHIEVEMENTS = [
   { id: 'no_leak5', name: '铁壁思源楼', desc: '零漏怪通关 5 次', kind: 'noLeakWins', threshold: 5 },
   { id: 'all_heroes', name: '五虎上将', desc: '使用过全部 5 位英雄', kind: 'heroesUsed', threshold: 5 },
   { id: 'all_towers', name: '校园建设标兵', desc: '建造过全部 7 种防御塔', kind: 'towersUsed', threshold: 7 },
-  { id: 'all_maps', name: '走遍校园', desc: '在全部 11 张地图上作战', kind: 'mapsPlayed', threshold: 11 },
+  { id: 'all_maps', name: '走遍校园', desc: '在全部 19 张地图上作战', kind: 'mapsPlayed', threshold: 19 },
   { id: 'hero_six', name: '满级学长', desc: '英雄在一局内达到 Lv.6', kind: 'maxHeroLevel', threshold: 6 },
   { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次 Boss 阶段转换', kind: 'bossPhases', threshold: 3 },
   { id: 'drone_hunter', name: '空域管制', desc: '累计击落 20 架航拍无人机', kind: 'droneKills', threshold: 20 },
@@ -1612,6 +1612,7 @@ export const ACHIEVEMENTS = [
   { id: 'speaker_hunter', name: '静音广播', desc: '累计击败 10 个校园广播', kind: 'speakerKills', threshold: 10 },
   { id: 'card_collector', name: '补卡达人', desc: '累计击败 20 张校园卡', kind: 'cardKills', threshold: 20 },
   { id: 'nightmare_win', name: '噩梦幸存者', desc: '在噩梦难度通关一次', kind: 'nightmareWins', threshold: 1 },
+  { id: 'all_stars', name: '校园全星', desc: '累计获得 15 颗章节星星', kind: 'totalStars', threshold: 15 },
 ];
 
 export const LEVEL_ELITES = {
