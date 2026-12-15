@@ -1,0 +1,18 @@
+{
+  "name": "hongguoyuan-defense-3d",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "validate": "node scripts/validate-content.mjs",
+    "ci": "bash scripts/ci.sh",
+    "build:apk": "bash android/build_apk.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "type": "module"
+}

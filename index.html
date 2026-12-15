@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#081e30" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>红果园保卫战 · 北京交通大学 3D 塔防</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="红果园保卫战游戏画面"></canvas>
+
+    <div id="loading" class="loading">
+      <div class="loading-leaf">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 86 L50 61 C31 61 13 53 7 37 C25 39 41 46 50 57 C59 46 75 39 93 37 C87 53 69 61 50 61 Z" />
+        </svg>
+      </div>
+      <div class="loading-title">红果园保卫战</div>
+      <div class="loading-sub">正在生成校园…</div>
+      <div class="loading-bar"><i></i></div>
+      <div class="loading-meta">北京交通大学 · 3D 校园塔防</div>
+    </div>
+
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hp-card">
+          <span class="hp-icon" data-icon="building"></span>
+          <div class="hp-main">
+            <div class="hp-head"><span>思源楼耐久</span><b id="hpValue">20</b></div>
+            <div class="hp-track"><div id="hpFill"></div><div class="hp-ticks"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-center">
+        <div class="wave-chip"><span class="wave-dot"></span><b id="waveLabel">第 1 / 10 波</b></div>
+        <div class="wave-state" id="waveState">准备阶段</div>
+        <button id="objectivesBtn" class="objectives-btn hidden" type="button" aria-label="本关星级目标">★ 0/3</button>
+        <div id="objectivePopover" class="objective-popover hidden"></div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-chip"><span data-icon="leaf"></span><b id="coinValue">260</b></div>
+        <button id="speedBtn" class="hud-btn speed-btn" aria-label="切换游戏速度"><span id="speedText">1×</span></button>
+        <button id="soundBtn" class="hud-btn" aria-label="音效开关"></button>
+        <button id="cameraBtn" class="hud-btn" data-icon="reset" aria-label="重置视角"></button>
+        <button id="pauseBtn" class="hud-btn" data-icon="pause" aria-label="暂停"></button>
+      </div>
+    </header>
+
+    <canvas id="minimap" class="minimap hidden" width="256" height="176" aria-label="小地图"></canvas>
+
+    <button id="abilityBtn" class="ability-btn hidden" aria-label="校钟长鸣">
+      <svg class="cooldown-ring ability-ring" viewBox="0 0 74 64" aria-hidden="true"><circle class="cooldown-bg" cx="37" cy="32" r="31"/><circle id="abilityRing" class="cooldown-progress" cx="37" cy="32" r="31" pathLength="100"/></svg>
+      <span class="ability-glyph" data-icon="ability-bell"></span>
+      <span class="ability-name">校钟长鸣</span>
+      <span id="abilityState" class="ability-state">等待敌人</span>
+    </button>
+
+    <div id="heroCard" class="hero-card hidden" role="button" tabindex="0" aria-label="选择英雄">
+      <span id="heroAvatar" class="hero-avatar">学</span>
+      <div class="hero-card-body">
+        <div class="hero-card-top"><b id="heroName">红果园学长</b><span id="heroLevel">Lv.1</span></div>
+        <div class="hero-hp"><i id="heroHpFill"></i></div>
+        <div class="hero-xp" aria-label="英雄经验"><i id="heroXpFill"></i></div>
+        <span id="heroState" class="hero-state">待命 · 点击选择</span>
+      </div>
+    </div>
+
+    <button id="heroSkillBtn" class="hero-skill hidden" aria-label="英雄技能">
+      <svg class="cooldown-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="cooldown-bg" cx="32" cy="32" r="29"/><circle id="heroSkillRing" class="cooldown-progress" cx="32" cy="32" r="29" pathLength="100"/></svg>
+      <span id="heroSkillIcon" class="hero-skill-icon">✦</span>
+      <span id="heroSkillName" class="hero-skill-name">银杏盾</span>
+      <span id="heroSkillState" class="hero-skill-state">就绪</span>
+    </button>
+
+    <button id="heroUltimateBtn" class="hero-skill hero-ultimate hidden" aria-label="英雄终极技能">
+      <svg class="cooldown-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="cooldown-bg" cx="32" cy="32" r="29"/><circle id="heroUltimateRing" class="cooldown-progress ultimate" cx="32" cy="32" r="29" pathLength="100"/></svg>
+      <span id="heroUltimateIcon" class="hero-skill-icon">✹</span>
+      <span id="heroUltimateName" class="hero-skill-name">银杏守护</span>
+      <span id="heroUltimateState" class="hero-skill-state">Lv.6</span>
+    </button>
+
+    <div id="dock" class="dock hidden">
+      <div class="next-wave">
+        <div class="next-head"><span>下一波</span><small id="nextTag">开学第一天</small></div>
+        <div id="nextEnemies" class="next-enemies"></div>
+      </div>
+      <div class="start-wrap">
+        <div id="waveHint" class="wave-hint">点击发光的塔位建造防御塔</div>
+        <button id="startWaveBtn" class="start-btn">
+          <span id="startWaveText">开始第 1 波</span>
+          <small id="startWaveSub">准备阶段</small>
+          <i id="autoWaveFill" class="auto-wave-fill"></i>
+        </button>
+      </div>
+    </div>
+
+    <section id="buildPanel" class="sheet build-sheet hidden" aria-label="选择防御塔">
+      <div class="sheet-head">
+        <div><h2>建造防御塔</h2><p>点击建造 · 悬停/长按预览射程 · 全部塔种一览</p></div>
+        <button class="sheet-close" id="buildClose" aria-label="关闭">×</button>
+      </div>
+      <div id="towerCards" class="tower-cards"></div>
+    </section>
+
+    <section id="towerPanel" class="sheet tower-sheet hidden" aria-label="防御塔详情">
+      <div class="sheet-head tower-sheet-head">
+        <div class="tower-title">
+          <span id="towerDot" class="tower-dot"></span>
+          <h2 id="towerName">银杏塔</h2>
+          <span id="towerLevel" class="level-chip">Lv.1</span>
+        </div>
+        <button class="sheet-close" id="towerClose" aria-label="关闭">×</button>
+      </div>
+      <p id="towerDesc" class="tower-desc"></p>
+      <div class="stat-grid tower-quickstats">
+        <div class="stat" title="伤害"><span data-icon="damage"></span><b id="statDamage">14</b></div>
+        <div class="stat" title="射程"><span data-icon="range"></span><b id="statRange">6.3</b></div>
+        <div class="stat" title="攻速"><span data-icon="rate"></span><b id="statRate">0.85s</b></div>
+        <div class="stat" title="特性"><span data-icon="special"></span><b id="statExtra">减速 35%</b></div>
+      </div>
+      <div class="tower-control-row">
+        <div class="target-row">
+          <b id="targetModeLabel" class="target-mode-label">最前</b>
+          <div id="targetModes" class="target-modes">
+            <button type="button" data-mode="first" data-icon="target-first" title="最前" aria-label="最前"></button>
+            <button type="button" data-mode="last" data-icon="target-last" title="最后" aria-label="最后"></button>
+            <button type="button" data-mode="strong" data-icon="target-strong" title="最强" aria-label="最强"></button>
+            <button type="button" data-mode="close" data-icon="target-close" title="最近" aria-label="最近"></button>
+          </div>
+        </div>
+        <div class="tower-actions">
+          <button id="upgradeBtn" class="primary-btn">
+            <span id="upgradeText">升级至 Lv.2</span>
+            <small id="upgradeCost">80 银杏币</small>
+          </button>
+          <button id="sellBtn" class="ghost-btn" title="出售防御塔" aria-label="出售防御塔"><span data-icon="sell"></span><span class="sell-copy"><b id="sellValue">+63</b><small>出售</small></span></button>
+        </div>
+      </div>
+      <div id="maxNote" class="max-note hidden">已升至最高等级</div>
+      <div id="branchRow" class="branch-row hidden">
+        <div class="branch-title">Lv.3 分支 · 选择后外形与属性变化</div>
+        <div id="branchButtons" class="branch-buttons"></div>
+      </div>
+    </section>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+    <div id="floaters" class="floaters" aria-hidden="true"></div>
+    <div id="screenFlash" class="screen-flash" aria-hidden="true"></div>
+    <div id="coreLowVignette" class="core-low-vignette" aria-hidden="true"></div>
+    <div id="celebrateLayer" class="celebrate-layer" aria-hidden="true"></div>
+    <div class="screen-vignette" aria-hidden="true"></div>
+
+    <div id="titleScreen" class="overlay title-screen">
+      <div class="title-scrim"></div>
+      <button id="titleSettingsBtn" class="title-sound title-settings-btn hud-btn" data-icon="settings" aria-label="设置"></button>
+      <button id="titleSoundBtn" class="title-sound hud-btn" aria-label="音效开关"></button>
+      <div class="title-content">
+        <div class="eyebrow"><span class="eyebrow-line"></span>北京交通大学 · 3D 校园塔防<span class="eyebrow-line"></span></div>
+        <h1 class="game-title"><span class="title-accent">红果园</span><span>保卫战</span></h1>
+        <p class="title-lead">银杏落满大道，期末周兵临城下。<br />在思源楼前，筑起最后一道防线。</p>
+        <div class="title-primary-actions">
+          <button id="playBtn" class="play-btn"><span id="playBtnText">开始守卫</span><i data-icon="arrow"></i></button>
+          <button id="newGameBtn" class="title-secondary hidden">重新开始</button>
+        </div>
+        <div id="titleProgress" class="title-progress hidden"></div>
+        <div class="title-meta"><span>14 个关卡</span><i></i><span>7 塔 × 2 分支</span><i></i><span>5 位英雄</span></div>
+      </div>
+
+      <div class="title-side">
+        <div class="title-profile">
+          <span class="title-profile-chip"><em>★</em><b id="titleStars">0</b><small>星星</small></span>
+          <span class="title-profile-chip"><i data-icon="leaf"></i><b id="titlePoints">0</b><small>贡献</small></span>
+        </div>
+        <div class="title-menu-grid">
+          <button id="campaignBtn" class="title-card" type="button">
+            <span class="title-card-icon" data-icon="building"></span>
+            <span class="title-card-copy"><b>校园战役</b><small>5 章 · 11 张地图</small></span>
+          </button>
+          <button id="titleDailyBtn" class="title-card title-card-daily" type="button">
+            <span class="title-card-icon" data-icon="calendar"></span>
+            <span class="title-card-copy"><b>每日挑战</b><small id="titleDailyName">今日轮换</small></span>
+          </button>
+          <button id="titleWeeklyBtn" class="title-card title-card-weekly" type="button">
+            <span class="title-card-icon" data-icon="calendar"></span>
+            <span class="title-card-copy"><b>每周挑战</b><small id="titleWeeklyName">本周轮换</small></span>
+          </button>
+          <button id="titleHeroesBtn" class="title-card" type="button">
+            <span class="title-card-icon" data-icon="users"></span>
+            <span class="title-card-copy"><b>英雄</b><small id="titleHeroName">红果园学长</small></span>
+          </button>
+          <button id="titleArchiveBtn" class="title-card" type="button">
+            <span class="title-card-icon" data-icon="archive"></span>
+            <span class="title-card-copy"><b>校园档案</b><small id="titleArchiveStats">成就 · 图鉴 · 记录</small></span>
+          </button>
+        </div>
+        <button id="helpBtn" class="title-help-link" type="button">玩法说明 · 战斗指南 <span data-icon="arrow"></span></button>
+      </div>
+
+      <div id="titleHeroRoster" class="title-hero-roster" aria-label="英雄阵容"></div>
+      <div class="title-leaf leaf-a">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 88 L50 61 C31 61 13 53 7 37 C25 39 41 46 50 57 C59 46 75 39 93 37 C87 53 69 61 50 61 Z" />
+        </svg>
+      </div>
+      <div class="title-leaf leaf-b">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 88 L50 61 C31 61 13 53 7 37 C25 39 41 46 50 57 C59 46 75 39 93 37 C87 53 69 61 50 61 Z" />
+        </svg>
+      </div>
+      <footer class="title-footer"><span>低多边形校园 · 实时生成</span><span>北京交通大学 · 2026</span></footer>
+    </div>
+
+    <div id="saveTransferModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="saveTransferTitle">
+      <div class="modal-panel save-transfer-panel">
+        <div class="modal-head"><h2 id="saveTransferTitle">导入 / 导出存档</h2><button class="modal-close" data-close="saveTransferModal" aria-label="关闭">×</button></div>
+        <p class="save-transfer-note">复制这段文本备份存档；粘贴其他存档后点击「导入并覆盖」。导入会立即重载游戏。</p>
+        <textarea id="saveTransferText" spellcheck="false" aria-label="存档文本"></textarea>
+        <div id="saveTransferPreview" class="save-transfer-preview hidden"></div>
+        <div class="save-transfer-actions">
+          <button id="saveResetBtn" class="ghost-btn save-reset-btn" type="button">清空进度</button>
+          <button id="saveCopyBtn" class="ghost-btn" type="button">复制文本</button>
+          <button id="saveImportBtn" class="primary-btn save-import-btn" type="button">导入并覆盖</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-panel help-panel">
+        <div class="modal-head"><h2 id="helpTitle">玩法说明</h2><button class="modal-close" data-close="helpModal" aria-label="关闭">×</button></div>
+        <div class="help-scroll">
+          <div class="help-hero">
+            <span data-icon="building"></span>
+            <div><b>目标</b><p>敌人会沿砖路穿过校园，直扑思源楼。漏掉一个敌人就会损失耐久，耐久归零即失守。守住全部 10 波，击退期末周。</p></div>
+          </div>
+          <div class="help-hero">
+            <span data-icon="leaf"></span>
+            <div><b>英雄</b><p>点左下角英雄头像，再点地面移动英雄。英雄会自动攻击附近敌人、阻挡地面敌人；倒下后会在核心附近复活。点英雄技能按钮释放主动技能。</p></div>
+          </div>
+          <div class="help-grid">
+            <div class="help-step"><b>01 建造</b><p>点击地面发光的圆塔位，选择银杏塔、信号塔或天佑钟塔。</p></div>
+            <div class="help-step"><b>02 强化</b><p>点击已建塔可查看射程、切换目标优先级，升级到 Lv.3，或出售返还 70% 银杏币。</p></div>
+            <div class="help-step"><b>03 迎击</b><p>准备好后点击「开始下一波」。战斗中可点「校钟长鸣」全场减速。拖动场景旋转视角，双指/滚轮缩放，↺ 复位。</p></div>
+            <div class="help-step"><b>04 守住</b><p>减速、点射与范围伤害搭配使用，优先封住弯道和思源楼前。</p></div>
+          </div>
+          <div class="help-section">
+            <h3>防御塔</h3>
+            <div id="helpTowers" class="help-list"></div>
+          </div>
+          <div class="help-section">
+            <h3>敌人情报</h3>
+            <div id="helpEnemies" class="help-list"></div>
+          </div>
+          <div class="help-section">
+            <h3>键盘快捷键</h3>
+            <p class="help-note">Space 开始下一波 · P / Esc 暂停 · Q 英雄技能 · E 终极技能 · R 校钟长鸣 · 1 / 2 / 3 快速建塔。</p>
+          </div>
+          <div class="help-section">
+            <h3>状态图标</h3>
+            <p class="help-note">血条上方：❄ 减速 · ◎ 标记 · ✦ 眩晕 · ◈ 护盾。小地图敌人点：紫=眩晕、青=减速、金=标记。选中塔后，塔顶光束与目标脚下准星表示当前锁定目标；灰色脉冲环表示该塔被停火。</p>
+          </div>
+          <div class="help-section">
+            <h3>分支与组合</h3>
+            <p class="help-note">防御塔升到 Lv.3 后可二选一分支：连锁信号、精准暴击、金叶风暴、静音区、强击退、眩晕呐喊等。分支免费选择，重开一局后可重新搭配。</p>
+            <p class="help-note">信号塔标记 → 钟塔/英雄增伤；图书馆光环 → 英雄与塔；食堂减速 → 实验室学姐增伤；体育场击退 → 英雄追击残血；校史讲解员 → 周围塔攻速。</p>
+          </div>
+        </div>
+        <button class="primary-btn help-gotit" data-close="helpModal">知道了</button>
+      </div>
+    </div>
+
+    <div id="campaignModal" class="modal campaign-modal hidden" role="dialog" aria-modal="true" aria-labelledby="campaignTitle">
+      <div class="modal-panel campaign-panel">
+        <div class="modal-head"><h2 id="campaignTitle">校园战役</h2><button class="modal-close" data-close="campaignModal" aria-label="关闭">×</button></div>
+        <div class="campaign-summary">
+          <div><span>星星</span><b id="campaignStars">0</b></div>
+          <div><span>校园贡献</span><b id="campaignPoints">0</b></div>
+          <button id="endlessBtn" class="endless-card" type="button"><span>无尽晚自习</span><b>无限波</b></button>
+        </div>
+        <div class="campaign-body">
+          <div class="campaign-world">
+            <div id="campaignMap" class="campaign-map" aria-label="校园战役地图">
+              <svg class="map-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path class="route-shadow" d="M8,76 C18,72 20,68 25,64 C32,58 35,55 42,50 C50,45 53,40 60,36 C68,31 72,26 78,22" />
+                <path class="route-glow" d="M8,76 C18,72 20,68 25,64 C32,58 35,55 42,50 C50,45 53,40 60,36 C68,31 72,26 78,22" />
+                <path class="route-branch" d="M78,22 C86,31 88,47 86,68" />
+              </svg>
+              <span class="map-compass">N</span>
+              <span class="map-caption">上园村 · 校园战役</span>
+              <div id="campaignNodes" class="campaign-nodes"></div>
+            </div>
+            <div id="campaignDetail" class="campaign-detail"></div>
+          </div>
+          <div class="campaign-side">
+            <button id="archiveBtn" class="archive-entry" type="button">校园档案 · 成就 / 图鉴</button>
+            <button id="heroesBtn" class="heroes-entry" type="button">英雄 · 红果园学长</button>
+            <button id="legendsBtn" class="legends-entry" type="button">校园传说 · 9 关</button>
+            <div class="free-maps">
+              <h3>自由守卫 · 地图</h3>
+              <div id="freeMapButtons" class="free-map-buttons">
+                <button type="button" data-map="siyuan">思源楼广场</button>
+                <button type="button" data-map="minghu">明湖</button>
+                <button type="button" data-map="library">图书馆</button>
+                <button type="button" data-map="orchard">红果园</button>
+                <button type="button" data-map="hall">天佑会堂</button>
+              </div>
+            </div>
+            <div class="campaign-perks">
+              <h3>校园建设 · 永久加成</h3>
+              <div id="perkList" class="perk-list"></div>
+            </div>
+            <p class="campaign-note">章节胜利获得星星和贡献；星星解锁章节，贡献购买永久加成。加成在下一局生效。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tutorialModal" class="modal tutorial-modal hidden" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
+      <div class="modal-panel tutorial-panel">
+        <div class="modal-head"><h2 id="tutorialTitle">欢迎来到红果园</h2><button class="modal-close" data-close="tutorialModal" aria-label="关闭">×</button></div>
+        <div class="tutorial-steps">
+          <div class="tutorial-step"><b>01 · 建塔</b><span>点发光的塔位，选择一座塔。道路上的敌人会直扑思源楼。</span></div>
+          <div class="tutorial-step"><b>02 · 强化</b><span>点击已建塔升级；Lv.3 可以二选一分支，决定这局的打法。</span></div>
+          <div class="tutorial-step"><b>03 · 指挥英雄</b><span>点左下角英雄卡，再点地面移动；自动攻击、阻挡、倒下后会复活。</span></div>
+          <div class="tutorial-step"><b>04 · 完成目标</b><span>每关有 3 个星级目标；点击「开始第 1 波」迎击，守住 10 波。</span></div>
+        </div>
+        <button class="primary-btn tutorial-start" data-close="tutorialModal">开始守卫</button>
+      </div>
+    </div>
+
+    <div id="archiveModal" class="modal archive-modal hidden" role="dialog" aria-modal="true" aria-labelledby="archiveTitle">
+      <div class="modal-panel archive-panel">
+        <div class="modal-head"><h2 id="archiveTitle">校园档案</h2><button class="modal-close" data-close="archiveModal" aria-label="关闭">×</button></div>
+        <nav id="archiveTabs" class="archive-tabs" aria-label="档案分类">
+          <button type="button" data-archive-tab="challenges" class="active"><span data-icon="calendar"></span>挑战</button>
+          <button type="button" data-archive-tab="achievements"><span data-icon="special"></span>成就 <span id="archiveAchievementCount">0/20</span></button>
+          <button type="button" data-archive-tab="records"><span data-icon="rate"></span>记录</button>
+          <button type="button" data-archive-tab="gallery"><span data-icon="archive"></span>图鉴 <span id="archiveGalleryCount">0/36</span></button>
+        </nav>
+        <section class="archive-tab-panel" data-archive-panel="challenges">
+          <div id="archiveChallenges" class="archive-challenges"></div>
+          <p class="archive-note">挑战每天/每周按日期生成；完成后可获得校园贡献，可重玩但不再重复奖励。</p>
+        </section>
+        <section class="archive-tab-panel hidden" data-archive-panel="achievements">
+          <div id="archiveAchievementSummary" class="archive-summary"></div>
+          <div class="archive-section archive-section-flush">
+            <div id="achievementList" class="achievement-list"></div>
+          </div>
+        </section>
+        <section class="archive-tab-panel hidden" data-archive-panel="records">
+          <div class="archive-section archive-section-flush">
+            <h3>最近战报</h3>
+            <div id="recentRuns" class="records-list"></div>
+          </div>
+          <div class="archive-section">
+            <h3>最佳记录</h3>
+            <div id="recordsList" class="records-list"></div>
+          </div>
+        </section>
+        <section class="archive-tab-panel hidden" data-archive-panel="gallery">
+          <div class="archive-section archive-section-flush">
+            <h3>校园图鉴</h3>
+            <div id="galleryList" class="gallery-list"></div>
+          </div>
+          <p class="archive-note">英雄熟练度只记录游玩，不提供数值碾压。</p>
+        </section>
+      </div>
+    </div>
+
+    <div id="heroModal" class="modal hero-modal hidden" role="dialog" aria-modal="true" aria-labelledby="heroTitle">
+      <div class="modal-panel hero-panel">
+        <div class="modal-head"><h2 id="heroTitle">选择英雄</h2><span id="heroRosterSummary" class="hero-roster-summary"></span><button class="modal-close" data-close="heroModal" aria-label="关闭">×</button></div>
+        <div class="hero-workspace">
+          <aside id="heroList" class="hero-roster" aria-label="英雄列表"></aside>
+          <section id="heroSpotlight" class="hero-detail" aria-label="英雄详情"></section>
+        </div>
+      </div>
+    </div>
+
+    <div id="legendModal" class="modal legend-modal hidden" role="dialog" aria-modal="true" aria-labelledby="legendTitle">
+      <div class="modal-panel legend-panel">
+        <div class="modal-head"><h2 id="legendTitle">校园传说</h2><button class="modal-close" data-close="legendModal" aria-label="关闭">×</button></div>
+        <div id="legendList" class="legend-list"></div>
+        <p class="legend-note">每关都有独立地图与机制；上下滑动查看全部传说；通关获得星星和校园贡献。</p>
+      </div>
+    </div>
+
+    <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-panel settings-panel">
+        <div class="modal-head"><h2 id="settingsTitle">设置</h2><button class="modal-close" data-close="settingsModal" aria-label="关闭">×</button></div>
+        <div class="settings-scroll">
+          <section class="settings-section">
+            <h3>音频</h3>
+            <label class="setting-slider"><span>主音量</span><input id="masterVolume" type="range" min="0" max="100" step="1"><b id="masterVolumeValue">80%</b></label>
+            <label class="setting-slider"><span>音乐</span><input id="musicVolume" type="range" min="0" max="100" step="1"><b id="musicVolumeValue">45%</b></label>
+            <label class="setting-slider"><span>音效</span><input id="sfxVolume" type="range" min="0" max="100" step="1"><b id="sfxVolumeValue">90%</b></label>
+          </section>
+          <section class="settings-section">
+            <h3>画面</h3>
+            <div class="setting-row"><span>画质</span><div id="qualityGroup" class="quality-group">
+              <button type="button" data-quality="auto">自动</button>
+              <button type="button" data-quality="high">高</button>
+              <button type="button" data-quality="balanced">均衡</button>
+              <button type="button" data-quality="low">低</button>
+            </div></div>
+            <label class="setting-switch" title="显示 FPS"><span>FPS</span><input id="showFpsToggle" type="checkbox"><i></i></label>
+            <label class="setting-switch" title="显示伤害数字"><span>伤害数字</span><input id="showDamageToggle" type="checkbox"><i></i></label>
+            <label class="setting-switch" title="显示小地图"><span>小地图</span><input id="minimapToggle" type="checkbox"><i></i></label>
+            <label class="setting-switch" title="减少界面动态"><span>减少动态</span><input id="reduceMotionToggle" type="checkbox"><i></i></label>
+            <label class="setting-switch" title="高对比度文字"><span>高对比度</span><input id="highContrastToggle" type="checkbox"><i></i></label>
+            <label class="setting-switch" title="大字号说明"><span>大字号</span><input id="largeTextToggle" type="checkbox"><i></i></label>
+          </section>
+          <section class="settings-section">
+            <h3>视角</h3>
+            <label class="setting-slider"><span>拖动灵敏度</span><input id="cameraSensitivity" type="range" min="50" max="200" step="5"><b id="cameraSensitivityValue">100%</b></label>
+            <label class="setting-switch"><span>反转纵向拖动</span><input id="invertCameraToggle" type="checkbox"><i></i></label>
+          </section>
+          <section class="settings-section">
+            <h3>游戏 · 下一局生效</h3>
+            <div class="setting-row"><span>难度</span><div id="difficultyGroup" class="quality-group">
+              <button type="button" data-difficulty="easy">轻松</button>
+              <button type="button" data-difficulty="normal">标准</button>
+              <button type="button" data-difficulty="hard">硬核</button>
+            </div></div>
+            <label class="setting-switch"><span>自动开波</span><input id="autoWaveToggle" type="checkbox"><i></i></label>
+          </section>
+        </div>
+        <div class="settings-actions">
+          <button id="resetSettingsBtn" class="ghost-btn">恢复默认</button>
+          <button id="saveTransferBtn" class="ghost-btn" type="button">存档</button>
+          <button class="primary-btn" data-close="settingsModal">完成</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pauseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="modal-panel pause-panel">
+        <div class="pause-mark" data-icon="pause"></div>
+        <h2 id="pauseTitle">守卫暂停</h2>
+        <p>校园暂时安静下来。</p>
+        <div id="pauseObjectives" class="pause-objectives"></div>
+        <button id="resumeBtn" class="primary-btn">继续守卫</button>
+        <div class="pause-tools-row">
+          <button id="pauseSettingsBtn" class="ghost-btn">设置</button>
+          <button id="pauseHelpBtn" class="ghost-btn">玩法说明</button>
+          <button id="pausePhotoBtn" class="ghost-btn">拍照模式</button>
+        </div>
+        <div class="pause-secondary-row">
+          <button id="pauseRestartBtn" class="ghost-btn">重新开始</button>
+          <button id="pauseExitBtn" class="ghost-btn pause-exit-btn">退出关卡</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div class="modal-panel result-panel">
+        <button id="resultHomeBtn" class="result-home" type="button" data-icon="home" aria-label="返回首页" title="返回首页"></button>
+        <div id="resultBadge" class="result-badge">守卫成功</div>
+        <div id="resultStars" class="result-stars"></div>
+        <h2 id="resultTitle">守卫成功</h2>
+        <p id="resultSub">思源楼的灯火依旧明亮。</p>
+        <div id="resultObjectives" class="result-objectives hidden"></div>
+        <div class="result-stats">
+          <div><span>守住波次</span><b id="resultWaves">10 / 10</b></div>
+          <div><span>击败敌人</span><b id="resultKills">0</b></div>
+          <div><span>漏过敌人</span><b id="resultLeaks">0</b></div>
+          <div><span>获得银杏币</span><b id="resultCoins">0</b></div>
+          <div><span>用时</span><b id="resultTime">00:00</b></div>
+        </div>
+        <button id="restartBtn" class="primary-btn">再守一次</button>
+        <div class="result-secondary">
+          <button id="resultNextBtn" class="ghost-btn hidden">下一关</button>
+          <button id="resultNgPlusBtn" class="ghost-btn">NG+1</button>
+          <button id="resultCampaignBtn" class="ghost-btn">校园战役</button>
+          <button id="resultShareBtn" class="ghost-btn">分享</button>
+          <button id="resultHelpBtn" class="ghost-btn">查看玩法</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fpsMeter" class="fps-meter hidden">60 FPS</div>
+
+    <div id="photoOverlay" class="photo-overlay hidden">
+      <div class="photo-bar">
+        <span>拍照模式 · 拖动旋转视角 · 双指缩放</span>
+        <button id="photoShareBtn" type="button">分享</button>
+        <button id="photoSaveBtn" type="button">保存</button>
+        <button id="photoExitBtn" type="button">退出</button>
+      </div>
+    </div>
+
+    <div id="rotateHint" class="rotate-hint">
+      <svg class="rotate-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="20" y="8" width="24" height="48" rx="5" fill="none" stroke="currentColor" stroke-width="3"/>
+        <circle cx="32" cy="49" r="2.4" fill="currentColor"/>
+        <path d="M10 24 C6 32 8 40 14 44 M54 40 C58 32 56 24 50 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        <path d="M14 19 L14 25 L20 25 M50 45 L50 39 L44 39" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <b>请横屏游玩</b>
+      <span>横屏能看见整座校园</span>
+    </div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
