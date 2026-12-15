@@ -770,7 +770,7 @@ export class Enemy {
     this.position = new THREE.Vector3();
     if (typeId === 'medic' && !this.game.medicHintShown) {
       this.game.medicHintShown = true;
-      this.game.ui?.toast('救护车正在治疗 · 优先集火', 'warn');
+      this.game.ui?.toast('补给车正在治疗 · 优先集火', 'warn');
     }
 
     this.container = new THREE.Group();

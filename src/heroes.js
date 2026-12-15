@@ -533,7 +533,7 @@ export class Hero {
           if (wasAlive && !enemy.alive) this.gainXp(enemy.type.boss ? 40 : 8);
         }
       }
-      this.game.ui?.toast('实验事故 · 范围伤害与减速', 'good');
+      this.game.ui?.toast(`${skill.name} · 范围伤害与减速`, 'good');
     } else if (skill.id === 'dash') {
       const target = this.target && this.target.alive ? this.target : null;
       if (!target) {

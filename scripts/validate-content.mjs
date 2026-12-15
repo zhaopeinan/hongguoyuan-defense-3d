@@ -7,6 +7,9 @@ import {
   GAME,
   HERO_TYPES,
   HERO_ORDER,
+  HERO_STORIES,
+  HERO_TALENTS,
+  HERO_ULTIMATES,
   LEGENDS,
   LEVEL_OBJECTIVES,
   LEVEL_WAVE_PROFILES,
@@ -133,6 +136,59 @@ for (const chapter of CHAPTERS) {
   if (!('autumn winter spring'.split(' ').includes(chapter.theme))) warn(`chapter ${chapter.id} theme invalid`);
   if (!MAPS[chapter.mapId]) warn(`chapter ${chapter.id} mapId invalid`);
   if (chapter.finalBoss && !ENEMY_TYPES[chapter.finalBoss]) warn(`chapter ${chapter.id} finalBoss invalid`);
+}
+
+// Keep player-facing copy free of labels that mock students, staff or real-world issues.
+const bannedTerms = [
+  '迟到生', '早八僵尸', '僵尸', '雾霾', '校医院救护车', '救护车',
+  '保洁阿姨', '妙手回春', '补考', '体育特长生', '机动刺客', '实验事故',
+  '学渣', '差生', '废物', '垃圾', '外卖小哥', '宿管阿姨',
+];
+const copyFields = [];
+const collectCopy = (label, value) => {
+  if (typeof value === 'string' && value.trim()) copyFields.push({ label, value });
+};
+for (const [id, enemy] of Object.entries(ENEMY_TYPES)) {
+  collectCopy(`enemy ${id} name`, enemy.name);
+  collectCopy(`enemy ${id} blurb`, enemy.blurb);
+}
+for (const [id, hero] of Object.entries(HERO_TYPES)) {
+  collectCopy(`hero ${id} name`, hero.name);
+  collectCopy(`hero ${id} roleName`, hero.roleName);
+  collectCopy(`hero ${id} desc`, hero.desc);
+  collectCopy(`hero ${id} passive`, hero.passive);
+  collectCopy(`hero ${id} skill name`, hero.skill?.name);
+  collectCopy(`hero ${id} skill desc`, hero.skill?.desc);
+  collectCopy(`hero ${id} story`, HERO_STORIES[id]);
+  collectCopy(`hero ${id} ultimate`, HERO_ULTIMATES[id]?.name);
+  collectCopy(`hero ${id} ultimate desc`, HERO_ULTIMATES[id]?.desc);
+  for (const talent of HERO_TALENTS[id] || []) {
+    collectCopy(`hero ${id} talent ${talent.id}`, talent.name);
+    collectCopy(`hero ${id} talent ${talent.id} desc`, talent.desc);
+  }
+}
+for (const achievement of ACHIEVEMENTS) {
+  collectCopy(`achievement ${achievement.id} name`, achievement.name);
+  collectCopy(`achievement ${achievement.id} desc`, achievement.desc);
+}
+for (const legend of LEGENDS) {
+  collectCopy(`legend ${legend.id} name`, legend.name);
+  collectCopy(`legend ${legend.id} blurb`, legend.blurb);
+  for (const wave of legend.customWaves || []) collectCopy(`legend ${legend.id} wave tag`, wave.tag);
+}
+for (const [id, tower] of Object.entries(TOWER_TYPES)) {
+  collectCopy(`tower ${id} name`, tower.name);
+  collectCopy(`tower ${id} tag`, tower.tag);
+  collectCopy(`tower ${id} desc`, tower.desc);
+  for (const branch of tower.branches || []) {
+    collectCopy(`tower ${id} branch ${branch.id} name`, branch.name);
+    collectCopy(`tower ${id} branch ${branch.id} desc`, branch.desc);
+  }
+}
+for (const [term, field] of bannedTerms.flatMap((term) => copyFields
+  .filter((entry) => entry.value.includes(term))
+  .map((entry) => [term, entry]))) {
+  warn(`sensitive copy "${term}" in ${field.label}: ${field.value}`);
 }
 
 if (errors.length) {

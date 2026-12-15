@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '北京交通大学 · 3D 校园塔防',
-  version: '13.1.0',
+  version: '13.2.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -419,7 +419,7 @@ export const LEGENDS = [
     modifier: 'duckFog',
     boss: 'boss',
     reward: 4,
-    blurb: '雾天全塔射程 -15%，雾霾怪移速 -15%。',
+    blurb: '雾天全塔射程 -15%，迷雾怪移速 -15%。',
   },
   {
     id: 'bossrush',
@@ -430,9 +430,9 @@ export const LEGENDS = [
     modifier: 'bossRush',
     boss: 'boss',
     reward: 5,
-    blurb: '十波车轮战：查重、论文海啸、救护车与晚点列车轮番上阵。',
+    blurb: '十波车轮战：查重、论文海啸、医疗补给车与晚点列车轮番上阵。',
     customWaves: [
-      { name: '加时赛 1', tag: '补考车队', hp: 1.15, bonus: 60, groups: [
+      { name: '加时赛 1', tag: '返校车队', hp: 1.15, bonus: 60, groups: [
         { type: 'late', count: 8, gap: 0.8, delay: 0 },
         { type: 'train', count: 4, gap: 1.1, delay: 4 },
       ] },
@@ -441,7 +441,7 @@ export const LEGENDS = [
         { type: 'paper', count: 4, gap: 1.8, delay: 3 },
         { type: 'drone', count: 2, gap: 1.4, delay: 8 },
       ] },
-      { name: '加时赛 3', tag: '救护车开道', hp: 1.55, bonus: 80, groups: [
+      { name: '加时赛 3', tag: '补给车开道', hp: 1.55, bonus: 80, groups: [
         { type: 'bike', count: 8, gap: 0.7, delay: 0 },
         { type: 'medic', count: 1, gap: 1, delay: 4 },
         { type: 'early', count: 6, gap: 0.7, delay: 7 },
@@ -587,7 +587,7 @@ export const TOWER_TYPES = {
     id: 'lab',
     name: '实验室塔',
     tag: '连锁 · 电击',
-    desc: '把实验事故变成连锁电弧，在敌群之间跳跃。',
+    desc: '把实验电弧变成连锁攻击，在敌群之间跳跃。',
     cost: 160,
     accent: '#b8a6e8',
     levels: [
@@ -667,7 +667,7 @@ export const HERO_TYPES = {
     passive: '对减速目标伤害 +15%。',
     skill: {
       id: 'experiment',
-      name: '实验事故',
+      name: '实验冲击',
       desc: '在目标区域爆炸，造成伤害并减速 40%，持续 3 秒。',
       cooldown: 35,
       radius: 3.0,
@@ -678,9 +678,9 @@ export const HERO_TYPES = {
   },
   athlete: {
     id: 'athlete',
-    name: '体育特长生',
+    name: '校队运动员',
     role: 'assassin',
-    roleName: '机动刺客',
+    roleName: '机动先锋',
     unlockCost: 35,
     accent: '#e58f6a',
     hp: 600,
@@ -692,7 +692,7 @@ export const HERO_TYPES = {
     block: 2,
     respawn: 14,
     radius: 0.4,
-    desc: '跑得比外卖车还快，专治各种漏怪和残血精英。',
+    desc: '跑得比校门口的车流还快，专治各种漏怪和残血精英。',
     passive: '移动速度 +15%，脱战回复更快。',
     skill: {
       id: 'dash',
@@ -789,8 +789,8 @@ export const HERO_TALENTS = {
 };
 
 export const HERO_STORIES = {
-  senior: '果林里最可靠的学长。别人赶早八，他先绕操场跑一圈，再来守思源楼。',
-  lab: '实验室的灯总是最后熄灭。她把失败的实验变成了范围法术，也把夜宵变成了战术。',
+  senior: '果林里最可靠的学长。天刚亮，他先绕操场跑一圈，再来守思源楼。',
+  lab: '实验室的灯总是最后熄灭。她把反复的尝试变成了范围法术，也把夜宵变成了战术。',
   athlete: '校运会短跑冠军。她说漏怪就像抢跑，必须在终点前追回来。',
   guide: '熟悉每一栋楼的故事。讲起校史时很温和，指挥起塔阵时一点都不含糊。',
   chef: '食堂夜宵窗口的守门人。一勺热汤能让防线活过来，也能让敌人走不动。',
@@ -807,7 +807,7 @@ export const HERO_ULTIMATES = {
 export const ENEMY_TYPES = {
   late: {
     id: 'late',
-    name: '迟到生',
+    name: '赶课身影',
     hp: 66,
     speed: 2.3,
     reward: 8,
@@ -815,11 +815,11 @@ export const ENEMY_TYPES = {
     radius: 0.42,
     height: 1.15,
     color: '#4d7f9e',
-    blurb: '赶早八的普通人，数量很多。',
+    blurb: '背着书包一路小跑的身影，数量很多。',
   },
   early: {
     id: 'early',
-    name: '早八僵尸',
+    name: '瞌睡幽灵',
     hp: 40,
     speed: 2.65,
     reward: 6,
@@ -827,7 +827,7 @@ export const ENEMY_TYPES = {
     radius: 0.36,
     height: 1.05,
     color: '#7f9b6a',
-    blurb: '成群结队冲向教室，又脆又快。',
+    blurb: '上课铃响前的困意凝成幽灵，成群结队地飘向教室。',
   },
   delivery: {
     id: 'delivery',
@@ -910,7 +910,7 @@ export const ENEMY_TYPES = {
   },
   medic: {
     id: 'medic',
-    name: '校医院救护车',
+    name: '医疗补给车',
     hp: 260,
     speed: 1.55,
     reward: 24,
@@ -922,11 +922,11 @@ export const ENEMY_TYPES = {
     healAura: 3.2,
     healPct: 0.035,
     healInterval: 2.2,
-    blurb: '会持续治疗周围敌人，优先击破它。',
+    blurb: '运送医疗物资的校园车，会持续治疗周围敌人，优先击破它。',
   },
   smog: {
     id: 'smog',
-    name: '雾霾怪',
+    name: '迷雾怪',
     hp: 170,
     speed: 1.85,
     reward: 12,
@@ -1195,8 +1195,8 @@ export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
 export const ACHIEVEMENTS = [
   { id: 'first_win', name: '第一次守住', desc: '通关任意关卡一次', kind: 'victories', threshold: 1 },
   { id: 'ten_wins', name: '防线常客', desc: '累计通关 10 次', kind: 'victories', threshold: 10 },
-  { id: 'hundred_kills', name: '保洁阿姨的好朋友', desc: '累计击败 100 个敌人', kind: 'kills', threshold: 100 },
-  { id: 'thousand_kills', name: '红果园清道夫', desc: '累计击败 1000 个敌人', kind: 'kills', threshold: 1000 },
+  { id: 'hundred_kills', name: '落叶收集者', desc: '累计击败 100 个敌人', kind: 'kills', threshold: 100 },
+  { id: 'thousand_kills', name: '红果园守望者', desc: '累计击败 1000 个敌人', kind: 'kills', threshold: 1000 },
   { id: 'no_leak', name: '滴水不漏', desc: '零漏怪通关一次', kind: 'noLeakWins', threshold: 1 },
   { id: 'no_leak5', name: '铁壁思源楼', desc: '零漏怪通关 5 次', kind: 'noLeakWins', threshold: 5 },
   { id: 'all_heroes', name: '五虎上将', desc: '使用过全部 5 位英雄', kind: 'heroesUsed', threshold: 5 },
@@ -1208,7 +1208,7 @@ export const ACHIEVEMENTS = [
   { id: 'lab_master', name: '连锁反应', desc: '用实验室塔击败 40 个敌人', kind: 'labKills', threshold: 40 },
   { id: 'all_legends', name: '传说收集者', desc: '通关全部 9 个校园传说', kind: 'legendStars', threshold: 9 },
   { id: 'boss_rush', name: '加时赛冠军', desc: '通关期末加时赛', kind: 'bossRushWins', threshold: 1 },
-  { id: 'medic_hunter', name: '妙手回春', desc: '累计击败 10 辆校医院救护车', kind: 'medicKills', threshold: 10 },
+  { id: 'medic_hunter', name: '补给拦截', desc: '累计拦截 10 辆医疗补给车', kind: 'medicKills', threshold: 10 },
   { id: 'daily_one', name: '今日事今日毕', desc: '完成 1 次每日挑战', kind: 'challenges', threshold: 1 },
   { id: 'daily_streak7', name: '七日连击', desc: '连续 7 天完成每日挑战', kind: 'dailyStreak', threshold: 7 },
   { id: 'endless15', name: '晚自习之王', desc: '无尽晚自习坚持到第 15 波', kind: 'endlessBest', threshold: 15 },

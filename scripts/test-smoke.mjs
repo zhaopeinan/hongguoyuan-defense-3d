@@ -102,6 +102,16 @@ for (const viewport of viewports) {
   check('title screen visible', await visible('#titleScreen'));
   check('play button visible', await visible('#playBtn'));
 
+  await page.click('#helpBtn');
+  await page.waitForTimeout(300);
+  const helpEnemies = await page.locator('#helpEnemies').innerText();
+  check('help bestiary uses neutral enemy names',
+    ['赶课身影', '瞌睡幽灵', '医疗补给车', '迷雾怪'].every((name) => helpEnemies.includes(name))
+    && !['迟到生', '僵尸', '救护车', '保洁', '雾霾'].some((word) => helpEnemies.includes(word)),
+    helpEnemies.slice(0, 120));
+  await page.click('#helpModal [data-close="helpModal"]');
+  await page.waitForTimeout(200);
+
   await page.click('#campaignBtn');
   await page.waitForTimeout(350);
   check('campaign opens', await visible('#campaignModal'));
