@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '20.5.0',
+  version: '21.0.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -566,9 +566,24 @@ export const MAPS = {
       [11.6, 0.6], [9.7, -4.6],
     ].map(([x, z]) => ({ x, z })),
   },
+  eastplaza: {
+    id: 'eastplaza',
+    name: '东门广场',
+    theme: 'spring',
+    path: [
+      [20.0, 12.0], [17.0, 10.0], [13.0, 9.0], [9.0, 8.0], [5.0, 7.0],
+      [1.0, 6.0], [-3.0, 5.0], [-6.0, 3.0], [-3.0, 1.0], [1.0, 1.0],
+      [5.0, 0.0], [9.0, -1.0], [12.0, -3.0], [12.9, -5.2],
+    ],
+    pads: [
+      [18.8, 8.4], [13.2, 11.4], [10.4, 6.0], [5.5, 9.5], [2.7, 4.1],
+      [-2.3, 7.6], [-6.6, 5.5], [-4.7, -0.7], [0.3, 3.3], [3.6, -2.0],
+      [8.6, 1.5], [10.2, -4.5],
+    ].map(([x, z]) => ({ x, z })),
+  },
 };
 
-export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan', 'main', 'south', 'east', 'west', 'dorm', 'backhill', 'gym', 'southfield', 'libraryplaza', 'teaching', 'avenue', 'westfield', 'north', 'science', 'southplaza'];
+export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan', 'main', 'south', 'east', 'west', 'dorm', 'backhill', 'gym', 'southfield', 'libraryplaza', 'teaching', 'avenue', 'westfield', 'north', 'science', 'southplaza', 'eastplaza'];
 
 export const LEGENDS = [
   {
@@ -889,6 +904,17 @@ export const LEGENDS = [
     boss: 'boss',
     reward: 4,
     blurb: '社团招新的摊位把南门广场挤满，击退与减速一起用。',
+  },
+  {
+    id: 'graduationseason',
+    name: '东门广场 · 毕业季',
+    mapId: 'eastplaza',
+    theme: 'spring',
+    difficulty: 'nightmare',
+    modifier: 'midterm',
+    boss: 'graduation',
+    reward: 6,
+    blurb: '毕业季的东门广场，校车与选课系统混编；噩梦难度，贡献 +6。',
   },
 ];
 
@@ -1833,6 +1859,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 14, text: '耐久不低于 14' },
     { type: 'noSell', text: '不出售任何防御塔' },
   ],
+  graduationseason: [
+    { type: 'survive', text: '守住东门广场' },
+    { type: 'hp', value: 15, text: '耐久不低于 15' },
+    { type: 'noSell', text: '不出售任何防御塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1865,6 +1896,7 @@ export const LEVEL_WAVE_PROFILES = {
   northsnow: { tag: '初雪', hpMul: 1.05, replace: { paper: 'umbrella' }, extra: { 4: [{ type: 'bus', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bell', count: 2, gap: 1.2, delay: 6 }] } },
   labweek: { tag: '实验周', hpMul: 1.05, replace: { paper: 'powerbank' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bus', count: 1, gap: 1, delay: 6 }] } },
   clubsfair: { tag: '社团招新', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'umbrella', count: 2, gap: 1.2, delay: 6 }] } },
+  graduationseason: { tag: '毕业季', hpMul: 1.15, replace: { paper: 'bus' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bus', count: 1, gap: 1, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1926,6 +1958,7 @@ export const LEVEL_ELITES = {
   northsnow: { wave: 8, name: '初雪冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'bell', count: 2, gap: 1.2, delay: 6 }] },
   labweek: { wave: 8, name: '实验周冲刺', groups: [{ type: 'powerbank', count: 6, gap: 0.7, delay: 2 }, { type: 'ward', count: 1, gap: 1, delay: 6 }] },
   clubsfair: { wave: 8, name: '招新冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'speaker', count: 1, gap: 1, delay: 6 }] },
+  graduationseason: { wave: 8, name: '毕业季冲刺', groups: [{ type: 'bus', count: 2, gap: 1.4, delay: 2 }, { type: 'ward', count: 1, gap: 1, delay: 6 }] },
 };
 
 export const TIPS = [
