@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '17.4.0',
+  version: '17.5.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -597,6 +597,17 @@ export const LEGENDS = [
     boss: 'boss',
     reward: 5,
     blurb: '东门早高峰车流与快递堆混编，信号塔标记后集火通行。',
+  },
+  {
+    id: 'westgate',
+    name: '西门 · 夜跑',
+    mapId: 'west',
+    theme: 'winter',
+    difficulty: 'normal',
+    modifier: 'duckFog',
+    boss: 'boss',
+    reward: 4,
+    blurb: '夜跑人潮在雾里穿行，雨伞精与校园卡混编，守住西门。',
   },
 ];
 
@@ -1403,6 +1414,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 12, text: '耐久不低于 12' },
     { type: 'noAbility', text: '不使用校钟长鸣' },
   ],
+  westgate: [
+    { type: 'survive', text: '守住西门' },
+    { type: 'hp', value: 13, text: '耐久不低于 13' },
+    { type: 'heroDeaths', value: 0, text: '英雄不倒下' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1423,6 +1439,7 @@ export const LEVEL_WAVE_PROFILES = {
   xueyuan: { tag: '晨跑广播', hpMul: 1.0, replace: {}, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 6 }], 8: [{ type: 'jammer', count: 1, gap: 1, delay: 7 }] } },
   southgate: { tag: '晚归潮', hpMul: 1.05, replace: { paper: 'card' }, extra: { 5: [{ type: 'umbrella', count: 2, gap: 1.3, delay: 5 }], 8: [{ type: 'card', count: 3, gap: 1.1, delay: 7 }] } },
   eastgate: { tag: '早高峰', hpMul: 1.05, replace: { paper: 'delivery' }, extra: { 4: [{ type: 'parcel', count: 2, gap: 1.6, delay: 4 }], 8: [{ type: 'card', count: 3, gap: 1.0, delay: 6 }] } },
+  westgate: { tag: '夜跑潮', hpMul: 1.0, replace: { paper: 'umbrella' }, extra: { 5: [{ type: 'card', count: 3, gap: 1.0, delay: 5 }], 8: [{ type: 'parcel', count: 2, gap: 1.6, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1441,7 +1458,7 @@ export const ACHIEVEMENTS = [
   { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次 Boss 阶段转换', kind: 'bossPhases', threshold: 3 },
   { id: 'drone_hunter', name: '空域管制', desc: '累计击落 20 架航拍无人机', kind: 'droneKills', threshold: 20 },
   { id: 'lab_master', name: '连锁反应', desc: '用实验室塔击败 40 个敌人', kind: 'labKills', threshold: 40 },
-  { id: 'all_legends', name: '传说收集者', desc: '通关全部 12 个校园传说', kind: 'legendStars', threshold: 12 },
+  { id: 'all_legends', name: '传说收集者', desc: '通关全部 13 个校园传说', kind: 'legendStars', threshold: 13 },
   { id: 'boss_rush', name: '加时赛冠军', desc: '通关期末加时赛', kind: 'bossRushWins', threshold: 1 },
   { id: 'medic_hunter', name: '补给拦截', desc: '累计拦截 10 辆医疗补给车', kind: 'medicKills', threshold: 10 },
   { id: 'daily_one', name: '今日事今日毕', desc: '完成 1 次每日挑战', kind: 'challenges', threshold: 1 },
@@ -1471,6 +1488,7 @@ export const LEVEL_ELITES = {
   xueyuan: { wave: 8, name: '广播体操', groups: [{ type: 'speaker', count: 1, gap: 1, delay: 2 }, { type: 'jammer', count: 1, gap: 1, delay: 7 }] },
   southgate: { wave: 8, name: '晚归冲刺', groups: [{ type: 'umbrella', count: 2, gap: 1.1, delay: 2 }, { type: 'card', count: 3, gap: 1.0, delay: 6 }] },
   eastgate: { wave: 8, name: '早高峰冲刺', groups: [{ type: 'parcel', count: 2, gap: 1.4, delay: 2 }, { type: 'card', count: 3, gap: 0.9, delay: 6 }] },
+  westgate: { wave: 8, name: '夜跑冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'card', count: 3, gap: 0.9, delay: 6 }] },
 };
 
 export const TIPS = [
