@@ -1097,7 +1097,7 @@ export class UI {
       return `<button type="button" class="hero-roster-card ${itemSelected ? 'selected' : ''} ${itemFocused ? 'focused' : ''} ${itemUnlocked ? '' : 'locked'}" data-hero-focus="${id}" aria-pressed="${itemFocused}">
         <span class="hero-roster-avatar" style="--hero-accent:${item.accent}"><img src="assets/image/heroes/${item.id}.webp" alt="" loading="lazy"><i>${item.name.slice(0, 1)}</i></span>
         <span class="hero-roster-copy"><b>${item.name}</b><small>${item.roleName}</small></span>
-        <span class="hero-roster-state">${itemSelected ? '使用中' : itemUnlocked ? '已解锁' : '未解锁'}</span>
+        <span class="hero-roster-state">${itemSelected ? '使用中' : itemUnlocked ? '已解锁' : `${item.unlockCost} 贡献`}</span>
       </button>`;
     }).join('');
 
@@ -1128,7 +1128,7 @@ export class UI {
       </div>
       <div class="hero-detail-talent">
         <span>天赋 Lv.3</span>
-        <div class="talent-row">${talentOptions.map((talent) => `<button type="button" class="${talent.id === activeTalent ? 'active' : ''}" data-hero-id="${hero.id}" data-hero-talent="${talent.id}" title="${talent.desc}">${talent.name}</button>`).join('')}</div>
+        <div class="talent-row">${talentOptions.map((talent) => `<button type="button" class="talent-card ${talent.id === activeTalent ? 'active' : ''}" data-hero-id="${hero.id}" data-hero-talent="${talent.id}" title="${talent.desc}"><b>${talent.name}</b><small>${talent.desc}</small></button>`).join('')}</div>
       </div>
       <div class="hero-detail-foot">
         <span>${unlocked ? (selected ? '当前出战英雄' : '已解锁，可随时切换') : `解锁需要 ${hero.unlockCost} 校园贡献`}</span>

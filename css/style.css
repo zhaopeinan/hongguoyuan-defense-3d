@@ -5660,14 +5660,43 @@ body.reduce-motion *::after {
 
 .hero-detail-talent {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
   font-size: 8px;
   color: var(--cream-dim);
 }
 
 .hero-detail-talent .talent-row {
-  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.hero-detail-talent .talent-row button {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 26px;
+  padding: 3px 8px;
+  text-align: left;
+}
+
+.hero-detail-talent .talent-row button b {
+  flex: none;
+  font-size: 9px;
+  color: var(--cream);
+}
+
+.hero-detail-talent .talent-row button.active b {
+  color: var(--gold-light);
+}
+
+.hero-detail-talent .talent-row button small {
+  font-size: 7.5px;
+  line-height: 1.25;
+  color: var(--cream-dim);
 }
 
 .hero-detail-foot {

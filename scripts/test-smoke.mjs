@@ -139,6 +139,11 @@ for (const viewport of viewports) {
   check('campaign panel hidden under heroes', (await panelVisibility('#campaignModal')) === 'hidden');
   const rosterCount = await page.locator('#heroList button[data-hero-focus]').count();
   check('hero roster has 5 entries', rosterCount === 5, `count=${rosterCount}`);
+  const lockedRoster = page.locator('#heroList button.locked .hero-roster-state').first();
+  check('locked roster shows unlock cost', (await lockedRoster.innerText()).includes('贡献'));
+  const talentCards = page.locator('#heroSpotlight .talent-row button');
+  check('talent cards show descriptions', (await talentCards.count()) === 2 && (await talentCards.first().locator('small').innerText()).length > 0);
+  check('active talent highlighted', (await page.locator('#heroSpotlight .talent-row button.active').count()) === 1);
   await page.locator('#heroList button[data-hero-focus]').nth(1).click();
   await page.waitForTimeout(200);
   check('hero preview switches', (await page.locator('#heroSpotlight').innerText()).includes('实验室学姐'));
