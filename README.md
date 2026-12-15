@@ -6,12 +6,12 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-14.7.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-14.8.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/build-none-8957e5?style=flat-square" alt="no build step">
-  <img src="https://img.shields.io/badge/tests-233%20checks-3da639?style=flat-square" alt="tests">
+  <img src="https://img.shields.io/badge/tests-239%20checks-3da639?style=flat-square" alt="tests">
   <img src="https://img.shields.io/badge/offline-yes-3da639?style=flat-square" alt="offline">
 </p>
 
@@ -62,6 +62,14 @@
   <img src="docs/images/screenshot-title.png" alt="标题界面" width="100%">
 </p>
 
+## 新手教学
+
+首次安装后会直接进入 **2 波教学关**：建塔 → 开波 → 升级 → 守住，顶部 6 步引导会高亮当前目标，教学不计入战绩与成就。老玩家可从「校园战役 → 新手教学 · 1 分钟」随时重看。
+
+<p align="center">
+  <img src="docs/images/screenshot-tutorial.png" alt="新手教学欢迎说明" width="100%">
+</p>
+
 ## 快速开始
 
 ### 浏览器
@@ -80,7 +88,7 @@ python3 -m http.server 8123
 
 ```bash
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-14.7.0.apk
+adb install -r dist/HongguoyuanDefense-14.8.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
@@ -127,7 +135,7 @@ scripts/              内容校验、进度测试、UI 审计、浏览器冒烟�
 
 ```bash
 npm run ci              # 语法、内容校验、进度测试、UI id 审计、资源审计
-npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，233 项检查）
+npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，239 项检查）
 ```
 
 - 内容校验覆盖 7 塔 / 14 分支、13 敌人、5 英雄、5 章、11 地图、9 传说、20 成就。

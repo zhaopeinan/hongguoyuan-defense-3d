@@ -1358,7 +1358,6 @@ export class UI {
   finishTutorial() {
     const meta = loadMeta();
     meta.tutorialDone = true;
-    meta.tutorialLevelDone = true;
     saveMeta(meta);
     this.el.tutorialCoach.classList.add('hidden');
     document.body.classList.remove('tutorial-active');

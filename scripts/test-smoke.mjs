@@ -380,6 +380,51 @@ console.log('\n== first-run tutorial ==');
   await page.close();
 }
 
+console.log('\n== tutorial skip and returning saves ==');
+{
+  const page = await browser.newPage({ viewport: { width: 952, height: 426 } });
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+  await page.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await page.waitForTimeout(2200);
+  await page.click('#playBtn');
+  await page.waitForTimeout(300);
+  await page.click('#tutorialModal .tutorial-start');
+  await page.waitForTimeout(300);
+  await page.click('#tutorialCoachSkip');
+  await page.waitForTimeout(400);
+  check('skip returns to title', await page.locator('#titleScreen').isVisible());
+  check('skip keeps tutorial CTA', (await page.locator('#playBtnText').innerText()).trim() === '新手教学');
+  const skipMeta = await page.evaluate(() => {
+    const raw = localStorage.getItem('hongguoyuan-defense-3d-save-v2');
+    const meta = raw ? JSON.parse(raw).meta : {};
+    return { done: meta.tutorialDone, levelDone: meta.tutorialLevelDone };
+  });
+  check('skip does not mark tutorial level complete', skipMeta.done === true && skipMeta.levelDone !== true, JSON.stringify(skipMeta));
+  check('skip no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await page.close();
+
+  const oldPage = await browser.newPage({ viewport: { width: 952, height: 426 } });
+  await oldPage.addInitScript(() => {
+    localStorage.setItem('hongguoyuan-defense-3d-save-v2', JSON.stringify({
+      version: 2,
+      settings: {},
+      run: null,
+      meta: { stars: 5, points: 3, tutorialDone: false },
+    }));
+  });
+  await oldPage.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await oldPage.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await oldPage.waitForTimeout(2200);
+  check('returning save skips tutorial CTA', (await oldPage.locator('#playBtnText').innerText()).trim() === '开始守卫');
+  await oldPage.click('#campaignBtn');
+  await oldPage.waitForTimeout(300);
+  check('returning save sees tutorial replay entry', (await oldPage.locator('#tutorialBtn').innerText()).includes('1 分钟'));
+  await oldPage.close();
+}
+
 await browser.close();
 await new Promise((resolve) => server.close(resolve));
 
