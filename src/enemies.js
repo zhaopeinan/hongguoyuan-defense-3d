@@ -790,6 +790,31 @@ function buildSpeaker() {
   return { group, anim: { lights } };
 }
 
+function buildCard() {
+  const group = new THREE.Group();
+  const cardMat = material('cardBody', '#f2d27a', { roughness: 0.55, metalness: 0.15 });
+  const stripeMat = material('cardStripe', '#234a6b', { roughness: 0.6 });
+  const darkMat = material('cardDark', '#2c3742', { roughness: 0.7 });
+  const chipMat = material('cardChip', '#e8b64c', { roughness: 0.35, metalness: 0.45 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.04), cardMat);
+  body.position.y = 0.78;
+  group.add(body);
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.045), stripeMat);
+  stripe.position.set(0, 0.6, 0.01);
+  group.add(stripe);
+  const chip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.05), chipMat);
+  chip.position.set(-0.08, 0.82, 0.015);
+  group.add(chip);
+  const photo = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.15), darkMat);
+  photo.position.set(0.1, 0.88, 0.026);
+  group.add(photo);
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.05), darkMat);
+  line.position.set(0, 0.7, 0.015);
+  group.add(line);
+  group.rotation.z = 0.12;
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -799,6 +824,7 @@ const builders = {
   drone: buildDrone,
   medic: buildMedic,
   jammer: buildJammer,
+  card: buildCard,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -858,6 +884,10 @@ export class Enemy {
     if (typeId === 'speaker' && !this.game.speakerHintShown) {
       this.game.speakerHintShown = true;
       this.game.ui?.toast('校园广播正在加速敌人 · 优先击破', 'warn');
+    }
+    if (typeId === 'card' && !this.game.cardHintShown) {
+      this.game.cardHintShown = true;
+      this.game.ui?.toast('校园卡会闪避 · 用减速或标记破解', 'warn');
     }
 
     this.container = new THREE.Group();
@@ -1386,6 +1416,10 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'card') {
+      this.walk += dt * 3;
+      this.model.position.y = Math.sin(this.walk) * 0.05;
+      this.model.rotation.y = Math.sin(elapsed * 1.8 + this.phase) * 0.25;
     } else if (typeId === 'speaker') {
       for (const light of this.anim.lights || []) {
         light.material.emissiveIntensity = 1.0 + Math.sin(elapsed * 6 + this.phase) * 0.55;
@@ -1413,6 +1447,10 @@ export class Enemy {
   takeDamage(amount, { slow = 0, slowDur = 0, source = null } = {}) {
     if (!this.alive) return false;
     this.lastDamageSource = source;
+    if (this.type.evade && this.slowTimer <= 0 && this.markTimer <= 0 && Math.random() < this.type.evade) {
+      this.game.ui?.floatText(this.getAimPoint(new THREE.Vector3()), '闪避', 'info');
+      return false;
+    }
     let armor = (this.type.armor || 0) + (this.bossArmor || 0);
     if (this.type.shield && this.slowTimer <= 0) armor = Math.max(armor, 0.5);
     armor = Math.min(0.75, armor);

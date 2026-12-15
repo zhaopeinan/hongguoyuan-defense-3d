@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '16.2.0',
+  version: '16.3.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -984,6 +984,20 @@ export const ENEMY_TYPES = {
     jamPct: 0.25,
     blurb: '持续干扰附近防御塔的攻速，优先击破它。',
   },
+  card: {
+    id: 'card',
+    name: '校园卡',
+    hp: 180,
+    speed: 2.25,
+    reward: 18,
+    coreDamage: 1,
+    radius: 0.42,
+    height: 0.95,
+    color: '#f0c75e',
+    armor: 0.02,
+    evade: 0.28,
+    blurb: '被减速或标记时无法闪避，先用控制再集火。',
+  },
   speaker: {
     id: 'speaker',
     name: '校园广播',
@@ -1090,6 +1104,7 @@ export const WAVES = [
     bonus: 90,
     groups: [
       { type: 'smog', count: 4, gap: 1.8, delay: 0 },
+      { type: 'card', count: 3, gap: 1.1, delay: 4 },
       { type: 'bike', count: 4, gap: 1.2, delay: 5 },
       { type: 'train', count: 8, gap: 0.9, delay: 3 },
       { type: 'early', count: 4, gap: 0.8, delay: 2 },
@@ -1128,6 +1143,7 @@ export const WAVES = [
     bonus: 120,
     groups: [
       { type: 'paper', count: 6, gap: 1.7, delay: 0 },
+      { type: 'card', count: 2, gap: 1.1, delay: 4 },
       { type: 'medic', count: 1, gap: 1, delay: 6 },
       { type: 'late', count: 6, gap: 0.7, delay: 3 },
       { type: 'early', count: 6, gap: 0.7, delay: 5 },
