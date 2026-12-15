@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '20.4.0',
+  version: '20.5.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -878,6 +878,17 @@ export const LEGENDS = [
     boss: 'graduation',
     reward: 5,
     blurb: '实验周的理科楼，校车与选课系统混编，实验室连锁电击是关键。',
+  },
+  {
+    id: 'clubsfair',
+    name: '南门广场 · 社团招新',
+    mapId: 'southplaza',
+    theme: 'spring',
+    difficulty: 'normal',
+    modifier: 'sportsMeet',
+    boss: 'boss',
+    reward: 4,
+    blurb: '社团招新的摊位把南门广场挤满，击退与减速一起用。',
   },
 ];
 
@@ -1817,6 +1828,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 13, text: '耐久不低于 13' },
     { type: 'useTowerType', value: 'lab', text: '建造至少 1 座实验室塔' },
   ],
+  clubsfair: [
+    { type: 'survive', text: '守住南门广场' },
+    { type: 'hp', value: 14, text: '耐久不低于 14' },
+    { type: 'noSell', text: '不出售任何防御塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1848,6 +1864,7 @@ export const LEVEL_WAVE_PROFILES = {
   westfieldnight: { tag: '夜练', hpMul: 1.05, replace: { paper: 'bus' }, extra: { 4: [{ type: 'wind', count: 4, gap: 0.8, delay: 4 }], 8: [{ type: 'parcel', count: 2, gap: 1.6, delay: 6 }] } },
   northsnow: { tag: '初雪', hpMul: 1.05, replace: { paper: 'umbrella' }, extra: { 4: [{ type: 'bus', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bell', count: 2, gap: 1.2, delay: 6 }] } },
   labweek: { tag: '实验周', hpMul: 1.05, replace: { paper: 'powerbank' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bus', count: 1, gap: 1, delay: 6 }] } },
+  clubsfair: { tag: '社团招新', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'umbrella', count: 2, gap: 1.2, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1908,6 +1925,7 @@ export const LEVEL_ELITES = {
   westfieldnight: { wave: 8, name: '夜练冲刺', groups: [{ type: 'bus', count: 1, gap: 1, delay: 2 }, { type: 'wind', count: 5, gap: 0.8, delay: 6 }] },
   northsnow: { wave: 8, name: '初雪冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'bell', count: 2, gap: 1.2, delay: 6 }] },
   labweek: { wave: 8, name: '实验周冲刺', groups: [{ type: 'powerbank', count: 6, gap: 0.7, delay: 2 }, { type: 'ward', count: 1, gap: 1, delay: 6 }] },
+  clubsfair: { wave: 8, name: '招新冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'speaker', count: 1, gap: 1, delay: 6 }] },
 };
 
 export const TIPS = [
