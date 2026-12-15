@@ -1131,13 +1131,14 @@ export class UI {
       <div class="hero-detail-skills">
         <div class="hero-detail-skill">
           <span class="hero-detail-skill-icon">${icon(`skill-${hero.id}`)}</span>
-          <div><div class="hero-skill-heading"><b>${hero.skill.name}</b><span>普通</span></div><p>${hero.skill.desc}</p></div>
+          <div><div class="hero-skill-heading"><b>${hero.skill.name}</b><span>普通 · 冷却 ${hero.skill.cooldown}s</span></div><p>${hero.skill.desc}</p></div>
         </div>
         ${ultimate ? `<div class="hero-detail-skill ultimate">
           <span class="hero-detail-skill-icon">${icon(`ultimate-${hero.id}`)}</span>
-          <div><div class="hero-skill-heading"><b>${ultimate.name}</b><span>终极</span></div><p>${ultimate.desc}</p></div>
+          <div><div class="hero-skill-heading"><b>${ultimate.name}</b><span>终极 · Lv.${ultimate.unlockLevel}</span></div><p>${ultimate.desc}</p></div>
         </div>` : ''}
       </div>
+      ${hero.passive ? `<div class="hero-detail-passive"><b>被动</b><span>${hero.passive}</span></div>` : ''}
       <div class="hero-detail-talent">
         <span>天赋 Lv.3</span>
         <div class="talent-row">${talentOptions.map((talent) => `<button type="button" class="talent-card ${talent.id === activeTalent ? 'active' : ''}" data-hero-id="${hero.id}" data-hero-talent="${talent.id}" title="${talent.desc}"><b>${talent.name}</b><small>${talent.desc}</small></button>`).join('')}</div>

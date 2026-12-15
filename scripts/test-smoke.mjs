@@ -156,6 +156,9 @@ for (const viewport of viewports) {
   const statsText = (await page.locator('#heroSpotlight .hero-detail-stats').innerText()).replace(/\s+/g, ' ');
   check('hero stats include armor', statsText.includes('护甲'));
   check('talent changes stats preview', statsText.includes('→') && statsText.includes('16%'), statsText);
+  check('hero passive shown', (await page.locator('#heroSpotlight .hero-detail-passive').innerText()).includes('被动'));
+  check('normal skill shows cooldown', (await page.locator('#heroSpotlight .hero-skill-heading').first().innerText()).includes('冷却'));
+  check('ultimate shows unlock level', (await page.locator('#heroSpotlight .hero-detail-skill.ultimate .hero-skill-heading').innerText()).includes('Lv.6'));
   await page.locator('#heroList button[data-hero-focus]').nth(1).click();
   await page.waitForTimeout(200);
   check('hero preview switches', (await page.locator('#heroSpotlight').innerText()).includes('实验室学姐'));
