@@ -119,6 +119,7 @@ for (const viewport of viewports) {
   await page.click('#campaignBtn');
   await page.waitForTimeout(350);
   check('campaign opens', await visible('#campaignModal'));
+  check('campaign has tutorial entry', await visible('#tutorialBtn'));
   check('campaign free maps show thumbnails', (await page.locator('#freeMapButtons .free-map-thumb .gallery-map').count()) === 5);
   check('campaign threat thumbnails', await page.locator('#campaignDetail .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
 
@@ -364,6 +365,12 @@ console.log('\n== first-run tutorial ==');
   await page.click('#resultHomeBtn');
   await page.waitForTimeout(400);
   check('title CTA after tutorial', (await page.locator('#playBtnText').innerText()).trim() === '开始守卫');
+  await page.click('#campaignBtn');
+  await page.waitForTimeout(300);
+  await page.click('#tutorialBtn');
+  await page.waitForTimeout(400);
+  check('tutorial can be replayed from campaign', await page.evaluate(() => window.__TD__.game.tutorial === true));
+  check('replay shows tutorial coach', await page.locator('#tutorialCoach').isVisible());
   check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await page.close();
 }

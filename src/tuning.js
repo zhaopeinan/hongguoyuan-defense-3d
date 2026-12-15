@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '14.5.0',
+  version: '14.6.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,

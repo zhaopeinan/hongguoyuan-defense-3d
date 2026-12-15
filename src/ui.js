@@ -180,7 +180,7 @@ export class UI {
       'newGameBtn', 'campaignBtn', 'campaignModal', 'campaignStars', 'campaignPoints', 'endlessBtn',
       'titleStars', 'titlePoints', 'titleDailyBtn', 'titleDailyName', 'titleWeeklyBtn', 'titleWeeklyName', 'titleArchiveBtn', 'titleArchiveStats', 'celebrateLayer', 'screenFlash', 'coreLowVignette',
       'titleHeroName', 'titleHeroRoster',
-      'campaignMap', 'campaignNodes', 'campaignDetail', 'perkList', 'freeMapButtons', 'legendsBtn', 'legendModal', 'legendList',
+      'campaignMap', 'campaignNodes', 'campaignDetail', 'perkList', 'freeMapButtons', 'legendsBtn', 'tutorialBtn', 'legendModal', 'legendList',
       'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveChallengeCount', 'archiveRecordCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'achievementFilters', 'achievementFilterAll', 'achievementFilterLocked', 'achievementFilterUnlocked', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
       'heroesBtn', 'titleHeroesBtn', 'heroModal', 'heroSpotlight', 'heroList', 'heroRosterSummary', 'heroCard', 'heroAvatar',
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
@@ -616,6 +616,16 @@ export class UI {
       this.sfx.unlock();
       this.sfx.click();
       this.openLegend();
+    });
+    this.el.tutorialBtn?.addEventListener('click', () => {
+      this.sfx.unlock();
+      this.sfx.click();
+      this.closeCampaign();
+      this.closeArchive();
+      this.closeHeroModal();
+      this.closeLegend();
+      this.savedRun = null;
+      this.game.startTutorial();
     });
     this.el.legendModal.querySelectorAll('[data-close="legendModal"]').forEach((btn) => {
       btn.addEventListener('click', () => this.closeLegend());
@@ -1682,6 +1692,9 @@ export class UI {
     this.el.campaignStars.textContent = String(meta.stars);
     this.el.campaignPoints.textContent = String(meta.points);
     if (this.el.legendsBtn) this.el.legendsBtn.textContent = `校园传说 · ${LEGENDS.length} 关`;
+    if (this.el.tutorialBtn) {
+      this.el.tutorialBtn.textContent = meta.tutorialLevelDone ? '新手教学 · 1 分钟' : '新手教学 · 推荐先学';
+    }
     if (this.el.freeMapButtons) {
       this.el.freeMapButtons.innerHTML = ['siyuan', 'minghu', 'library', 'orchard', 'hall'].map((id) => {
         const map = MAPS[id];
