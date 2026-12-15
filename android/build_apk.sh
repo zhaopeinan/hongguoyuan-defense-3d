@@ -33,6 +33,8 @@ python3 "$ROOT/make_icons.py"
 
 echo "== copying web game assets =="
 rsync -a --delete \
+  --exclude .git \
+  --exclude .claude \
   --exclude android \
   --exclude dist \
   --exclude node_modules \
@@ -100,7 +102,7 @@ if [ ! -f "$KEYSTORE" ]; then
     >/dev/null
 fi
 
-APK="$DIST/HongguoyuanDefense-13.2.0.apk"
+APK="$DIST/HongguoyuanDefense-13.3.0.apk"
 rm -f "$APK" "$APK.idsig"
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \

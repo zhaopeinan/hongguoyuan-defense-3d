@@ -149,6 +149,10 @@ for (const viewport of viewports) {
       const totalSum = parsed.reduce((sum, [, total]) => sum + total, 0);
       check('gallery category counts', parsed.length === 4 && parsed.every(([unlocked, total]) => unlocked <= total && total > 0), counts.join(','));
       check('gallery counts sum matches tab', unlockedSum === tabCount[0] && totalSum === tabCount[1], `${unlockedSum}/${totalSum} vs ${tabCount.join('/')}`);
+      check('gallery has visual cards', (await page.locator('.gallery-card').count()) === 36);
+      check('gallery hero portraits', (await page.locator('.gallery-thumb img').count()) === 5);
+      check('gallery map thumbnails', (await page.locator('.gallery-map').count()) === 11);
+      check('gallery locked overlays', (await page.locator('.gallery-lock').count()) === 36);
     }
   }
   await page.click('#archiveModal [data-close="archiveModal"]');
@@ -257,6 +261,10 @@ console.log('\n== archive records with seeded runs ==');
           ginkgo: { stars: 1, time: 80, kills: 30, date: '2026-12-14' },
         },
         achievements: { first_win: true },
+        towersUsed: { ginkgo: true, signal: true },
+        heroesUsed: { senior: true },
+        seenEnemies: { late: true, early: true },
+        mapsPlayed: { siyuan: true },
       },
     }));
   });
@@ -282,6 +290,11 @@ console.log('\n== archive records with seeded runs ==');
   await page.waitForTimeout(150);
   check('seeded unlocked achievement shown', (await page.locator('#achievementList .achievement').count()) === 1);
   check('unlocked filter count', (await page.locator('#achievementFilterUnlocked').innerText()).trim() === '1');
+  await page.click('[data-archive-tab="gallery"]');
+  await page.waitForTimeout(200);
+  check('seeded gallery unlocks cards', (await page.locator('.gallery-card:not(.locked)').count()) === 6);
+  const seededGalleryText = await page.locator('#galleryList').innerText();
+  check('seeded gallery shows names', ['银杏塔', '红果园学长', '赶课身影', '思源楼广场'].every((name) => seededGalleryText.includes(name)), seededGalleryText.slice(0, 120));
   check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await page.screenshot({ path: '/tmp/hgy-smoke-952-records.png' });
   await page.close();

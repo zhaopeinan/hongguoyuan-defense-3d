@@ -12,6 +12,7 @@ const ICONS = {
   calendar: svgWrap('<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/>'),
   users: svgWrap('<circle cx="9" cy="8" r="3"/><path d="M3.5 20c.4-3.4 2.3-5.4 5.5-5.4s5.1 2 5.5 5.4M16 5.5a3 3 0 0 1 0 5.8M16.5 14.8c2.3.5 3.7 2.2 4 5.2"/>'),
   archive: svgWrap('<path d="M4 7.5h16v13H4zM3 4h18v3.5H3zM9 12h6"/>'),
+  lock: svgWrap('<rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>'),
   pause: svgWrap('<rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/>'),
   arrow: svgWrap('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   sound: svgWrap('<path d="M5 9.5v5h3l4 3.2V6.3L8 9.5Z"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a7.8 7.8 0 0 1 0 10.8"/>'),
@@ -1323,12 +1324,56 @@ export class UI {
       }).join('')
       : '<div class="achievement-empty">没有符合筛选的成就</div>';
 
-    const group = (label, entries, used) => {
+    const mapThumb = (map) => {
+      const points = (map.path || []).map((point) => (Array.isArray(point) ? point : [point.x, point.z]));
+      if (points.length < 2) return '';
+      const xs = points.map(([x]) => x);
+      const zs = points.map(([, z]) => z);
+      const minX = Math.min(...xs);
+      const maxX = Math.max(...xs);
+      const minZ = Math.min(...zs);
+      const maxZ = Math.max(...zs);
+      const span = Math.max(maxX - minX, maxZ - minZ, 1);
+      const scale = 82 / span;
+      const offsetX = (100 - (maxX - minX) * scale) / 2;
+      const offsetZ = (100 - (maxZ - minZ) * scale) / 2;
+      const px = (x) => offsetX + (x - minX) * scale;
+      const pz = (z) => offsetZ + (z - minZ) * scale;
+      const route = points.map(([x, z], index) => `${index ? 'L' : 'M'}${px(x).toFixed(1)},${pz(z).toFixed(1)}`).join(' ');
+      const pads = (map.pads || []).map((pad) => `<circle cx="${px(pad.x).toFixed(1)}" cy="${pz(pad.z).toFixed(1)}" r="1.8"/>`).join('');
+      return `<svg class="gallery-map" viewBox="0 0 100 100" aria-hidden="true">
+        <rect x="2" y="2" width="96" height="96" rx="14" class="gallery-map-bg"/>
+        <path d="${route}" class="gallery-map-glow"/>
+        <path d="${route}" class="gallery-map-path"/>
+        <g class="gallery-map-pads">${pads}</g>
+      </svg>`;
+    };
+    const galleryHints = {
+      tower: '建造一次后点亮',
+      hero: '使用一次后点亮',
+      enemy: '遭遇后点亮',
+      map: '作战一次后点亮',
+    };
+    const mapAccents = { autumn: '#e8b64c', winter: '#9fd4ef', spring: '#9fdc8f' };
+    const group = (label, entries, used, kind) => {
       const unlocked = entries.filter(([id]) => used[id]).length;
-      const chips = entries.map(([id, name]) => (
-        `<span class="gallery-chip ${used[id] ? '' : 'locked'}">${used[id] ? name : '???'}</span>`
-      )).join('');
-      return `<div class="gallery-group"><div class="gallery-group-head"><b>${label}</b><span>${unlocked}/${entries.length}</span></div><div class="gallery-chips">${chips}</div></div>`;
+      const cards = entries.map(([id, def]) => {
+        const isUnlocked = Boolean(used[id]);
+        const name = def.name || def;
+        let thumb = '';
+        if (kind === 'hero') {
+          thumb = `<img src="assets/image/heroes/${id}.webp" alt="">`;
+        } else if (kind === 'map') {
+          thumb = `<span class="gallery-thumb-map" style="--map-accent:${mapAccents[def.theme] || '#e8b64c'}">${mapThumb(def)}</span>`;
+        } else {
+          thumb = icon(`${kind}-${id}`);
+        }
+        return `<div class="gallery-card ${isUnlocked ? '' : 'locked'}" title="${isUnlocked ? name : `未点亮 · ${galleryHints[kind]}`}" aria-label="${isUnlocked ? name : `未点亮 · ${galleryHints[kind]}`}">
+          <span class="gallery-thumb">${thumb}${isUnlocked ? '' : `<i class="gallery-lock">${icon('lock')}</i>`}</span>
+          <b>${isUnlocked ? name : '未点亮'}</b>
+        </div>`;
+      }).join('');
+      return `<div class="gallery-group"><div class="gallery-group-head"><b>${label}</b><span>${unlocked}/${entries.length}</span></div><div class="gallery-grid">${cards}</div></div>`;
     };
     const recordEntries = Object.entries(meta.records || {})
       .sort((a, b) => (b[1].stars - a[1].stars) || (a[1].time - b[1].time))
@@ -1361,10 +1406,10 @@ export class UI {
     if (this.el.recentRunsCount) this.el.recentRunsCount.textContent = recentRuns.length ? `${recentRuns.length} 条` : '';
     if (this.el.archiveRecordCount) this.el.archiveRecordCount.textContent = String(Object.keys(meta.records || {}).length);
     const gallery = [
-      group('防御塔', Object.entries(TOWER_TYPES).map(([id, def]) => [id, def.name]), meta.towersUsed || {}),
-      group('英雄', Object.entries(HERO_TYPES).map(([id, def]) => [id, def.name]), meta.heroesUsed || {}),
-      group('敌人', Object.entries(ENEMY_TYPES).map(([id, def]) => [id, def.name]), meta.seenEnemies || {}),
-      group('地图', Object.entries(MAPS).map(([id, def]) => [id, def.name]), meta.mapsPlayed || {}),
+      group('防御塔', Object.entries(TOWER_TYPES).map(([id, def]) => [id, def]), meta.towersUsed || {}, 'tower'),
+      group('英雄', Object.entries(HERO_TYPES).map(([id, def]) => [id, def]), meta.heroesUsed || {}, 'hero'),
+      group('敌人', Object.entries(ENEMY_TYPES).map(([id, def]) => [id, def]), meta.seenEnemies || {}, 'enemy'),
+      group('地图', Object.entries(MAPS).map(([id, def]) => [id, def]), meta.mapsPlayed || {}, 'map'),
     ].join('');
     this.el.galleryList.innerHTML = gallery;
     const galleryUnlocked = ['towersUsed', 'heroesUsed', 'seenEnemies', 'mapsPlayed']
