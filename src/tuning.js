@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '19.5.0',
+  version: '19.6.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -777,6 +777,17 @@ export const LEGENDS = [
     boss: 'graduation',
     reward: 6,
     blurb: '期末周的教学楼，考试铃与选课系统混编；噩梦难度，贡献 +6。',
+  },
+  {
+    id: 'leafseason',
+    name: '林荫道 · 落叶季',
+    mapId: 'avenue',
+    theme: 'autumn',
+    difficulty: 'normal',
+    modifier: 'duckFog',
+    boss: 'boss',
+    reward: 4,
+    blurb: '落叶铺满林荫道，雨伞精与晨跑风在雾里穿插。',
   },
 ];
 
@@ -1681,6 +1692,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 15, text: '耐久不低于 15' },
     { type: 'noAbility', text: '不使用校钟长鸣' },
   ],
+  leafseason: [
+    { type: 'survive', text: '守住林荫道' },
+    { type: 'hp', value: 14, text: '耐久不低于 14' },
+    { type: 'noSell', text: '不出售任何防御塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1708,6 +1724,7 @@ export const LEVEL_WAVE_PROFILES = {
   fieldday: { tag: '校运会', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'wind', count: 4, gap: 0.8, delay: 6 }] } },
   studyallnight: { tag: '通宵自习', hpMul: 1.05, replace: { paper: 'card' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'bell', count: 1, gap: 1, delay: 6 }] } },
   teachingfinal: { tag: '期末周', hpMul: 1.15, replace: { paper: 'card' }, extra: { 3: [{ type: 'bell', count: 1, gap: 1, delay: 4 }], 7: [{ type: 'ward', count: 1, gap: 1, delay: 6 }], 9: [{ type: 'parcel', count: 2, gap: 1.5, delay: 6 }] } },
+  leafseason: { tag: '落叶季', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'umbrella', count: 2, gap: 1.3, delay: 4 }], 8: [{ type: 'card', count: 3, gap: 1.0, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1764,6 +1781,7 @@ export const LEVEL_ELITES = {
   fieldday: { wave: 8, name: '校运会冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'speaker', count: 1, gap: 1, delay: 6 }] },
   studyallnight: { wave: 8, name: '通宵冲刺', groups: [{ type: 'ward', count: 2, gap: 1.2, delay: 2 }, { type: 'card', count: 3, gap: 0.9, delay: 6 }] },
   teachingfinal: { wave: 8, name: '期末冲刺', groups: [{ type: 'bell', count: 2, gap: 1.2, delay: 2 }, { type: 'parcel', count: 3, gap: 1.2, delay: 5 }] },
+  leafseason: { wave: 8, name: '落叶冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'wind', count: 4, gap: 0.8, delay: 6 }] },
 };
 
 export const TIPS = [
