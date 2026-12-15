@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '16.9.0',
+  version: '17.0.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -376,9 +376,24 @@ export const MAPS = {
       [14.5, 2.2], [10.3, -2.3],
     ].map(([x, z]) => ({ x, z })),
   },
+  east: {
+    id: 'east',
+    name: '东门',
+    theme: 'spring',
+    path: [
+      [21.0, 10.0], [18.0, 8.0], [15.0, 7.0], [12.0, 9.0], [9.0, 7.0],
+      [6.0, 5.0], [3.0, 3.0], [0.0, 1.0], [-3.0, -1.0], [-1.0, -4.0],
+      [3.0, -5.0], [7.0, -4.0], [10.0, -2.0], [12.9, -5.2],
+    ],
+    pads: [
+      [19.9, 6.4], [15.3, 9.3], [12.7, 6.8], [7.3, 8.7], [6.7, 2.7],
+      [0.9, 4.4], [0.1, -1.6], [-4.2, -3.6], [0.1, -6.5], [5.0, -7.0],
+      [6.6, -1.5], [9.3, -4.5],
+    ].map(([x, z]) => ({ x, z })),
+  },
 };
 
-export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan', 'main', 'south'];
+export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan', 'main', 'south', 'east'];
 
 export const LEGENDS = [
   {
