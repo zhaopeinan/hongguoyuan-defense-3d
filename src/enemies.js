@@ -842,6 +842,31 @@ function buildUmbrella() {
   return { group, anim: {} };
 }
 
+function buildParcel() {
+  const group = new THREE.Group();
+  const boxMat = material('parcelBox', '#c3905c', { roughness: 0.9 });
+  const boxDark = material('parcelBoxDark', '#a9784b', { roughness: 0.92 });
+  const tapeMat = material('parcelTape', '#e8d8b8', { roughness: 0.7 });
+  const labelMat = material('parcelLabel', '#f5efe2', { roughness: 0.8 });
+  const boxes = [
+    { w: 0.62, h: 0.34, d: 0.52, x: 0, y: 0.45, mat: boxMat },
+    { w: 0.5, h: 0.28, d: 0.42, x: -0.05, y: 0.76, mat: boxDark },
+    { w: 0.36, h: 0.22, d: 0.32, x: 0.08, y: 1.0, mat: boxMat },
+  ];
+  for (const box of boxes) {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(box.w, box.h, box.d), box.mat);
+    mesh.position.set(box.x, box.y, 0);
+    group.add(mesh);
+    const tape = new THREE.Mesh(new THREE.BoxGeometry(box.w * 0.16, box.h + 0.01, box.d + 0.01), tapeMat);
+    tape.position.set(box.x, box.y, 0);
+    group.add(tape);
+  }
+  const label = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.12), labelMat);
+  label.position.set(-0.05, 0.78, 0.215);
+  group.add(label);
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -853,6 +878,7 @@ const builders = {
   jammer: buildJammer,
   card: buildCard,
   umbrella: buildUmbrella,
+  parcel: buildParcel,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -1448,6 +1474,9 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'parcel') {
+      this.walk += dt * 2.4;
+      this.model.position.y = Math.sin(this.walk) * 0.02;
     } else if (typeId === 'umbrella') {
       this.walk += dt * 4;
       this.model.position.y = Math.sin(this.walk) * 0.025;

@@ -2,7 +2,7 @@ import { TOWER_TYPES, HERO_TYPES, HERO_ORDER, HERO_TALENTS, HERO_ULTIMATES, HERO
 import { DEFAULT_SETTINGS, clearProgress, exportSaveText, importSaveText, loadMeta, loadSavedRun, saveMeta, saveSettings } from './save.js';
 import { pickNextCampaignChapter } from './progress.js';
 
-const THREAT_PRIORITY = ['medic', 'jammer', 'speaker', 'umbrella', 'card', 'plagiarism', 'graduation', 'delayTrain', 'drone', 'smog', 'paper', 'bike', 'delivery', 'train', 'early', 'late'];
+const THREAT_PRIORITY = ['medic', 'jammer', 'speaker', 'umbrella', 'card', 'parcel', 'plagiarism', 'graduation', 'delayTrain', 'drone', 'smog', 'paper', 'bike', 'delivery', 'train', 'early', 'late'];
 
 const ACHIEVEMENT_ICONS = {
   victories: 'special',
@@ -114,6 +114,7 @@ const ICONS = {
   'branch-focus': svgWrap('<circle cx="12" cy="12" r="7"/><path d="M12 9v6M9 12h6"/><path d="M5 8 3 6M19 8l2-2M5 16l-2 2M19 16l2 2"/>'),
   'enemy-late': svgWrap('<circle cx="12" cy="5.7" r="2.4"/><path d="M12 8.6v6.2M12 10.8l-3.2 2M12 10.8l3.2 2M12 14.8l-2.8 4.4M12 14.8l2.8 4.4"/>'),
   'enemy-delivery': svgWrap('<circle cx="7" cy="17" r="2.4"/><circle cx="17" cy="17" r="2.4"/><path d="M9.4 17h5.2l2-6h-3M7 14.6l3-4h4l1.2 2.5M16 8h3M12 6h1.4"/>'),
+  'enemy-parcel': svgWrap('<path d="m4 9 8-4 8 4-8 4-8-4Z"/><path d="M4 9v5l8 4 8-4V9M12 13v5M7 6.5 15 10.5M17 6.5 9 10.5"/>'),
   'enemy-umbrella': svgWrap('<path d="M4 13a8 8 0 0 1 16 0M4 13c1.5 1.5 3 1.5 4.5 0 1.5 1.5 3 1.5 4.5 0 1.5 1.5 3 1.5 4.5 0 1.5 1.5 3 1.5 4.5 0M12 13v7a2 2 0 0 0 4 0M12 5V3"/>'),
   'enemy-card': svgWrap('<rect x="7" y="4" width="10" height="16" rx="2"/><path d="M9.5 7h5M9.5 10h5M9.5 16h3"/><circle cx="12" cy="13" r="1"/>'),
   'enemy-speaker': svgWrap('<path d="M12 21V11M8 21h8M12 11 7.5 7.5h9L12 11Z"/><path d="M7 4.5 9 7M17 4.5 15 7M12 3v3"/>'),

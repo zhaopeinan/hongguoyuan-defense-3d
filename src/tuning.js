@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '17.0.0',
+  version: '17.1.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1040,6 +1040,20 @@ export const ENEMY_TYPES = {
     jamPct: 0.25,
     blurb: '持续干扰附近防御塔的攻速，优先击破它。',
   },
+  parcel: {
+    id: 'parcel',
+    name: '快递堆',
+    hp: 340,
+    speed: 1.2,
+    reward: 28,
+    coreDamage: 2,
+    radius: 0.6,
+    height: 1.3,
+    color: '#b07c4e',
+    armor: 0.2,
+    split: { type: 'card', count: 2, hpScale: 0.45 },
+    blurb: '厚重的快递堆，倒下后会散成两张校园卡。',
+  },
   umbrella: {
     id: 'umbrella',
     name: '雨伞精',
@@ -1201,6 +1215,7 @@ export const WAVES = [
     bonus: 110,
     groups: [
       { type: 'train', count: 12, gap: 0.75, delay: 0 },
+      { type: 'parcel', count: 2, gap: 1.8, delay: 2 },
       { type: 'speaker', count: 1, gap: 1, delay: 3 },
       { type: 'smog', count: 5, gap: 1.4, delay: 5 },
       { type: 'plagiarism', count: 1, gap: 1, delay: 9 },
@@ -1228,6 +1243,7 @@ export const WAVES = [
     bonus: 140,
     groups: [
       { type: 'smog', count: 7, gap: 1.3, delay: 0 },
+      { type: 'parcel', count: 2, gap: 1.7, delay: 1 },
       { type: 'train', count: 12, gap: 0.7, delay: 2 },
       { type: 'jammer', count: 2, gap: 1.4, delay: 5 },
       { type: 'speaker', count: 1, gap: 1, delay: 4 },
