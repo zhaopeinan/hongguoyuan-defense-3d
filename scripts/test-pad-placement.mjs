@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { MAPS } from '../src/tuning.js';
 
 const LIMITS = {
+  siyuan: 2.8,
   lab: 2.8,
 };
 

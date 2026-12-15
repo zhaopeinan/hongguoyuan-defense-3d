@@ -105,8 +105,8 @@ function resetCamera() {
 function fitDistance() {
   const aspect = Math.max(0.35, window.innerWidth / Math.max(1, window.innerHeight));
   const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const neededHeight = 36;
-  const neededWidth = 50;
+  const neededHeight = 37;
+  const neededWidth = 52;
   const distanceForHeight = neededHeight / (2 * Math.tan(vFov / 2));
   const distanceForWidth = neededWidth / (2 * Math.tan(vFov / 2) * aspect);
   return Math.max(distanceForHeight, distanceForWidth);
@@ -165,8 +165,7 @@ function updateCamera(dt) {
     Math.sin(orbit.pitch),
     Math.cos(orbit.yaw) * cosPitch,
   );
-  const rotationMargin = 1 + Math.abs(Math.sin(orbit.yaw - baseYaw)) * 0.04;
-  const distance = fitDistance() * rotationMargin * orbit.zoom;
+  const distance = fitDistance() * orbit.zoom;
   const titleDistance = fitDistance() * 1.12;
   const blend = smoothstep(game.introBlend);
   const sway = Math.sin(game.realTime * 0.11) * 0.08;
@@ -556,5 +555,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '14.9.0',
+  version: '15.0.0',
 };
