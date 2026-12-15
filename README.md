@@ -20,6 +20,14 @@
   纯前端 Three.js，零构建步骤，可离线运行，浏览器与 Android 共用同一套代码。
 </p>
 
+<p align="center">
+  <a href="https://zhaopeinan.github.io/hongguoyuan-defense-3d/"><b>▶ 在线试玩</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/zhaopeinan/hongguoyuan-defense-3d/releases">下载 Android APK</a>
+  &nbsp;·&nbsp;
+  <a href="#快速开始">本地运行</a>
+</p>
+
 ---
 
 ## 这是什么
