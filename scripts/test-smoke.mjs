@@ -190,6 +190,7 @@ for (const viewport of viewports) {
   check('locked roster shows unlock cost', (await lockedRoster.innerText()).includes('贡献'));
   const talentCards = page.locator('#heroSpotlight .talent-row button');
   check('talent cards show descriptions', (await talentCards.count()) === 2 && (await talentCards.first().locator('small').innerText()).length > 0);
+  check('talent icons', (await page.locator('#heroSpotlight .talent-row .talent-icon svg').count()) === 2);
   check('active talent highlighted', (await page.locator('#heroSpotlight .talent-row button.active').count()) === 1);
   const statsText = (await page.locator('#heroSpotlight .hero-detail-stats').innerText()).replace(/\s+/g, ' ');
   check('hero stats include armor', statsText.includes('护甲'));

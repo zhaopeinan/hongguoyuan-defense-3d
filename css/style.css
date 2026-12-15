@@ -5976,11 +5976,23 @@ body.reduce-motion *::after {
 .hero-detail-talent .talent-row button {
   display: flex;
   flex-direction: row;
-  align-items: baseline;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
   min-height: 26px;
   padding: 3px 8px;
   text-align: left;
+}
+
+.talent-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--gold-light);
+}
+
+.talent-icon svg {
+  width: 13px;
+  height: 13px;
 }
 
 .hero-detail-talent .talent-row button b {

@@ -32,6 +32,19 @@ const MODIFIER_ICONS = {
   noHero: 'solo',
 };
 
+const TALENT_ICONS = {
+  bulwark: 'skill-senior',
+  guardian: 'ultimate-senior',
+  chain: 'branch-chain',
+  cryo: 'branch-static',
+  stamina: 'heart',
+  burst: 'branch-crit',
+  scholar: 'branch-boost',
+  lecture: 'rate',
+  bigpot: 'branch-bigpot',
+  night: 'branch-night',
+};
+
 const svgWrap = (inner, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" ${extra}>${inner}</svg>`;
 
 const ICONS = {
@@ -44,6 +57,7 @@ const ICONS = {
   map: svgWrap('<path d="m3.5 6 5-2 7 2 5-2v14l-5 2-7-2-5 2Z"/><path d="M8.5 4v14M15.5 6v14"/>'),
   fog: svgWrap('<path d="M4 14.5h10.5a3.5 3.5 0 0 0 .3-7A5 5 0 0 0 5.2 9.6 3 3 0 0 0 4 14.5Z"/><path d="M3.5 18.5h11M7 21.5h9M17 4l4 16"/>'),
   solo: svgWrap('<circle cx="12" cy="7" r="3"/><path d="M5.5 20c.4-3.6 2.6-5.6 6.5-5.6s6.1 2 6.5 5.6"/>'),
+  heart: svgWrap('<path d="M12 20s-7-4.4-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.6 12 20 12 20Z"/>'),
   pause: svgWrap('<rect x="7" y="5" width="3.4" height="14" rx="1.2"/><rect x="13.6" y="5" width="3.4" height="14" rx="1.2"/>'),
   arrow: svgWrap('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   sound: svgWrap('<path d="M5 9.5v5h3l4 3.2V6.3L8 9.5Z"/><path d="M15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a7.8 7.8 0 0 1 0 10.8"/>'),
@@ -1181,7 +1195,7 @@ export class UI {
       ${hero.passive ? `<div class="hero-detail-passive"><b>被动</b><span>${hero.passive}</span></div>` : ''}
       <div class="hero-detail-talent">
         <span>天赋 Lv.3</span>
-        <div class="talent-row">${talentOptions.map((talent) => `<button type="button" class="talent-card ${talent.id === activeTalent ? 'active' : ''}" data-hero-id="${hero.id}" data-hero-talent="${talent.id}" title="${talent.desc}"><b>${talent.name}</b><small>${talent.desc}</small></button>`).join('')}</div>
+        <div class="talent-row">${talentOptions.map((talent) => `<button type="button" class="talent-card ${talent.id === activeTalent ? 'active' : ''}" data-hero-id="${hero.id}" data-hero-talent="${talent.id}" title="${talent.desc}"><span class="talent-icon">${icon(TALENT_ICONS[talent.id] || 'special')}</span><b>${talent.name}</b><small>${talent.desc}</small></button>`).join('')}</div>
       </div>
       <div class="hero-detail-foot">
         <span>${unlocked ? (selected ? '当前出战英雄' : '已解锁，可随时切换') : `解锁需要 ${hero.unlockCost} 校园贡献`}</span>
