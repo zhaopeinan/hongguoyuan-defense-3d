@@ -972,6 +972,34 @@ function buildCampusBus() {
   return { group, anim: {} };
 }
 
+function buildPowerBank() {
+  const group = new THREE.Group();
+  const shellMat = material('powerbankShell', '#63c9b4', { roughness: 0.5, metalness: 0.15 });
+  const darkMat = material('powerbankDark', '#22343a', { roughness: 0.7 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: '#bdf7ea',
+    emissive: '#4de0c8',
+    emissiveIntensity: 1.1,
+    toneMapped: false,
+  });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.62, 0.16), shellMat);
+  body.position.y = 0.5;
+  group.add(body);
+  for (const y of [0.34, 0.5, 0.66]) {
+    const slot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.02, 0.18), darkMat);
+    slot.position.y = y;
+    group.add(slot);
+  }
+  const bolt = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.2), glowMat);
+  bolt.position.set(0, 0.52, 0.09);
+  group.add(bolt);
+  const cable = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.02, 5, 10, Math.PI), darkMat);
+  cable.position.set(0.22, 0.56, 0);
+  cable.rotation.y = Math.PI / 2;
+  group.add(cable);
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -988,6 +1016,7 @@ const builders = {
   wind: buildMorningWind,
   ward: buildWardServer,
   bus: buildCampusBus,
+  powerbank: buildPowerBank,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -1615,6 +1644,10 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'powerbank') {
+      this.walk += dt * 5;
+      this.model.position.y = Math.sin(this.walk) * 0.035;
+      this.model.rotation.z = Math.sin(elapsed * 3 + this.phase) * 0.08;
     } else if (typeId === 'bus') {
       this.walk += dt * 3;
       this.model.position.y = Math.sin(this.walk) * 0.015;
