@@ -439,6 +439,29 @@ console.log('\n== tutorial skip and returning saves ==');
   await oldPage.close();
 }
 
+console.log('\n== difficulty selection ==');
+{
+  const page = await browser.newPage({ viewport: { width: 952, height: 426 } });
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+  await page.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await page.waitForTimeout(2200);
+  await page.click('#titleSettingsBtn');
+  await page.waitForTimeout(300);
+  check('four difficulties listed', (await page.locator('#difficultyGroup button[data-difficulty]').count()) === 4);
+  await page.click('#difficultyGroup button[data-difficulty="nightmare"]');
+  await page.waitForTimeout(300);
+  const savedDifficulty = await page.evaluate(() => {
+    const raw = localStorage.getItem('hongguoyuan-defense-3d-save-v2');
+    return raw ? JSON.parse(raw).settings.difficulty : null;
+  });
+  check('nightmare difficulty saves', savedDifficulty === 'nightmare', String(savedDifficulty));
+  check('difficulty no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await page.close();
+}
+
 await browser.close();
 await new Promise((resolve) => server.close(resolve));
 

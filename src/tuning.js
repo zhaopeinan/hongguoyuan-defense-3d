@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '15.8.0',
+  version: '15.9.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -69,6 +69,7 @@ export const DIFFICULTIES = {
   easy: { id: 'easy', name: '轻松', hp: 0.82, speed: 0.92, core: 0.8 },
   normal: { id: 'normal', name: '标准', hp: 1, speed: 1, core: 1 },
   hard: { id: 'hard', name: '硬核', hp: 1.15, speed: 1.04, core: 1.25 },
+  nightmare: { id: 'nightmare', name: '噩梦', hp: 1.35, speed: 1.08, core: 1.6 },
 };
 
 export const COLORS = {

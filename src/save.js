@@ -21,7 +21,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
 });
 
 const QUALITY_VALUES = new Set(['auto', 'high', 'balanced', 'low']);
-const DIFFICULTY_VALUES = new Set(['easy', 'normal', 'hard']);
+const DIFFICULTY_VALUES = new Set(['easy', 'normal', 'hard', 'nightmare']);
 
 export function defaultMeta() {
   return {
