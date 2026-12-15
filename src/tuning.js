@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '18.0.0',
+  version: '18.1.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -649,6 +649,17 @@ export const LEGENDS = [
     boss: 'graduation',
     reward: 5,
     blurb: '熄灯前的最后一批晚归人潮，快递堆与考试铃混编。',
+  },
+  {
+    id: 'hillnight',
+    name: '后山 · 雾夜',
+    mapId: 'backhill',
+    theme: 'winter',
+    difficulty: 'hard',
+    modifier: 'duckFog',
+    boss: 'graduation',
+    reward: 5,
+    blurb: '后山的雾里混着晨跑风与考试铃，守住最后一段坡道。',
   },
 ];
 
@@ -1497,6 +1508,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 13, text: '耐久不低于 13' },
     { type: 'useTowerType', value: 'canteen', text: '建造至少 1 座食堂塔' },
   ],
+  hillnight: [
+    { type: 'survive', text: '守住后山' },
+    { type: 'hp', value: 12, text: '耐久不低于 12' },
+    { type: 'noSell', text: '不出售任何防御塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1519,6 +1535,7 @@ export const LEVEL_WAVE_PROFILES = {
   eastgate: { tag: '早高峰', hpMul: 1.05, replace: { paper: 'delivery' }, extra: { 4: [{ type: 'parcel', count: 2, gap: 1.6, delay: 4 }], 8: [{ type: 'card', count: 3, gap: 1.0, delay: 6 }] } },
   westgate: { tag: '夜跑潮', hpMul: 1.0, replace: { paper: 'umbrella' }, extra: { 5: [{ type: 'card', count: 3, gap: 1.0, delay: 5 }], 8: [{ type: 'parcel', count: 2, gap: 1.6, delay: 6 }] } },
   dormnight: { tag: '熄灯前', hpMul: 1.05, replace: { paper: 'parcel' }, extra: { 4: [{ type: 'bell', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'umbrella', count: 2, gap: 1.2, delay: 6 }] } },
+  hillnight: { tag: '雾夜坡道', hpMul: 1.05, replace: { paper: 'wind' }, extra: { 5: [{ type: 'wind', count: 4, gap: 0.8, delay: 4 }], 8: [{ type: 'bell', count: 1, gap: 1, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1537,7 +1554,7 @@ export const ACHIEVEMENTS = [
   { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次 Boss 阶段转换', kind: 'bossPhases', threshold: 3 },
   { id: 'drone_hunter', name: '空域管制', desc: '累计击落 20 架航拍无人机', kind: 'droneKills', threshold: 20 },
   { id: 'lab_master', name: '连锁反应', desc: '用实验室塔击败 40 个敌人', kind: 'labKills', threshold: 40 },
-  { id: 'all_legends', name: '传说收集者', desc: '通关全部 14 个校园传说', kind: 'legendStars', threshold: 14 },
+  { id: 'all_legends', name: '传说收集者', desc: '通关全部 15 个校园传说', kind: 'legendStars', threshold: 15 },
   { id: 'boss_rush', name: '加时赛冠军', desc: '通关期末加时赛', kind: 'bossRushWins', threshold: 1 },
   { id: 'medic_hunter', name: '补给拦截', desc: '累计拦截 10 辆医疗补给车', kind: 'medicKills', threshold: 10 },
   { id: 'daily_one', name: '今日事今日毕', desc: '完成 1 次每日挑战', kind: 'challenges', threshold: 1 },
@@ -1569,6 +1586,7 @@ export const LEVEL_ELITES = {
   eastgate: { wave: 8, name: '早高峰冲刺', groups: [{ type: 'parcel', count: 2, gap: 1.4, delay: 2 }, { type: 'card', count: 3, gap: 0.9, delay: 6 }] },
   westgate: { wave: 8, name: '夜跑冲刺', groups: [{ type: 'umbrella', count: 3, gap: 1.1, delay: 2 }, { type: 'card', count: 3, gap: 0.9, delay: 6 }] },
   dormnight: { wave: 8, name: '熄灯冲刺', groups: [{ type: 'bell', count: 1, gap: 1, delay: 2 }, { type: 'parcel', count: 3, gap: 1.4, delay: 5 }] },
+  hillnight: { wave: 8, name: '雾夜冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'bell', count: 1, gap: 1, delay: 7 }] },
 };
 
 export const TIPS = [
