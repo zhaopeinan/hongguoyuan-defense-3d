@@ -1,7 +1,7 @@
 # 红果园保卫战 · 3D 校园塔防
 
 <p align="center">
-  <img src="docs/images/hero-banner.png" alt="红果园保卫战 — 秋日校园塔防" width="100%">
+  <img src="docs/images/hero-banner.jpg" alt="红果园保卫战 — 秋日校园塔防" width="100%">
 </p>
 
 <p align="center">
