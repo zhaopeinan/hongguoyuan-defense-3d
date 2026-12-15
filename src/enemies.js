@@ -867,6 +867,29 @@ function buildParcel() {
   return { group, anim: {} };
 }
 
+function buildExamBell() {
+  const group = new THREE.Group();
+  const poleMat = material('examPole', '#4c5566', { roughness: 0.55, metalness: 0.3 });
+  const bellMat = material('examBell', '#d4a64a', { roughness: 0.4, metalness: 0.35 });
+  const darkMat = material('examDark', '#2c3742', { roughness: 0.75 });
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 6), poleMat);
+  pole.position.y = 0.62;
+  group.add(pole);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.1, 10), darkMat);
+  base.position.y = 0.12;
+  group.add(base);
+  const bell = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.34, 12, 1, true), bellMat);
+  bell.position.y = 1.08;
+  group.add(bell);
+  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6), darkMat);
+  clapper.position.y = 0.94;
+  group.add(clapper);
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), bellMat);
+  top.position.y = 1.28;
+  group.add(top);
+  return { group, anim: {} };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -879,6 +902,7 @@ const builders = {
   card: buildCard,
   umbrella: buildUmbrella,
   parcel: buildParcel,
+  bell: buildExamBell,
   speaker: buildSpeaker,
   graduation: buildBoss,
   delayTrain: buildTrain,
@@ -946,6 +970,10 @@ export class Enemy {
     if (typeId === 'umbrella' && !this.game.umbrellaHintShown) {
       this.game.umbrellaHintShown = true;
       this.game.ui?.toast('雨伞精抗减速 · 用直接伤害压制', 'warn');
+    }
+    if (typeId === 'bell' && !this.game.bellHintShown) {
+      this.game.bellHintShown = true;
+      this.game.ui?.toast('考试铃会震停附近防御塔 · 优先击破', 'warn');
     }
 
     this.container = new THREE.Group();
@@ -1397,6 +1425,23 @@ export class Enemy {
     if (this.slowRing.visible) {
       this.slowMat.opacity = 0.4 + Math.sin(elapsed * 7 + this.phase) * 0.18;
     }
+    if (this.type.stunAura) {
+      this.auraTimer = (this.auraTimer ?? ((this.type.stunInterval || 6) * 0.5 + Math.random() * 2)) - dt;
+      if (this.auraTimer <= 0) {
+        this.auraTimer = this.type.stunInterval || 6;
+        let hit = false;
+        for (const tower of this.game.towers) {
+          const distance = Math.hypot(tower.pad.x - this.position.x, tower.pad.z - this.position.z);
+          if (distance <= this.type.stunAura) {
+            tower.silencedFor = Math.max(tower.silencedFor, this.type.stunDur || 1.6);
+            hit = true;
+          }
+        }
+        if (hit) {
+          this.game.effects.ring(this.getGroundPoint(new THREE.Vector3()), '#e8c15a', this.type.stunAura, 0.55, 0.18, 0.75);
+        }
+      }
+    }
     this.hpBar.visible = this.hp < this.maxHp || this.type.boss;
     if (this.markRing) {
       this.markRing.visible = this.markTimer > 0;
@@ -1474,6 +1519,9 @@ export class Enemy {
         light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
       }
       if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
+    } else if (typeId === 'bell') {
+      this.walk += dt * 2;
+      this.model.position.y = Math.sin(this.walk) * 0.02;
     } else if (typeId === 'parcel') {
       this.walk += dt * 2.4;
       this.model.position.y = Math.sin(this.walk) * 0.02;
