@@ -24,6 +24,7 @@ const LIMITS = {
   west: 2.8,
   dorm: 2.8,
   backhill: 2.8,
+  gym: 2.8,
 };
 const MIN_LIMITS = {
   siyuan: 1.2,
@@ -44,6 +45,7 @@ const MIN_LIMITS = {
   west: 1.2,
   dorm: 1.2,
   backhill: 1.2,
+  gym: 1.2,
 };
 
 const pointSegmentDistance = (point, a, b) => {
