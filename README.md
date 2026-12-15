@@ -1,91 +1,94 @@
 # 红果园保卫战 · 3D 校园塔防
 
-一个北京交通大学主题的低多边形 3D 塔防游戏。纯前端 Three.js，无构建步骤，可离线运行，并附带一个可直接安装的 Android APK。
+<p align="center">
+  <img src="docs/images/hero-banner.png" alt="红果园保卫战 — 秋日校园塔防" width="100%">
+</p>
 
-> 这是同人性质的校园题材作品，非北京交通大学官方产品。
+<p align="center">
+  <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
+  <img src="https://img.shields.io/badge/version-13.1.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
+  <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
+  <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
+  <img src="https://img.shields.io/badge/build-none-8957e5?style=flat-square" alt="no build step">
+  <img src="https://img.shields.io/badge/tests-151%20checks-3da639?style=flat-square" alt="tests">
+  <img src="https://img.shields.io/badge/offline-yes-3da639?style=flat-square" alt="offline">
+</p>
 
-## 玩法
+<p align="center">
+  把北京交通大学校园做成一张可以旋转、缩放、逐波防守的低多边形 3D 战场。<br>
+  纯前端 Three.js，零构建步骤，可离线运行，浏览器与 Android 共用同一套代码。
+</p>
 
-- 守住思源楼，抵挡 10 波敌人，最后一波的首领是「期末周」。
-- 银杏塔：减速单体；信号塔：高速单体点射；天佑钟塔：范围钟声震击。
-- 点击发光的圆形塔位建造，点击已建塔可升级到 Lv.3 或按 70% 返还出售。
-- 视角：单指拖动旋转，双指捏合或鼠标滚轮缩放；HUD 右上角 ↺ 或键盘 R 复位。
-- 设置：音量/音乐/音效、画质（自动/高/均衡/低）、FPS 显示、相机灵敏度/反转；标题右上角齿轮或暂停菜单进入。
-- 存档：每波开始前自动保存；关闭游戏后标题页可「继续守卫」，也可「重新开始」。
-- 塔面板可切换目标优先级（最前/最后/最强/最近）；速度按钮 1×/2×/3× 循环。
-- 七种防御塔：银杏塔、信号塔、天佑钟塔、图书馆塔（光环）、食堂塔（范围减速）、体育场塔（击退）、实验室塔（连锁电击）。
-- 十三种敌人：迟到生、早八僵尸、小火车、外卖车、论文堆、雾霾怪、共享单车群、查重系统、航拍无人机、校医院救护车、晚点列车、毕业设计、期末周。
-- 五章校园战役 + 星星/校园贡献 + 永久加成（图书馆基金/思源加固/钟楼保养）+ 无尽晚自习。
-- **11 张独立地图**：思源楼广场、明湖、图书馆、红果园、天佑会堂、银杏大道、芳华园、逸夫楼、轨道实验室、校史馆、西操场；战役 5 章、自由地图和传说入口均可进入。
-- **晚点列车 Boss**：轨道实验室终局 Boss，与「人字形线路」主题呼应。
-- **9 个「校园传说」关卡**：银杏大道、芳华园、逸夫楼、轨道实验室、校史馆 1909、西操场校庆杯、思源广场毕业设计、明湖鸭群与雾、期末加时赛 Boss Rush；每关独立机制与终局 Boss。
-- **5 位可移动英雄**：红果园学长、实验室学姐、体育特长生、校史讲解员、食堂大厨；点到点移动、自动攻击、阻挡、死亡/复活、局内等级、主动技能、贡献解锁，战役/自由地图/校园传说/无尽均可使用。详见 HEROES.md。
-- **14 个关卡、3 星目标与独立波次、Boss 二/三阶段、7 塔 × 2 个 Lv.3 分支、20 个成就**；共享单车群/查重/无人机/救护车、地图地标、自适应音乐、每日与每周挑战。
-- **v3.x 质量版**：精英事件波、Boss 主动技能与蓄力预警、英雄 Lv.6 终极技能与熟练度加成、首局引导、暂停目标、最佳记录、NG+、每日/周挑战倒计时、Boss Rush、5 条预渲染音乐（标题/战斗/Boss/胜利/失败）、校园环境音、5 张英雄立绘与 key art。
-- 关卡与校园考据设计见 LEVELS.md。
-- 秋/冬/春三季场景；小地图、自动开波、轻松/标准/硬核难度、校钟长鸣主动技能。
-- 拍照模式、系统分享、震动反馈、减少界面动态、全屏安全区适配。
-- 击杀与通关获得银杏币；1× / 2× 加速、暂停、音效开关。
-- 校园地标：思源楼、图书馆、天佑会堂、明湖、红果园、银杏大道、校门与校园小火车。
+---
 
-## 浏览器运行
+## 这是什么
+
+**红果园保卫战**是一款同人性质的校园题材 3D 塔防游戏。你需要在思源楼前布置防线，抵挡十波从校门涌入的「期末周大军」：迟到生、早八僵尸、外卖车、论文堆、共享单车群、查重系统、航拍无人机……最后迎战终局 Boss「期末周」。
+
+游戏没有后端、没有构建流程、没有在线依赖。打开一个静态服务器就能玩，打包成 APK 后可以完全离线安装。
+
+> 非北京交通大学官方产品。校园地标与角色均为风格化演绎，不含官方标识与真实人物。
+
+## 亮点
+
+- **低多边形 3D 校园**：思源楼、明湖、图书馆、红果园、天佑会堂、银杏大道、逸夫楼、轨道实验室、校史馆、西操场等 11 张独立地图；秋 / 冬 / 春三季场景。
+- **7 种防御塔 × 2 个 Lv.3 分支**：银杏塔减速、信号塔点射、天佑钟塔范围震击、图书馆光环、食堂范围减速、体育场击退、实验室连锁电击。
+- **5 位可移动英雄**：点到点移动、自动攻击、阻挡、死亡与复活、局内升级、主动技能、Lv.6 终极技能、熟练度与二选一天赋。
+- **14 个关卡**：5 章校园战役 + 9 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
+- **长线内容**：每日 / 每周挑战、20 个成就、校园图鉴、最佳记录、无尽晚自习、Boss Rush、NG+。
+- **完整表现层**：低多边形建模、程序化粒子与光束、5 条预渲染配乐、WebAudio 合成音效、拍照模式、震动反馈。
+- **移动端优先**：全屏 WebGL、动态镜头、安全区适配、小地图、自动开波、1×/2×/3× 加速、画质档位与可访问性选项。
+
+## 画面
+
+| 校园战役 | 英雄档案 |
+| --- | --- |
+| ![校园战役](docs/images/screenshot-campaign.png) | ![英雄档案](docs/images/screenshot-heroes.png) |
+
+| 校园档案 | 战斗 |
+| --- | --- |
+| ![校园档案](docs/images/screenshot-archive.png) | ![战斗](docs/images/screenshot-battle.png) |
+
+<p align="center">
+  <img src="docs/images/screenshot-title.png" alt="标题界面" width="100%">
+</p>
+
+## 快速开始
+
+### 浏览器
 
 ```bash
+git clone https://github.com/zhaopeinan/hongguoyuan-defense-3d.git
 cd hongguoyuan-defense-3d
 python3 -m http.server 8123
-# 打开 http://127.0.0.1:8123/
 ```
 
-需要支持 WebGL2 的浏览器。游戏使用本地 `vendor/` 中的 Three.js r187，不需要 npm install，也不需要联网。
+打开 <http://127.0.0.1:8123/>。需要支持 WebGL2 的浏览器；Three.js r187 已放在 `vendor/`，无需 `npm install`，也不需要联网。
 
-## 版本管理
+### Android APK
 
-项目使用 Git 管理源码（`main` 分支，当前 tag `v13.1.0`）。构建产物与签名文件不入库，已在 `.gitignore` 中排除：
-
-- `dist/`（APK 与宣传素材）、`android/build/`、`android/assets/game/`、`node_modules/`
-- `android/hongguoyuan-defense.keystore` 是签名私钥，**不在 Git 中**，请自行备份；丢失后新构建的 APK 签名会变化，需要卸载重装。
-
-每次迭代完成后提交并打 tag：
+从 [Releases](https://github.com/zhaopeinan/hongguoyuan-defense-3d/releases) 下载最新 APK，或本地构建：
 
 ```bash
-git add -A
-git commit -m "v12.4.0: 本次改动摘要"
-git tag v12.4.0
-```
-
-## Android APK
-
-```bash
-cd hongguoyuan-defense-3d
 ./android/build_apk.sh
-```
-
-产物：
-
-```
-dist/HongguoyuanDefense-13.1.0.apk
-```
-
-安装：
-
-```bash
 adb install -r dist/HongguoyuanDefense-13.1.0.apk
 ```
 
-- 包名 `com.hongguoyuan.defense3d`，minSdk 24，targetSdk 36，横屏全屏。
-- 使用 Android WebView + 自定义 `https://appassets.local` 资源服务，游戏完全离线。
-- 画布铺满整个屏幕，不固定 16:9、不做 letterbox；UI 读取 `env(safe-area-inset-*)`，适配刘海/挖孔与 20:9 等宽屏。WebView 背景与页面底色都是深蓝，不会出现白色侧边。
-- 已测试布局：640×360、740×360、844×390、952×426、1280×720；传奇面板、设置、存档和结算在这些尺寸下均不溢出。
-- 构建依赖：Android SDK build-tools 36.0.0、platforms/android-37.0、Android Studio JBR（或 JDK 17）。无需 Gradle。
-- APK 使用 `android/hongguoyuan-defense.keystore` 本地自签名（该文件不入库；缺失时构建脚本会自动生成），密码为 `hongguoyuan`（仅供个人安装测试）。如果要发布，请更换自己的签名。
+- 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
+- Android WebView + 自定义 `https://appassets.local` 资源服务，安装后完全离线。
+- 构建依赖：Android SDK build-tools 36.0.0、platforms/android-37.0、JDK 17（Android Studio JBR 即可）。无需 Gradle。
+- APK 使用本地自签名密钥；如要发布，请换成自己的签名。
 
-### 回到后台 / 返回键
+## 操作
 
-- 切到后台会自动暂停。
-- Android 返回键：关闭打开的说明弹窗 → 暂停/继续游戏 → 在标题或结算页退出。
-- 主界面为 `sensorLandscape`，强制横屏。
+- **视角**：单指拖动旋转；双指捏合或鼠标滚轮缩放；HUD 右上角 ↺ 或键盘 `R` 复位。
+- **建造**：点击发光的圆形塔位，选择防御塔；点击已建塔可升级，Lv.3 时二选一分支，或按 70% 返还出售。
+- **英雄**：点击左下角英雄卡，再点地面移动；英雄自动攻击、阻挡，倒下后会复活。
+- **技能**：校钟长鸣、英雄主动技能与 Lv.6 终极技能均有冷却环；暂停面板可查看本关 3 星目标。
+- **存档**：每波开始前自动保存；关闭游戏后可在标题页「继续守卫」。
 
-## 目录
+## 技术架构
 
 ```
 index.html            页面骨架、HUD、标题与弹窗
@@ -95,22 +98,36 @@ src/game.js           波次、经济、建造/升级/出售、胜负
 src/world.js          3D 校园、路径、塔位、静态几何合批
 src/towers.js         七种塔、等级、分支与开火逻辑
 src/enemies.js        十三种敌人模型、血条、治疗、减速、动画
+src/heroes.js         英雄移动、攻击、技能、天赋与熟练度
 src/effects.js        粒子、光束、冲击波、投射物
-src/ui.js             DOM HUD、建造/升级面板、结算
+src/ui.js             DOM HUD、建造/升级面板、档案与结算
 src/tuning.js         全部数值、路径、塔位、波次
 src/audio.js          预渲染音乐 + WebAudio 合成音效
 vendor/three.*        Three.js r187（本地）
 android/              WebView 壳、图标、签名与构建脚本
+scripts/              内容校验、进度测试、UI 审计、浏览器冒烟测试
 ```
 
-## 实现说明
+设计取舍：
 
-- 模型、纹理和音效主体程序化生成；标题/战斗/Boss/胜利/失败音乐为预渲染 MP3，战斗与胜利/失败仍有程序化 fallback。
-- 静态校园网格按材质合批，塔与敌人模型也经过合并；阴影只保留给建筑、树木和塔位，显著降低移动端 draw call。
-- 相机根据窗口宽高比自动计算距离，横屏时始终看到完整校园；竖屏浏览器会显示「请横屏游玩」提示（APK 强制横屏）。
-- 内容校验覆盖 7 塔/14 分支、13 敌人、5 英雄、5 章、11 地图、9 传说、20 成就、无尽无人机/救护车；CI 还包含进度测试与 164 个 UI id 审计。
+- **零构建**：原生 ES Modules + 本地 Three.js，克隆即可运行；也让 Android WebView 直接加载同一份资源。
+- **程序化资产**：模型、纹理与音效主体程序化生成；静态网格按材质合批，塔与敌人模型合并，阴影只保留给建筑、树木与塔位，显著降低移动端 draw call。
+- **自适应镜头**：根据窗口宽高比计算相机距离，横屏始终看到完整校园；竖屏浏览器提示横屏（APK 强制横屏）。
+- **不固定 16:9**：画布铺满屏幕，UI 读取 `env(safe-area-inset-*)`，适配刘海 / 挖孔与 20:9 宽屏。
 
-## 调试 / 自动化
+## 测试与质量
+
+```bash
+npm run ci              # 语法、内容校验、进度测试、UI id 审计、资源审计
+npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，151 项检查）
+```
+
+- 内容校验覆盖 7 塔 / 14 分支、13 敌人、5 英雄、5 章、11 地图、9 传说、20 成就。
+- UI id 审计确保 180 个 DOM 绑定与 `index.html` 一致。
+- 浏览器冒烟测试覆盖标题、战役、档案四栏、成就筛选、英雄详情与天赋、传说列表、记录页、建塔与波次结算。
+- Android 构建使用 `apksigner` 验签，`aapt2` 校验版本号、SDK 与权限。
+
+## 调试
 
 URL 加 `?debug=1` 后暴露 `window.__TD__`：
 
@@ -119,29 +136,36 @@ __TD__.state()            // 当前局面快照
 __TD__.start()            // 开始游戏（跳过标题）
 __TD__.addCoins(5000)
 __TD__.build(padIndex, 'ginkgo' | 'signal' | 'bell')
-__TD__.choosePad(0)
 __TD__.startWave()
 __TD__.advance(20)        // 快速推进 20 秒模拟
 ```
 
-浏览器里可以用 Playwright / Chrome 直接驱动。Android 构建中的 WebView 调试默认关闭。
+可用 Playwright / Chrome 直接驱动，适合回归与自动化截图。
 
-## 长期路线图
+## 路线图
 
-半年迭代计划见 [ROADMAP.md](ROADMAP.md)：存档/数据驱动 → 玩法纵深 → 战役/成长 → 美术音频 → 平台化 → 发布。
+- 档案馆与英雄体验仍在持续迭代：详情信息、筛选、记录页与移动端布局。
+- 后续方向：更多校园传说、英雄 Build 深度、发布准备（英文文案、商店素材、设备矩阵）。
+- 更长周期的计划见 [ROADMAP.md](ROADMAP.md) 与 [ROADMAP-V3.md](ROADMAP-V3.md)，关卡考据见 [LEVELS.md](LEVELS.md)。
 
-## 关卡与校园考据
+## 贡献
 
-基于北京交通大学校园地标与校史的关卡设计见 [LEVELS.md](LEVELS.md)：当前已实现 5 章/5 张独立地图，另有银杏大道、芳华园、逸夫楼、轨道实验室、校史馆等下一批关卡设计。
+欢迎 Issue 与 Pull Request。提交前请：
 
-## 下一轮计划
+1. 运行 `npm run ci -- --full`，确保内容校验与冒烟测试通过。
+2. 保持「零构建」约束，不引入打包器与在线运行时依赖。
+3. 新增内容优先走 `src/tuning.js` 与程序化资产，避免外部版权素材。
 
-v13.1.0 之后的 v3.0 生产版计划见 [ROADMAP-V3.md](ROADMAP-V3.md)，内含 24 周路线和 12 页 PPT 结构。
+## 声明与致谢
 
-## 迭代计划 PPT
+- 本项目是同人作品，与北京交通大学无隶属关系，不使用官方校徽与官方素材。
+- 游戏内模型、纹理、音乐与英雄立绘由程序化生成或 AI 辅助创作；Three.js 遵循其 MIT 许可。
+- 灵感来自 Kingdom Rush、Bloons TD 6、Plants vs. Zombies 2、Arknights 等塔防与策略游戏，未复制其素材或品牌。
 
-16 页中文演示文稿：`docs/红果园保卫战-迭代计划.pptx`（含逐页演讲备注、路线时间线、内容矩阵、优先级与砍线、验收与风险）。
+## English
 
-## 关于旧版《红果园奇遇》
+**Hongguoyuan Defense 3D** is a low-poly campus tower defense game themed around Beijing Jiaotong University. Defend the Siyuan Building across 10 waves of students, delivery bikes, thesis piles and the final boss "Finals Week". Built with vanilla Three.js r187, no build step, fully offline, and packaged as an Android WebView APK. Campaign, free play, 9 legend stages, endless mode, daily/weekly challenges, 5 heroes, 7 towers with branching upgrades.
 
-旧版是 Phaser 3 固定 1280×720 的 2D 游戏，使用 `Phaser.Scale.FIT`，在 20:9 手机上会按 16:9 留出两侧米白边。本文件夹里的新 3D 游戏没有沿用该画布方案，而是全屏 WebGL + 动态镜头；如果需要把旧版也改成真全屏，需要单独重构旧版的相机/UI 适配。
+## License
+
+[MIT](LICENSE) © 2026 PNZHao
