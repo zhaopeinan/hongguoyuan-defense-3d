@@ -224,6 +224,8 @@ for (const viewport of viewports) {
   await page.evaluate(() => window.__TD__.start());
   await page.waitForTimeout(1600);
   check('game starts', !(await visible('#titleScreen')));
+  check('tower cards use 3D thumbs', (await page.locator('#towerCards img.tc-thumb').count()) === 7);
+  check('tower card thumbs loaded', await page.locator('#towerCards img.tc-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.evaluate(() => {
     const T = window.__TD__;
     T.addCoins(2000);

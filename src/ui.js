@@ -193,7 +193,7 @@ export class UI {
         ? `光环 ${first.auraRange.toFixed(1)}m · +${Math.round(first.rangeBoost * 100)}% 射程`
         : `射程 ${first.range.toFixed(1)}m · DPS ${Math.round(first.damage / first.rate)}`;
       btn.innerHTML = `
-        <span class="tc-icon">${icon('tower-' + typeId)}</span>
+        <span class="tc-icon"><img class="tc-thumb" src="assets/image/thumbs/tower-${typeId}.png" alt=""></span>
         <span class="tc-main">
           <span class="tc-top"><b>${def.name}</b><span class="tc-cost">${icon('leaf')}${def.cost}</span></span>
           <span class="tc-tag">${def.tag}</span>

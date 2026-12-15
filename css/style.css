@@ -916,6 +916,14 @@ body.sheet-open .dock {
   font-size: 21px;
 }
 
+.tc-icon .tc-thumb {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+}
+
 .tc-main {
   flex: 1;
   min-width: 0;
@@ -5360,8 +5368,8 @@ body.reduce-motion *::after {
 }
 
 .build-sheet .tc-icon {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
 }
 
 .build-sheet .tc-main {
