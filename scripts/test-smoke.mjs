@@ -112,6 +112,8 @@ for (const viewport of viewports) {
   check('archive opens', await visible('#archiveModal'));
   check('campaign panel hidden under archive', (await panelVisibility('#campaignModal')) === 'hidden');
   check('campaign marked under', await campaignUnder());
+  check('challenge tab count', (await page.locator('#archiveChallengeCount').innerText()).trim() === '0/2');
+  check('record tab count', (await page.locator('#archiveRecordCount').innerText()).trim() === '0');
   await page.screenshot({ path: `/tmp/hgy-smoke-${viewport.width}-archive.png` });
   for (const tab of ['achievements', 'records', 'gallery', 'challenges']) {
     await page.click(`[data-archive-tab="${tab}"]`);
@@ -250,6 +252,7 @@ console.log('\n== archive records with seeded runs ==');
   check('recent runs show mode badges', kinds.includes('战役') && kinds.includes('传说'), kinds.join(','));
   check('record section counts', counts.every((text) => text.trim() === '2 条'), counts.join(','));
   check('record rows show star glyphs', stars === 4, `stars=${stars}`);
+  check('record tab count after seeds', (await page.locator('#archiveRecordCount').innerText()).trim() === '2');
   check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await page.screenshot({ path: '/tmp/hgy-smoke-952-records.png' });
   await page.close();

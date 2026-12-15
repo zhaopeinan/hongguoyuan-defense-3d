@@ -134,7 +134,7 @@ export class UI {
       'titleStars', 'titlePoints', 'titleDailyBtn', 'titleDailyName', 'titleWeeklyBtn', 'titleWeeklyName', 'titleArchiveBtn', 'titleArchiveStats', 'celebrateLayer', 'screenFlash', 'coreLowVignette',
       'titleHeroName', 'titleHeroRoster',
       'campaignMap', 'campaignNodes', 'campaignDetail', 'perkList', 'freeMapButtons', 'legendsBtn', 'legendModal', 'legendList',
-      'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
+      'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveChallengeCount', 'archiveRecordCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
       'heroesBtn', 'titleHeroesBtn', 'heroModal', 'heroSpotlight', 'heroList', 'heroRosterSummary', 'heroCard', 'heroAvatar',
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
       'heroSkillState', 'heroSkillRing', 'heroSkillIcon', 'heroUltimateBtn', 'heroUltimateName', 'heroUltimateState', 'heroUltimateRing', 'heroUltimateIcon', 'helpBtn', 'helpModal', 'helpTowers', 'helpEnemies',
@@ -1279,6 +1279,8 @@ export class UI {
       </article>`;
     }).join('');
     this.el.archiveChallenges.innerHTML = challengeMarkup;
+    const completedChallenges = [daily, weekly].filter((challenge) => meta.challenges[challenge.key]).length;
+    if (this.el.archiveChallengeCount) this.el.archiveChallengeCount.textContent = `${completedChallenges}/2`;
 
     const unlockedAchievements = ACHIEVEMENTS.filter((achievement) => meta.achievements[achievement.id]).length;
     if (this.el.archiveAchievementCount) this.el.archiveAchievementCount.textContent = `${unlockedAchievements}/${ACHIEVEMENTS.length}`;
@@ -1332,6 +1334,7 @@ export class UI {
       : '<div class="record-row"><span>还没有战报，先去守一波。</span></div>';
     if (this.el.recordsCount) this.el.recordsCount.textContent = recordEntries.length ? `${recordEntries.length} 条` : '';
     if (this.el.recentRunsCount) this.el.recentRunsCount.textContent = recentRuns.length ? `${recentRuns.length} 条` : '';
+    if (this.el.archiveRecordCount) this.el.archiveRecordCount.textContent = String(Object.keys(meta.records || {}).length);
     const gallery = [
       group('防御塔', Object.entries(TOWER_TYPES).map(([id, def]) => [id, def.name]), meta.towersUsed || {}),
       group('英雄', Object.entries(HERO_TYPES).map(([id, def]) => [id, def.name]), meta.heroesUsed || {}),
