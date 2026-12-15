@@ -348,6 +348,11 @@
         </section>
         <section class="archive-tab-panel hidden" data-archive-panel="achievements">
           <div id="archiveAchievementSummary" class="archive-summary"></div>
+          <div id="achievementFilters" class="achievement-filters" role="group" aria-label="成就筛选">
+            <button type="button" data-achievement-filter="all" class="active">全部 <span id="achievementFilterAll">20</span></button>
+            <button type="button" data-achievement-filter="locked">未解锁 <span id="achievementFilterLocked">20</span></button>
+            <button type="button" data-achievement-filter="unlocked">已解锁 <span id="achievementFilterUnlocked">0</span></button>
+          </div>
           <div class="archive-section archive-section-flush">
             <div id="achievementList" class="achievement-list"></div>
           </div>

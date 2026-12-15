@@ -112,6 +112,7 @@ export class UI {
     this.settingsReturnToPause = false;
     this.onSettingsChanged = null;
     this.photoMode = false;
+    this.achievementFilter = 'all';
     this.lastResult = null;
     this.minimapCtx = null;
     this.minimapGeometry = null;
@@ -134,7 +135,7 @@ export class UI {
       'titleStars', 'titlePoints', 'titleDailyBtn', 'titleDailyName', 'titleWeeklyBtn', 'titleWeeklyName', 'titleArchiveBtn', 'titleArchiveStats', 'celebrateLayer', 'screenFlash', 'coreLowVignette',
       'titleHeroName', 'titleHeroRoster',
       'campaignMap', 'campaignNodes', 'campaignDetail', 'perkList', 'freeMapButtons', 'legendsBtn', 'legendModal', 'legendList',
-      'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveChallengeCount', 'archiveRecordCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
+      'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveChallengeCount', 'archiveRecordCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'achievementFilters', 'achievementFilterAll', 'achievementFilterLocked', 'achievementFilterUnlocked', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
       'heroesBtn', 'titleHeroesBtn', 'heroModal', 'heroSpotlight', 'heroList', 'heroRosterSummary', 'heroCard', 'heroAvatar',
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
       'heroSkillState', 'heroSkillRing', 'heroSkillIcon', 'heroUltimateBtn', 'heroUltimateName', 'heroUltimateState', 'heroUltimateRing', 'heroUltimateIcon', 'helpBtn', 'helpModal', 'helpTowers', 'helpEnemies',
@@ -592,6 +593,13 @@ export class UI {
       if (!button) return;
       this.sfx.click();
       this.showArchiveTab(button.dataset.archiveTab);
+    });
+    this.el.achievementFilters?.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-achievement-filter]');
+      if (!button) return;
+      this.achievementFilter = button.dataset.achievementFilter;
+      this.sfx.click();
+      this.renderArchive();
     });
     this.el.archiveBtn?.addEventListener('click', () => {
       this.sfx.unlock();
@@ -1240,6 +1248,7 @@ export class UI {
 
   openArchive() {
     this.stashCampaignForChild();
+    this.achievementFilter = 'all';
     this.renderArchive();
     this.el.archiveModal.classList.remove('hidden');
     this.showArchiveTab('challenges');
@@ -1287,16 +1296,32 @@ export class UI {
     if (this.el.archiveAchievementSummary) {
       this.el.archiveAchievementSummary.innerHTML = `<b>${unlockedAchievements}/${ACHIEVEMENTS.length}</b> 成就已解锁 <span>完成度 ${Math.round((unlockedAchievements / Math.max(1, ACHIEVEMENTS.length)) * 100)}%</span>`;
     }
-    this.el.achievementList.innerHTML = ACHIEVEMENTS.map((achievement) => {
-      const unlocked = Boolean(meta.achievements[achievement.id]);
-      const current = Math.max(0, Math.floor(Number(this.game.achievementValue(achievement.kind, meta)) || 0));
-      const progress = unlocked ? '已解锁' : `${Math.min(current, achievement.threshold)}/${achievement.threshold}`;
-      const percent = unlocked ? 100 : Math.max(0, Math.min(100, (current / Math.max(1, achievement.threshold)) * 100));
-      return `<div class="achievement ${unlocked ? 'on' : ''}">
-        <span class="achievement-check">${unlocked ? '★' : '○'}</span>
-        <div><b>${achievement.name}</b><span>${achievement.desc}</span><small class="achievement-progress">${progress}</small><i class="achievement-bar"><em style="width:${percent}%"></em></i></div>
-      </div>`;
-    }).join('');
+    const achievementFilter = this.achievementFilter || 'all';
+    const visibleAchievements = ACHIEVEMENTS.filter((achievement) => {
+      if (achievementFilter === 'unlocked') return Boolean(meta.achievements[achievement.id]);
+      if (achievementFilter === 'locked') return !meta.achievements[achievement.id];
+      return true;
+    });
+    if (this.el.achievementFilters) {
+      this.el.achievementFilters.querySelectorAll('button[data-achievement-filter]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.achievementFilter === achievementFilter);
+      });
+    }
+    if (this.el.achievementFilterAll) this.el.achievementFilterAll.textContent = String(ACHIEVEMENTS.length);
+    if (this.el.achievementFilterLocked) this.el.achievementFilterLocked.textContent = String(ACHIEVEMENTS.length - unlockedAchievements);
+    if (this.el.achievementFilterUnlocked) this.el.achievementFilterUnlocked.textContent = String(unlockedAchievements);
+    this.el.achievementList.innerHTML = visibleAchievements.length
+      ? visibleAchievements.map((achievement) => {
+        const unlocked = Boolean(meta.achievements[achievement.id]);
+        const current = Math.max(0, Math.floor(Number(this.game.achievementValue(achievement.kind, meta)) || 0));
+        const progress = unlocked ? '已解锁' : `${Math.min(current, achievement.threshold)}/${achievement.threshold}`;
+        const percent = unlocked ? 100 : Math.max(0, Math.min(100, (current / Math.max(1, achievement.threshold)) * 100));
+        return `<div class="achievement ${unlocked ? 'on' : ''}">
+          <span class="achievement-check">${unlocked ? '★' : '○'}</span>
+          <div><b>${achievement.name}</b><span>${achievement.desc}</span><small class="achievement-progress">${progress}</small><i class="achievement-bar"><em style="width:${percent}%"></em></i></div>
+        </div>`;
+      }).join('')
+      : '<div class="achievement-empty">没有符合筛选的成就</div>';
 
     const group = (label, entries, used) => {
       const unlocked = entries.filter(([id]) => used[id]).length;

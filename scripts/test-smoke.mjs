@@ -10,7 +10,6 @@ import { homedir } from 'node:os';
 import { chromium } from 'playwright';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const PORT = 8161;
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -28,7 +27,7 @@ const MIME = {
 
 const server = http.createServer(async (req, res) => {
   try {
-    const url = new URL(req.url, `http://127.0.0.1:${PORT}`);
+    const url = new URL(req.url, 'http://127.0.0.1');
     let pathname = decodeURIComponent(url.pathname);
     if (pathname === '/') pathname = '/index.html';
     const filePath = normalize(join(ROOT, pathname));
@@ -48,7 +47,8 @@ const server = http.createServer(async (req, res) => {
     res.end('not found');
   }
 });
-await new Promise((resolve) => server.listen(PORT, '127.0.0.1', resolve));
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+const port = server.address().port;
 
 const candidates = [
   process.env.PLAYWRIGHT_CHROMIUM,
@@ -91,7 +91,7 @@ for (const viewport of viewports) {
     if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
   });
 
-  await page.goto(`http://127.0.0.1:${PORT}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
   await page.waitForTimeout(2400);
 
@@ -119,6 +119,18 @@ for (const viewport of viewports) {
     await page.click(`[data-archive-tab="${tab}"]`);
     await page.waitForTimeout(120);
     check(`archive tab ${tab}`, await visible(`[data-archive-panel="${tab}"]`));
+    if (tab === 'achievements') {
+      check('achievement filters present', (await page.locator('#achievementFilters button').count()) === 3);
+      check('all achievements listed', (await page.locator('#achievementList .achievement').count()) === 20);
+      await page.click('[data-achievement-filter="unlocked"]');
+      await page.waitForTimeout(120);
+      check('unlocked filter empty', (await page.locator('#achievementList .achievement').count()) === 0 && (await page.locator('.achievement-empty').count()) === 1);
+      await page.click('[data-achievement-filter="locked"]');
+      await page.waitForTimeout(120);
+      check('locked filter shows all', (await page.locator('#achievementList .achievement').count()) === 20);
+      await page.click('[data-achievement-filter="all"]');
+      await page.waitForTimeout(120);
+    }
     if (tab === 'gallery') {
       const counts = await page.locator('.gallery-group-head span').allInnerTexts();
       const parsed = counts.map((text) => text.trim().split('/').map(Number));
@@ -234,10 +246,11 @@ console.log('\n== archive records with seeded runs ==');
           autumn: { stars: 3, time: 65, kills: 42, date: '2026-12-15' },
           ginkgo: { stars: 1, time: 80, kills: 30, date: '2026-12-14' },
         },
+        achievements: { first_win: true },
       },
     }));
   });
-  await page.goto(`http://127.0.0.1:${PORT}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
   await page.waitForTimeout(2400);
   await page.click('#campaignBtn');
@@ -253,6 +266,12 @@ console.log('\n== archive records with seeded runs ==');
   check('record section counts', counts.every((text) => text.trim() === '2 条'), counts.join(','));
   check('record rows show star glyphs', stars === 4, `stars=${stars}`);
   check('record tab count after seeds', (await page.locator('#archiveRecordCount').innerText()).trim() === '2');
+  await page.click('[data-archive-tab="achievements"]');
+  await page.waitForTimeout(200);
+  await page.click('[data-achievement-filter="unlocked"]');
+  await page.waitForTimeout(150);
+  check('seeded unlocked achievement shown', (await page.locator('#achievementList .achievement').count()) === 1);
+  check('unlocked filter count', (await page.locator('#achievementFilterUnlocked').innerText()).trim() === '1');
   check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await page.screenshot({ path: '/tmp/hgy-smoke-952-records.png' });
   await page.close();
