@@ -557,5 +557,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '20.1.0',
+  version: '20.2.0',
 };
