@@ -782,8 +782,9 @@ export class Game {
       this.haptic([10, 20, 10]);
     }
     if (wave.boss) {
-      const bossName = this.finalBossId !== 'boss'
-        ? ENEMY_TYPES[this.finalBossId]?.name || '期末周'
+      const bossId = wave.bossType || this.finalBossId || 'boss';
+      const bossName = bossId !== 'boss'
+        ? ENEMY_TYPES[bossId]?.name || '期末周'
         : '期末周';
       this.shake = Math.max(this.shake, 0.2);
       this.haptic([14, 26, 14]);
@@ -1256,7 +1257,9 @@ export class Game {
     const tier = Math.max(0, index - WAVES.length);
     const boss = tier % 5 === 0;
     const groups = [];
-    if (boss) groups.push({ type: 'boss', count: 1, gap: 1, delay: 0 });
+    const bossCycle = ['boss', 'graduation', 'delayTrain'];
+    const bossType = bossCycle[Math.floor(tier / 5) % bossCycle.length];
+    if (boss) groups.push({ type: bossType, count: 1, gap: 1, delay: 0 });
     groups.push({ type: 'early', count: Math.min(28, 6 + tier * 2), gap: 0.6, delay: 1 });
     groups.push({ type: 'train', count: Math.min(24, 4 + tier), gap: 0.8, delay: 4 });
     groups.push({ type: 'paper', count: Math.min(14, 2 + Math.floor(tier / 2)), gap: 1.5, delay: 2 });
@@ -1285,6 +1288,7 @@ export class Game {
       hp: Math.min(9, 3.15 + tier * 0.3),
       bonus: 120 + tier * 15,
       boss,
+      bossType,
       endless: true,
       groups,
     };

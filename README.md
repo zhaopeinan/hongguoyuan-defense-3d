@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-18.7.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-18.8.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -89,7 +89,7 @@ python3 -m http.server 8123
 
 ```bash
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-18.7.0.apk
+adb install -r dist/HongguoyuanDefense-18.8.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
@@ -181,7 +181,7 @@ __TD__.advance(20)        // 快速推进 20 秒模拟
 
 ## English
 
-**Hongguoyuan Defense 3D** is a low-poly campus tower defense game themed around Beijing Jiaotong University. Defend the Siyuan Building across 10 waves of students, delivery bikes, thesis piles and the final boss "Finals Week". Built with vanilla Three.js r187, no build step, fully offline, and packaged as an Android WebView APK. Campaign, free play, 9 legend stages, endless mode, daily/weekly challenges, 5 heroes, 7 towers with branching upgrades.
+**Hongguoyuan Defense 3D** is a low-poly campus tower defense game themed around Beijing Jiaotong University. Defend the Siyuan Building across 10 waves of students, delivery bikes, thesis piles and the final boss "Finals Week". Built with vanilla Three.js r187, no build step, fully offline, and packaged as an Android WebView APK. Campaign, free play, 20 maps, 17 legend stages, endless mode, daily/weekly challenges, 5 heroes, 7 towers with branching upgrades.
 
 ## License
 

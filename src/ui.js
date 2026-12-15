@@ -2544,8 +2544,9 @@ export class UI {
         this.el.waveState.textContent = game.waveIndex === 0 ? '准备阶段 · 点击塔位布防' : '布防阶段 · 升级你的防线';
       } else if (phase === 'wave') {
         if (game.wave) {
-          const bossName = game.wave.boss && game.finalBossId
-            ? ENEMY_TYPES[game.finalBossId]?.name
+          const bossId = game.wave.bossType || game.finalBossId;
+          const bossName = game.wave.boss && bossId
+            ? ENEMY_TYPES[bossId]?.name
             : null;
           this.el.waveState.textContent = bossName
             ? `${bossName} · ${game.wave.tag}`
@@ -2860,7 +2861,7 @@ export class UI {
       const wave = this.game.waves?.[this.game.waveIndex] || WAVES[this.game.waveIndex];
       entries = aggregateWave(wave);
       if (wave.boss) {
-        const bossType = this.game.finalBossId || 'boss';
+        const bossType = wave.bossType || this.game.finalBossId || 'boss';
         entries = entries.map(([type, count]) => [
           type === 'boss' ? bossType : type,
           count,
