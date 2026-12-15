@@ -1284,10 +1284,11 @@ export class UI {
     }).join('');
 
     const group = (label, entries, used) => {
+      const unlocked = entries.filter(([id]) => used[id]).length;
       const chips = entries.map(([id, name]) => (
         `<span class="gallery-chip ${used[id] ? '' : 'locked'}">${used[id] ? name : '???'}</span>`
       )).join('');
-      return `<div class="gallery-group"><b>${label}</b><div class="gallery-chips">${chips}</div></div>`;
+      return `<div class="gallery-group"><div class="gallery-group-head"><b>${label}</b><span>${unlocked}/${entries.length}</span></div><div class="gallery-chips">${chips}</div></div>`;
     };
     const recordEntries = Object.entries(meta.records || {})
       .sort((a, b) => (b[1].stars - a[1].stars) || (a[1].time - b[1].time))

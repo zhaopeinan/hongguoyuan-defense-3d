@@ -3067,6 +3067,9 @@ body.photo-mode .floaters {
 
 .gallery-group { margin-bottom: 6px; }
 .gallery-group > b { display: block; margin-bottom: 3px; font-size: 8.5px; color: var(--blue); letter-spacing: 0.06em; }
+.gallery-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.gallery-group-head b { font-size: 8.5px; color: var(--blue); letter-spacing: 0.06em; }
+.gallery-group-head span { font-size: 7.5px; color: var(--cream-dim); }
 .gallery-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .gallery-chip {
   padding: 3px 6px;

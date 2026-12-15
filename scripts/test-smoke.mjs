@@ -117,6 +117,15 @@ for (const viewport of viewports) {
     await page.click(`[data-archive-tab="${tab}"]`);
     await page.waitForTimeout(120);
     check(`archive tab ${tab}`, await visible(`[data-archive-panel="${tab}"]`));
+    if (tab === 'gallery') {
+      const counts = await page.locator('.gallery-group-head span').allInnerTexts();
+      const parsed = counts.map((text) => text.trim().split('/').map(Number));
+      const tabCount = (await page.locator('#archiveGalleryCount').innerText()).trim().split('/').map(Number);
+      const unlockedSum = parsed.reduce((sum, [unlocked]) => sum + unlocked, 0);
+      const totalSum = parsed.reduce((sum, [, total]) => sum + total, 0);
+      check('gallery category counts', parsed.length === 4 && parsed.every(([unlocked, total]) => unlocked <= total && total > 0), counts.join(','));
+      check('gallery counts sum matches tab', unlockedSum === tabCount[0] && totalSum === tabCount[1], `${unlockedSum}/${totalSum} vs ${tabCount.join('/')}`);
+    }
   }
   await page.click('#archiveModal [data-close="archiveModal"]');
   await page.waitForTimeout(250);
