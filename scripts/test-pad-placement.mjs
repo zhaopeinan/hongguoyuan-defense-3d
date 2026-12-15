@@ -30,6 +30,7 @@ const LIMITS = {
   teaching: 2.8,
   avenue: 2.8,
   westfield: 2.8,
+  north: 2.8,
 };
 const MIN_LIMITS = {
   siyuan: 1.2,
@@ -56,6 +57,7 @@ const MIN_LIMITS = {
   teaching: 1.2,
   avenue: 1.2,
   westfield: 1.2,
+  north: 1.2,
 };
 
 const pointSegmentDistance = (point, a, b) => {
