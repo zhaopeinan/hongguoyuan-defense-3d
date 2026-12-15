@@ -10,6 +10,12 @@ const LIMITS = {
   lab: 2.8,
   library: 2.8,
   yifu: 2.8,
+  minghu: 2.8,
+  orchard: 2.8,
+  hall: 2.8,
+  ginkgo: 2.8,
+  fanghua: 2.8,
+  history: 2.8,
 };
 
 const pointSegmentDistance = (point, a, b) => {
