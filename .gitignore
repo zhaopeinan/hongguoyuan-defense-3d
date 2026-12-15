@@ -14,3 +14,6 @@ android/hongguoyuan-defense.keystore
 
 # Logs
 *.log
+
+# Local Claude Code session state
+.claude/
