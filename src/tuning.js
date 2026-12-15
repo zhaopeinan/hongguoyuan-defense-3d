@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '14.3.0',
+  version: '14.4.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1096,6 +1096,28 @@ export const WAVES = [
       { type: 'train', count: 8, gap: 0.8, delay: 8 },
       { type: 'smog', count: 4, gap: 1.4, delay: 10 },
       { type: 'delivery', count: 2, gap: 2.4, delay: 12 },
+    ],
+  },
+];
+
+export const TUTORIAL_WAVES = [
+  {
+    name: '教学 1',
+    tag: '先造一座塔',
+    hp: 0.55,
+    bonus: 80,
+    tutorial: true,
+    groups: [{ type: 'late', count: 3, gap: 1.4, delay: 0 }],
+  },
+  {
+    name: '教学 2',
+    tag: '升级并守住',
+    hp: 0.7,
+    bonus: 120,
+    tutorial: true,
+    groups: [
+      { type: 'late', count: 5, gap: 1.0, delay: 0 },
+      { type: 'early', count: 2, gap: 1.2, delay: 4 },
     ],
   },
 ];

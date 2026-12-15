@@ -32,6 +32,7 @@ export function defaultMeta() {
     unlockedHeroes: { senior: true, lab: false, athlete: false, guide: false, chef: false },
     selectedHero: 'senior',
     tutorialDone: false,
+    tutorialLevelDone: false,
     achievements: {},
     totals: {
       victories: 0,
@@ -135,6 +136,11 @@ function normalizeMeta(raw = {}) {
   for (const id of HERO_ORDER) {
     unlockedHeroes[id] = id === 'senior' ? true : Boolean(unlockedSource[id]);
   }
+  const tutorialLevelDone = source.tutorialLevelDone === undefined
+    ? Boolean(source.tutorialDone)
+      || Math.max(0, Math.floor(numberOr(source.stars, 0))) > 0
+      || Math.max(0, Math.floor(numberOr(source.points, 0))) > 0
+    : Boolean(source.tutorialLevelDone);
   const selectedHero = HERO_ORDER.includes(source.selectedHero) && unlockedHeroes[source.selectedHero]
     ? source.selectedHero
     : 'senior';
@@ -162,6 +168,7 @@ function normalizeMeta(raw = {}) {
     unlockedHeroes,
     selectedHero,
     tutorialDone: Boolean(source.tutorialDone),
+    tutorialLevelDone,
     achievements,
     totals: {
       victories: Math.max(0, Math.floor(numberOr(totalsSource.victories, 0))),

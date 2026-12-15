@@ -6239,3 +6239,50 @@ body.reduce-motion *::after {
   overscroll-behavior: contain;
   padding-right: 2px;
 }
+
+/* First-run tutorial coach */
+.tutorial-coach {
+  position: absolute;
+  top: calc(66px + var(--safe-top));
+  left: 50%;
+  z-index: 55;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(620px, calc(100% - 28px));
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(11, 35, 54, 0.95);
+  border: 1px solid rgba(232, 182, 76, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tutorial-coach-step {
+  flex: none;
+  padding: 2px 7px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #182535;
+  background: var(--gold-light);
+}
+
+.tutorial-coach b {
+  flex: 1;
+  min-width: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.tutorial-coach button {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 8.5px;
+  color: var(--cream-soft);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}

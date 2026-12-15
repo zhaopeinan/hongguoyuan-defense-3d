@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { ACHIEVEMENTS, CHAPTERS, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, WAVES, DIFFICULTIES } from './tuning.js';
+import { ACHIEVEMENTS, CHAPTERS, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
 import { Tower } from './towers.js';
 import { Enemy } from './enemies.js';
 import { Hero } from './heroes.js';
@@ -17,6 +17,7 @@ export class Game {
     this.difficulty = DIFFICULTIES.normal;
     this.chapter = null;
     this.chapterId = null;
+    this.tutorial = false;
     this.chapterReward = null;
     this.level = null;
     this.levelId = null;
@@ -326,9 +327,14 @@ export class Game {
     const endless = Boolean(options.endless) && !level;
     const chapter = level ? null : endless ? null : (options.chapter || null);
     const challenge = options.challenge || null;
+    const tutorial = Boolean(options.tutorial) && !level && !chapter && !endless && !challenge;
     const ngPlus = Math.max(0, Math.floor(Number(options.ngPlus) || 0));
-    const mapId = options.mapId || level?.mapId || chapter?.mapId || 'siyuan';
+    const mapId = tutorial ? 'siyuan' : options.mapId || level?.mapId || chapter?.mapId || 'siyuan';
     const meta = loadMeta();
+    if (tutorial) {
+      meta.tutorialDone = true;
+      saveMeta(meta);
+    }
     clearSavedRun();
     this.clearEntities();
     this.mapId = mapId;
@@ -340,6 +346,7 @@ export class Game {
     this.abilityCooldown = 0;
     this.chapter = chapter;
     this.chapterId = chapter?.id || null;
+    this.tutorial = tutorial;
     this.chapterReward = null;
     this.level = level;
     this.levelId = level?.id || null;
@@ -360,10 +367,14 @@ export class Game {
     this.medicHintShown = false;
     this.ngPlus = ngPlus;
     this.eliteEvent = null;
-    this.waves = endless ? [...WAVES] : this.buildLevelWaves(chapter?.id || level?.id || null);
-    this.setDifficulty(options.difficulty || level?.difficulty || chapter?.difficulty || this.settings?.difficulty || 'normal');
+    this.waves = tutorial
+      ? TUTORIAL_WAVES.map((wave) => ({ ...wave, groups: wave.groups.map((group) => ({ ...group })) }))
+      : endless
+        ? [...WAVES]
+        : this.buildLevelWaves(chapter?.id || level?.id || null);
+    this.setDifficulty(tutorial ? 'easy' : (options.difficulty || level?.difficulty || chapter?.difficulty || this.settings?.difficulty || 'normal'));
     this.abilityMaxCooldown = meta.perks.ability ? 25 : 35;
-    this.coins = GAME.startCoins + (meta.perks.startCoins ? 60 : 0);
+    this.coins = tutorial ? 320 : GAME.startCoins + (meta.perks.startCoins ? 60 : 0);
     if (this.challengeModifier === 'frugal') this.coins = Math.max(0, this.coins - 80);
     this.maxHp = GAME.coreHp + (meta.perks.coreHp ? 4 : 0);
     this.hp = this.maxHp;
@@ -451,6 +462,10 @@ export class Game {
     return true;
   }
 
+  startTutorial() {
+    return this.startGame({ tutorial: true });
+  }
+
   startNgPlus() {
     this.startGame({
       chapter: this.chapter,
@@ -503,6 +518,7 @@ export class Game {
       chapter: this.chapter,
       level: this.level,
       endless: this.endless,
+      tutorial: this.tutorial,
       mapId: this.mapId,
       challenge: this.challenge,
       ngPlus: this.ngPlus,
@@ -541,6 +557,7 @@ export class Game {
   }
 
   saveCheckpoint() {
+    if (this.tutorial) return;
     if (this.phase !== 'prep') return;
     if (this.waveIndex >= this.waves.length) return;
     saveRun(this.consolidateRun());
@@ -1227,6 +1244,7 @@ export class Game {
   }
 
   recordProgress(won) {
+    if (this.tutorial) return;
     const meta = loadMeta();
     meta.totals.victories += won ? 1 : 0;
     meta.totals.kills += this.stats.kills || 0;
@@ -1395,6 +1413,12 @@ export class Game {
     this.stats.wavesCleared = this.waves.length;
     this.stats.elapsed = this.gameTime;
     this.hp = Math.max(0, this.hp);
+    if (this.tutorial) {
+      const meta = loadMeta();
+      meta.tutorialDone = true;
+      meta.tutorialLevelDone = true;
+      saveMeta(meta);
+    }
     this.recordProgress(true);
     this.deselect();
     this.sfx.setMusicIntensity(1);
@@ -1449,8 +1473,9 @@ export class Game {
     const levelReward = this.levelRewardInfo;
     return {
       won: this.stats.won,
+      tutorial: this.tutorial,
       wavesCleared: this.stats.wavesCleared,
-      totalWaves: this.endless ? this.waves.length : WAVES.length,
+      totalWaves: this.endless || this.tutorial ? this.waves.length : WAVES.length,
       endless: this.endless,
       kills: this.stats.kills,
       leaked: this.stats.leaked,

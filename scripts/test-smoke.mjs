@@ -324,6 +324,45 @@ console.log('\n== archive records with seeded runs ==');
   await page.close();
 }
 
+console.log('\n== first-run tutorial ==');
+{
+  const page = await browser.newPage({ viewport: { width: 952, height: 426 } });
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+  await page.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await page.waitForTimeout(2200);
+  check('first-run CTA says tutorial', (await page.locator('#playBtnText').innerText()).trim() === '新手教学');
+  await page.click('#playBtn');
+  await page.waitForTimeout(500);
+  const tutorialState = await page.evaluate(() => ({
+    tutorial: window.__TD__.game.tutorial,
+    waves: window.__TD__.game.waves.length,
+  }));
+  check('tutorial starts with 2 waves', tutorialState.tutorial === true && tutorialState.waves === 2, JSON.stringify(tutorialState));
+  check('tutorial wave label shows 2 waves', (await page.locator('#waveLabel').innerText()).includes('/ 2 波'));
+  check('tutorial coach visible', await page.locator('#tutorialCoach').isVisible());
+  check('tutorial coach first step', (await page.locator('#tutorialCoachStep').innerText()).trim() === '1 / 6');
+  check('old tutorial modal stays hidden', !(await page.locator('#tutorialModal').isVisible()));
+  await page.evaluate(() => window.__TD__.build(0, 'ginkgo'));
+  await page.waitForTimeout(300);
+  check('tutorial coach advances after building', (await page.locator('#tutorialCoachText').innerText()).includes('开始第 1 波'));
+  await page.evaluate(() => window.__TD__.game.victory());
+  await page.waitForTimeout(400);
+  check('tutorial result title', (await page.locator('#resultTitle').innerText()).includes('新手教学完成'));
+  const tutorialSaved = await page.evaluate(() => {
+    const raw = localStorage.getItem('hongguoyuan-defense-3d-save-v2');
+    return raw ? JSON.parse(raw).meta.tutorialLevelDone : null;
+  });
+  check('tutorial completion saved', tutorialSaved === true);
+  await page.click('#resultHomeBtn');
+  await page.waitForTimeout(400);
+  check('title CTA after tutorial', (await page.locator('#playBtnText').innerText()).trim() === '开始守卫');
+  check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await page.close();
+}
+
 await browser.close();
 await new Promise((resolve) => server.close(resolve));
 

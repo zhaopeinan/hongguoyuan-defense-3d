@@ -186,6 +186,7 @@ export class UI {
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
       'heroSkillState', 'heroSkillRing', 'heroSkillIcon', 'heroUltimateBtn', 'heroUltimateName', 'heroUltimateState', 'heroUltimateRing', 'heroUltimateIcon', 'helpBtn', 'helpModal', 'helpTowers', 'helpEnemies',
       'targetModeLabel',
+      'tutorialCoach', 'tutorialCoachStep', 'tutorialCoachText', 'tutorialCoachSkip',
       'pauseModal', 'resumeBtn', 'pauseSettingsBtn', 'pauseHelpBtn', 'pausePhotoBtn', 'pauseRestartBtn', 'pauseExitBtn', 'pauseObjectives',
       'photoOverlay', 'photoShareBtn', 'photoSaveBtn', 'photoExitBtn',
       'settingsModal', 'masterVolume', 'masterVolumeValue', 'musicVolume',
@@ -312,6 +313,12 @@ export class UI {
         this.game.continueGame();
         return;
       }
+      const meta = loadMeta();
+      if (!meta.tutorialLevelDone) {
+        this.savedRun = null;
+        this.game.startTutorial();
+        return;
+      }
       const chapter = this.nextCampaignChapter();
       if (chapter) {
         this.savedRun = null;
@@ -333,6 +340,7 @@ export class UI {
       this.game.startEndless();
     });
     this.el.helpBtn.addEventListener('click', () => this.openHelp(false));
+    this.el.tutorialCoachSkip.addEventListener('click', () => this.finishTutorial());
     this.el.startWaveBtn.addEventListener('click', () => {
       if (this.game.phase !== 'prep') return;
       this.sfx.unlock();
@@ -1274,12 +1282,56 @@ export class UI {
   }
 
   maybeShowTutorial() {
+    if (this.game.tutorial) return;
     if (location.search.includes('debug=1')) return;
     const meta = loadMeta();
     if (meta.tutorialDone) return;
     this.el.tutorialModal.classList.remove('hidden');
     this.game.paused = true;
     this.sfx.click();
+  }
+
+  syncTutorial() {
+    const game = this.game;
+    const coach = this.el.tutorialCoach;
+    if (!coach) return;
+    const active = Boolean(game.tutorial) && (game.phase === 'prep' || game.phase === 'wave') && !game.paused;
+    coach.classList.toggle('hidden', !active);
+    if (!active) return;
+    const towers = game.towers || [];
+    const highestLevel = towers.reduce((max, tower) => Math.max(max, tower.level || 1), 0);
+    let step = 1;
+    let text = '点击发光的圆形塔位，建造一座银杏塔';
+    if (towers.length && game.phase === 'prep' && game.waveIndex === 0) {
+      step = 2;
+      text = '点击右下角「开始第 1 波」，敌人会沿道路走向思源楼';
+    } else if (towers.length && game.phase === 'wave' && game.waveIndex === 0) {
+      step = 3;
+      text = '守住第 1 波；银杏塔会减速敌人，给其他塔争取时间';
+    } else if (towers.length && game.phase === 'prep' && highestLevel < 2) {
+      step = 4;
+      text = '点击已建塔，再点「升级至 Lv.2」强化输出';
+    } else if (towers.length && game.phase === 'prep') {
+      step = 5;
+      text = '点击「开始第 2 波」，守住最后一批敌人';
+    } else if (towers.length && game.phase === 'wave') {
+      step = 6;
+      text = '最后一波，守住思源楼就完成教学';
+    }
+    const key = `${step}:${text}`;
+    if (this.tutorialStepKey === key) return;
+    this.tutorialStepKey = key;
+    this.el.tutorialCoachStep.textContent = `${step} / 6`;
+    this.el.tutorialCoachText.textContent = text;
+  }
+
+  finishTutorial() {
+    const meta = loadMeta();
+    meta.tutorialDone = true;
+    meta.tutorialLevelDone = true;
+    saveMeta(meta);
+    this.el.tutorialCoach.classList.add('hidden');
+    this.exitToTitle();
   }
 
   closeTutorial() {
@@ -1873,7 +1925,10 @@ export class UI {
   refreshTitleActions() {
     const run = this.savedRun;
     const hasRun = Boolean(run);
-    this.el.playBtnText.textContent = hasRun ? '继续守卫' : '开始守卫';
+    const meta = loadMeta();
+    const tutorialPending = !hasRun && !meta.tutorialLevelDone;
+    this.el.playBtnText.textContent = hasRun ? '继续守卫' : tutorialPending ? '新手教学' : '开始守卫';
+    this.el.playBtn.title = tutorialPending ? '新手教学 · 学会建塔、开波与升级' : '';
     this.el.newGameBtn.classList.toggle('hidden', !hasRun);
     this.el.titleProgress.classList.remove('hidden');
     if (hasRun) {
@@ -2055,6 +2110,7 @@ export class UI {
     this.el.towerPanel.classList.add('hidden');
     this.el.pauseModal.classList.add('hidden');
     this.el.resultModal.classList.add('hidden');
+    this.el.tutorialCoach?.classList.add('hidden');
     this.el.helpModal.classList.add('hidden');
     this.el.settingsModal.classList.add('hidden');
     this.el.campaignModal.classList.add('hidden');
@@ -2084,6 +2140,7 @@ export class UI {
   hideOverlays() {
     this.el.pauseModal.classList.add('hidden');
     this.el.resultModal.classList.add('hidden');
+    this.el.tutorialCoach?.classList.add('hidden');
     this.el.helpModal.classList.add('hidden');
     this.el.settingsModal.classList.add('hidden');
     this.el.campaignModal.classList.add('hidden');
@@ -2301,6 +2358,7 @@ export class UI {
   showResult(kind, data) {
     const won = kind === 'win';
     this.lastResult = data;
+    this.el.resultCampaignBtn.textContent = '校园战役';
     this.el.resultBadge.textContent = won ? (data.newRecord ? '守卫成功 · 新纪录' : '守卫成功') : '防线失守';
     this.el.resultBadge.classList.toggle('lose', !won);
     this.el.resultTitle.textContent = won
@@ -2341,6 +2399,16 @@ export class UI {
       this.el.resultNextBtn.textContent = '下一关';
       this.el.resultNextBtn.title = `下一关 · ${this.nextResultTarget.name}`;
     }
+    if (data.tutorial) {
+      this.el.resultBadge.textContent = won ? '教学完成' : '教学未完成';
+      this.el.resultTitle.textContent = won ? '新手教学完成' : '再试一次';
+      this.el.resultSub.textContent = won
+        ? '建塔、开波、升级都学会了。开始正式战役吧！'
+        : '教学不计入失败记录，再试一次就好。';
+      this.el.resultNgPlusBtn.classList.add('hidden');
+      this.el.resultNextBtn.classList.add('hidden');
+      this.el.resultCampaignBtn.textContent = '开始正式战役';
+    }
     this.el.resultStars.innerHTML = [0, 1, 2].map((i) =>
       `<span class="star ${i < data.rating ? 'on' : ''}">★</span>`).join('');
     const objectives = Array.isArray(data.objectives) ? data.objectives : [];
@@ -2368,7 +2436,12 @@ export class UI {
 
   sync(force = false) {
     const game = this.game;
-    if (game.phase === 'title') return;
+    if (game.phase === 'title') {
+      this.el.tutorialCoach?.classList.add('hidden');
+      return;
+    }
+    if (game.tutorial) this.syncTutorial();
+    else this.el.tutorialCoach?.classList.add('hidden');
     if (this.last.mapId !== game.mapId) {
       this.last.mapId = game.mapId;
       this.minimapGeometry = null;
@@ -2410,9 +2483,10 @@ export class UI {
       this.el.hud.classList.toggle('hidden', !inGame);
       this.el.dock.classList.toggle('hidden', !inGame);
       const n = game.waveIndex + 1;
+      const totalWaves = game.waves?.length || GAME.maxWaves;
       this.el.waveLabel.textContent = game.endless
         ? `第 ${n} 波 · 无尽`
-        : `第 ${phase === 'won' ? GAME.maxWaves : Math.min(n, GAME.maxWaves)} / ${GAME.maxWaves} 波`;
+        : `第 ${phase === 'won' ? totalWaves : Math.min(n, totalWaves)} / ${totalWaves} 波`;
       if (phase === 'prep') {
         this.el.waveState.textContent = game.waveIndex === 0 ? '准备阶段 · 点击塔位布防' : '布防阶段 · 升级你的防线';
       } else if (phase === 'wave') {
