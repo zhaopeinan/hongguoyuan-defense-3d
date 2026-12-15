@@ -8,7 +8,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { chromium } from 'playwright';
-import { ACHIEVEMENTS, ENEMY_TYPES, HERO_ORDER, LEGENDS, MAPS, TOWER_TYPES } from '../src/tuning.js';
+import { ACHIEVEMENTS, ENEMY_TYPES, FREE_MAP_IDS, HERO_ORDER, LEGENDS, MAPS, TOWER_TYPES } from '../src/tuning.js';
 
 const MODEL_THUMBS = Object.keys(TOWER_TYPES).length + Object.keys(ENEMY_TYPES).length;
 const GALLERY_TOTAL = MODEL_THUMBS + HERO_ORDER.length + Object.keys(MAPS).length;
@@ -124,7 +124,7 @@ for (const viewport of viewports) {
   await page.waitForTimeout(350);
   check('campaign opens', await visible('#campaignModal'));
   check('campaign has tutorial entry', await visible('#tutorialBtn'));
-  check('campaign free maps show thumbnails', (await page.locator('#freeMapButtons .free-map-thumb .gallery-map').count()) === 5);
+  check('campaign free maps show thumbnails', (await page.locator('#freeMapButtons .free-map-thumb .gallery-map').count()) === FREE_MAP_IDS.length);
   check('campaign threat thumbnails', await page.locator('#campaignDetail .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
 
   // Archive opened from campaign: one panel only, then back to campaign.

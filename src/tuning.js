@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '16.0.0',
+  version: '16.1.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -331,7 +331,24 @@ export const MAPS = {
       [8.5, -1.7], [10.7, -6.6],
     ].map(([x, z]) => ({ x, z })),
   },
+  xueyuan: {
+    id: 'xueyuan',
+    name: '学苑路',
+    theme: 'spring',
+    path: [
+      [-21.0, -13.0], [-16.0, -10.0], [-11.0, -9.0], [-7.0, -6.0], [-9.0, -1.0],
+      [-4.0, 2.0], [1.0, 4.0], [5.0, 2.0], [8.0, -1.0], [11.0, -3.0],
+      [12.9, -5.2],
+    ],
+    pads: [
+      [-19.8, -9.5], [-14.7, -12.0], [-11.9, -6.9], [-6.7, -8.9], [-9.9, -5.0],
+      [-7.0, -2.6], [-6.3, 3.4], [-0.9, 0.9], [2.7, 5.9], [3.7, 0.1],
+      [9.4, 0.8], [9.5, -4.7],
+    ].map(([x, z]) => ({ x, z })),
+  },
 };
+
+export const FREE_MAP_IDS = ['siyuan', 'minghu', 'library', 'orchard', 'hall', 'xueyuan'];
 
 export const LEGENDS = [
   {

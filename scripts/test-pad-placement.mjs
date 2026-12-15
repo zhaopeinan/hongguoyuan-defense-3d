@@ -17,6 +17,7 @@ const LIMITS = {
   fanghua: 2.8,
   history: 2.8,
   sports: 2.8,
+  xueyuan: 2.8,
 };
 const MIN_LIMITS = {
   siyuan: 1.2,
@@ -30,6 +31,7 @@ const MIN_LIMITS = {
   fanghua: 1.2,
   history: 1.2,
   sports: 1.2,
+  xueyuan: 1.2,
 };
 
 const pointSegmentDistance = (point, a, b) => {

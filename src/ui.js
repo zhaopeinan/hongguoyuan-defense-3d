@@ -1,4 +1,4 @@
-import { TOWER_TYPES, HERO_TYPES, HERO_ORDER, HERO_TALENTS, HERO_ULTIMATES, HERO_STORIES, ENEMY_TYPES, WAVES, GAME, DIFFICULTIES, CHAPTERS, MAPS, LEGENDS, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, LEVEL_ELITES, ACHIEVEMENTS, HERO_MASTERY_XP } from './tuning.js';
+import { TOWER_TYPES, HERO_TYPES, HERO_ORDER, HERO_TALENTS, HERO_ULTIMATES, HERO_STORIES, ENEMY_TYPES, WAVES, GAME, DIFFICULTIES, CHAPTERS, MAPS, FREE_MAP_IDS, LEGENDS, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, LEVEL_ELITES, ACHIEVEMENTS, HERO_MASTERY_XP } from './tuning.js';
 import { DEFAULT_SETTINGS, clearProgress, exportSaveText, importSaveText, loadMeta, loadSavedRun, saveMeta, saveSettings } from './save.js';
 import { pickNextCampaignChapter } from './progress.js';
 
@@ -1698,7 +1698,7 @@ export class UI {
       this.el.tutorialBtn.textContent = meta.tutorialLevelDone ? '新手教学 · 1 分钟' : '新手教学 · 推荐先学';
     }
     if (this.el.freeMapButtons) {
-      this.el.freeMapButtons.innerHTML = ['siyuan', 'minghu', 'library', 'orchard', 'hall'].map((id) => {
+      this.el.freeMapButtons.innerHTML = FREE_MAP_IDS.map((id) => {
         const map = MAPS[id];
         if (!map) return '';
         return `<button type="button" data-map="${id}"><span class="free-map-thumb">${this.mapThumb(map)}</span><b>${map.name}</b></button>`;
