@@ -8,6 +8,10 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { chromium } from 'playwright';
+import { ACHIEVEMENTS, ENEMY_TYPES, HERO_ORDER, LEGENDS, MAPS, TOWER_TYPES } from '../src/tuning.js';
+
+const MODEL_THUMBS = Object.keys(TOWER_TYPES).length + Object.keys(ENEMY_TYPES).length;
+const GALLERY_TOTAL = MODEL_THUMBS + HERO_ORDER.length + Object.keys(MAPS).length;
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MIME = {
@@ -110,8 +114,8 @@ for (const viewport of viewports) {
     && !['迟到生', '僵尸', '救护车', '保洁', '雾霾'].some((word) => helpEnemies.includes(word)),
     helpEnemies.slice(0, 120));
   check('help bestiary has 3D thumbnails',
-    (await page.locator('#helpTowers img.help-thumb').count()) === 7
-    && (await page.locator('#helpEnemies img.help-thumb').count()) === 13);
+    (await page.locator('#helpTowers img.help-thumb').count()) === Object.keys(TOWER_TYPES).length
+    && (await page.locator('#helpEnemies img.help-thumb').count()) === Object.keys(ENEMY_TYPES).length);
   check('help thumbnails loaded', await page.locator('#helpModal img.help-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.click('#helpModal [data-close="helpModal"]');
   await page.waitForTimeout(200);
@@ -139,14 +143,14 @@ for (const viewport of viewports) {
     check(`archive tab ${tab}`, await visible(`[data-archive-panel="${tab}"]`));
     if (tab === 'achievements') {
       check('achievement filters present', (await page.locator('#achievementFilters button').count()) === 3);
-      check('all achievements listed', (await page.locator('#achievementList .achievement').count()) === 20);
-      check('achievement category icons', (await page.locator('#achievementList .achievement-check svg').count()) === 20);
+      check('all achievements listed', (await page.locator('#achievementList .achievement').count()) === ACHIEVEMENTS.length);
+      check('achievement category icons', (await page.locator('#achievementList .achievement-check svg').count()) === ACHIEVEMENTS.length);
       await page.click('[data-achievement-filter="unlocked"]');
       await page.waitForTimeout(120);
       check('unlocked filter empty', (await page.locator('#achievementList .achievement').count()) === 0 && (await page.locator('.achievement-empty').count()) === 1);
       await page.click('[data-achievement-filter="locked"]');
       await page.waitForTimeout(120);
-      check('locked filter shows all', (await page.locator('#achievementList .achievement').count()) === 20);
+      check('locked filter shows all', (await page.locator('#achievementList .achievement').count()) === ACHIEVEMENTS.length);
       await page.click('[data-achievement-filter="all"]');
       await page.waitForTimeout(120);
     }
@@ -158,12 +162,12 @@ for (const viewport of viewports) {
       const totalSum = parsed.reduce((sum, [, total]) => sum + total, 0);
       check('gallery category counts', parsed.length === 4 && parsed.every(([unlocked, total]) => unlocked <= total && total > 0), counts.join(','));
       check('gallery counts sum matches tab', unlockedSum === tabCount[0] && totalSum === tabCount[1], `${unlockedSum}/${totalSum} vs ${tabCount.join('/')}`);
-      check('gallery has visual cards', (await page.locator('.gallery-card').count()) === 36);
+      check('gallery has visual cards', (await page.locator('.gallery-card').count()) === GALLERY_TOTAL);
       check('gallery hero portraits', (await page.locator('.gallery-thumb img:not(.gallery-model)').count()) === 5);
-      check('gallery 3D model thumbs', (await page.locator('.gallery-model').count()) === 20);
+      check('gallery 3D model thumbs', (await page.locator('.gallery-model').count()) === MODEL_THUMBS);
       check('gallery model images loaded', await page.locator('.gallery-model').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
-      check('gallery map thumbnails', (await page.locator('#galleryList .gallery-map').count()) === 11);
-      check('gallery locked overlays', (await page.locator('.gallery-lock').count()) === 36);
+      check('gallery map thumbnails', (await page.locator('#galleryList .gallery-map').count()) === Object.keys(MAPS).length);
+      check('gallery locked overlays', (await page.locator('.gallery-lock').count()) === GALLERY_TOTAL);
     }
   }
   await page.click('#archiveModal [data-close="archiveModal"]');
@@ -186,7 +190,7 @@ for (const viewport of viewports) {
   check('hero modal opens', await visible('#heroModal'));
   check('campaign panel hidden under heroes', (await panelVisibility('#campaignModal')) === 'hidden');
   const rosterCount = await page.locator('#heroList button[data-hero-focus]').count();
-  check('hero roster has 5 entries', rosterCount === 5, `count=${rosterCount}`);
+  check('hero roster has 5 entries', rosterCount === HERO_ORDER.length, `count=${rosterCount}`);
   const lockedRoster = page.locator('#heroList button.locked .hero-roster-state').first();
   check('locked roster shows unlock cost', (await lockedRoster.innerText()).includes('贡献'));
   const talentCards = page.locator('#heroSpotlight .talent-row button');
@@ -212,8 +216,8 @@ for (const viewport of viewports) {
   check('legend modal opens', await visible('#legendModal'));
   check('campaign panel hidden under legends', (await panelVisibility('#campaignModal')) === 'hidden');
   const legendCards = await page.locator('#legendList button[data-legend]').count();
-  check('legend list has 9 entries', legendCards === 9, `count=${legendCards}`);
-  check('legend cards show map thumbnails', (await page.locator('#legendList .legend-card-map .gallery-map').count()) === 9);
+  check('legend list has 9 entries', legendCards === LEGENDS.length, `count=${legendCards}`);
+  check('legend cards show map thumbnails', (await page.locator('#legendList .legend-card-map .gallery-map').count()) === LEGENDS.length);
   check('legend threat thumbnails', await page.locator('#legendList .legend-threat .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.click('#legendModal [data-close="legendModal"]');
   await page.waitForTimeout(250);
@@ -242,7 +246,7 @@ for (const viewport of viewports) {
   check('camera orbit responds at limits', Math.abs(cameraState.yaw + 1.0) < 0.01 && cameraState.pitch >= 0.62 && cameraState.pitch <= 1.34, JSON.stringify(cameraState));
   check('camera distance stays fixed while rotating', Math.abs(cameraState.distance - centerDistance) < 0.2, `${centerDistance} vs ${cameraState.distance}`);
   await page.evaluate(() => window.__TD__.resetCamera());
-  check('tower cards use 3D thumbs', (await page.locator('#towerCards img.tc-thumb').count()) === 7);
+  check('tower cards use 3D thumbs', (await page.locator('#towerCards img.tc-thumb').count()) === Object.keys(TOWER_TYPES).length);
   check('tower card thumbs loaded', await page.locator('#towerCards img.tc-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.evaluate(() => {
     const T = window.__TD__;

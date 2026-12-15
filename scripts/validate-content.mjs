@@ -120,6 +120,7 @@ for (const [id, enemy] of Object.entries(ENEMY_TYPES)) {
   for (const key of ['hp', 'speed', 'reward', 'coreDamage', 'radius']) {
     if (!(enemy[key] > 0)) warn(`enemy ${id} ${key} invalid`);
   }
+  if (enemy.jamAura && !(enemy.jamPct > 0)) warn(`enemy ${id} jamPct invalid`);
 }
 
 for (const [index, wave] of WAVES.entries()) {

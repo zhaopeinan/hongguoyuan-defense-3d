@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '15.7.0',
+  version: '15.8.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -453,6 +453,7 @@ export const LEGENDS = [
       ] },
       { name: '加时赛 5', tag: '通勤高峰', hp: 1.95, bonus: 100, groups: [
         { type: 'train', count: 12, gap: 0.65, delay: 0 },
+        { type: 'jammer', count: 1, gap: 1, delay: 3 },
         { type: 'medic', count: 1, gap: 1, delay: 5 },
         { type: 'paper', count: 3, gap: 1.8, delay: 8 },
       ] },
@@ -938,6 +939,21 @@ export const ENEMY_TYPES = {
     flying: true,
     blurb: '自带减伤，飘着往思源楼去。',
   },
+  jammer: {
+    id: 'jammer',
+    name: '断网路由',
+    hp: 240,
+    speed: 1.65,
+    reward: 22,
+    coreDamage: 1,
+    radius: 0.55,
+    height: 1.2,
+    color: '#8f7bd6',
+    armor: 0.06,
+    jamAura: 3.6,
+    jamPct: 0.25,
+    blurb: '持续干扰附近防御塔的攻速，优先击破它。',
+  },
   delayTrain: {
     id: 'delayTrain',
     name: '晚点列车',
@@ -1042,6 +1058,7 @@ export const WAVES = [
     groups: [
       { type: 'paper', count: 5, gap: 1.9, delay: 0 },
       { type: 'drone', count: 2, gap: 1.4, delay: 2 },
+      { type: 'jammer', count: 1, gap: 1, delay: 7 },
       { type: 'smog', count: 4, gap: 1.5, delay: 5 },
       { type: 'early', count: 6, gap: 0.8, delay: 3 },
     ],
@@ -1078,6 +1095,7 @@ export const WAVES = [
     groups: [
       { type: 'smog', count: 7, gap: 1.3, delay: 0 },
       { type: 'train', count: 12, gap: 0.7, delay: 2 },
+      { type: 'jammer', count: 2, gap: 1.4, delay: 5 },
       { type: 'paper', count: 4, gap: 1.8, delay: 6 },
       { type: 'early', count: 6, gap: 0.7, delay: 8 },
       { type: 'delivery', count: 3, gap: 2.0, delay: 10 },

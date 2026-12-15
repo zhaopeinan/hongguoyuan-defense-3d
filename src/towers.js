@@ -504,7 +504,7 @@ export class Tower {
 
   get effectiveRate() {
     const heroRate = this.game.heroRateMultiplier ? this.game.heroRateMultiplier(this) : 1;
-    return this.stats.rate / (1 + (this.auraRateBoost || 0)) / heroRate;
+    return this.stats.rate / (1 + (this.auraRateBoost || 0)) / heroRate / (this.jamFactor || 1);
   }
 
   get displayRange() {

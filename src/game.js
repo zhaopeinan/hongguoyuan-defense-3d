@@ -70,6 +70,7 @@ export class Game {
     this.newRecord = false;
     this.bestRecord = null;
     this.medicHintShown = false;
+    this.jammerHintShown = false;
     this.buildGhost = null;
     this.buildGhostType = null;
     this.buildGhostPad = null;
@@ -361,6 +362,7 @@ export class Game {
     this.newRecord = false;
     this.bestRecord = null;
     this.medicHintShown = false;
+    this.jammerHintShown = false;
     this.ngPlus = ngPlus;
     this.eliteEvent = null;
     this.waves = tutorial
@@ -858,6 +860,7 @@ export class Game {
       }
       this.hero?.update(simDt, this.worldTime);
       this.updateBossAbilities(simDt);
+      this.updateJammers();
       this.updateTowers(simDt);
       this.updateEnemies(simDt);
       this.updateProjectiles(simDt);
@@ -1096,9 +1099,25 @@ export class Game {
     }
   }
 
+  updateJammers() {
+    const jammers = this.enemies.filter((enemy) => enemy.alive && enemy.type.jamAura);
+    for (const tower of this.towers) {
+      let factor = 1;
+      for (const jammer of jammers) {
+        const distance = Math.hypot(
+          jammer.position.x - tower.pad.x,
+          jammer.position.z - tower.pad.z,
+        );
+        if (distance <= jammer.type.jamAura) {
+          factor = Math.min(factor, 1 - (jammer.type.jamPct || 0.25));
+        }
+      }
+      tower.jamFactor = factor;
+    }
+  }
+
   updateEnemies(dt) {
-    const elapsed = this.worldTime;
-    for (const support of this.towers) {
+    const elapsed = this.worldTime;    for (const support of this.towers) {
       if (support.branchEffect !== 'slowAura') continue;
       const range = support.stats.auraRange;
       for (const enemy of this.enemies) {
@@ -1196,6 +1215,9 @@ export class Game {
     groups.push({ type: 'delivery', count: Math.min(10, 1 + Math.floor(tier / 3)), gap: 2, delay: 6 });
     if (tier >= 1) {
       groups.push({ type: 'drone', count: Math.min(6, 1 + Math.floor(tier / 2)), gap: 1.3, delay: 5 });
+    }
+    if (tier >= 2) {
+      groups.push({ type: 'jammer', count: Math.min(4, 1 + Math.floor(tier / 3)), gap: 1.6, delay: 6 });
     }
     if (tier >= 3) {
       groups.push({ type: 'medic', count: 1 + Math.floor(tier / 6), gap: 2, delay: 10 });

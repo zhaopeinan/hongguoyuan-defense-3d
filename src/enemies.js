@@ -713,6 +713,49 @@ function buildMedic() {
   return { group, anim: { lights } };
 }
 
+function buildJammer() {
+  const group = new THREE.Group();
+  const bodyMat = material('jamBody', '#4d4370', { roughness: 0.72, metalness: 0.08 });
+  const darkMat = material('jamDark', '#29233f', { roughness: 0.8 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: '#c9a7ff',
+    emissive: '#8a5cff',
+    emissiveIntensity: 1.6,
+    toneMapped: false,
+  });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.14, 0.38), darkMat);
+  base.position.y = 0.27;
+  group.add(base);
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.3, 0.34), bodyMat);
+  shell.position.y = 0.5;
+  group.add(shell);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.15), glowMat);
+  screen.position.set(0, 0.52, 0.172);
+  group.add(screen);
+  const lights = [];
+  for (const x of [-0.18, 0.18]) {
+    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.52, 5), darkMat);
+    antenna.position.set(x, 0.9, 0);
+    antenna.rotation.z = x > 0 ? -0.3 : 0.3;
+    group.add(antenna);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), glowMat);
+    tip.position.set(x + (x > 0 ? -0.15 : 0.15), 1.15, 0);
+    group.add(tip);
+    lights.push(tip);
+  }
+  for (const x of [-0.2, 0, 0.2]) {
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), glowMat);
+    led.position.set(x, 0.37, 0.2);
+    group.add(led);
+  }
+  for (const x of [-0.22, 0.22]) {
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.24), darkMat);
+    foot.position.set(x, 0.18, 0);
+    group.add(foot);
+  }
+  return { group, anim: { lights } };
+}
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -721,6 +764,7 @@ const builders = {
   plagiarism: buildPlagiarism,
   drone: buildDrone,
   medic: buildMedic,
+  jammer: buildJammer,
   graduation: buildBoss,
   delayTrain: buildTrain,
   train: buildTrain,
@@ -772,6 +816,10 @@ export class Enemy {
       this.game.medicHintShown = true;
       this.game.ui?.toast('补给车正在治疗 · 优先集火', 'warn');
     }
+    if (typeId === 'jammer' && !this.game.jammerHintShown) {
+      this.game.jammerHintShown = true;
+      this.game.ui?.toast('断网路由正在干扰塔攻速 · 优先击破', 'warn');
+    }
 
     this.container = new THREE.Group();
     const model = getModel(typeId);
@@ -809,6 +857,7 @@ export class Enemy {
     this.buildHpBar();
     this.buildStatusBadges();
     this.buildSlowRing();
+    if (this.type.jamAura) this.buildJamRing();
     this.buildBlobShadow();
     if (this.game.levelModifier === 'signalDispatch') this.buildMarkRing();
     if (this.type.shield) this.buildShield();
@@ -974,6 +1023,25 @@ export class Enemy {
     ring.scale.setScalar(Math.max(0.8, this.type.radius / 0.45));
     ring.visible = false;
     this.slowRing = ring;
+    this.container.add(ring);
+  }
+
+  buildJamRing() {
+    this.jamMat = new THREE.MeshBasicMaterial({
+      color: '#a78bfa',
+      transparent: true,
+      opacity: 0.12,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+    });
+    const radius = this.type.jamAura || 3.5;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.12, radius, 48), this.jamMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.04 - this.hover;
+    ring.renderOrder = 2;
+    this.jamRing = ring;
     this.container.add(ring);
   }
 
@@ -1252,6 +1320,13 @@ export class Enemy {
         const light = this.anim.lights[i];
         light.material.emissiveIntensity = 0.8 + Math.sin(elapsed * (7 + i * 2) + this.phase) * 0.45;
       }
+    } else if (typeId === 'jammer') {
+      this.walk += dt * 4;
+      this.model.position.y = Math.sin(this.walk) * 0.03;
+      for (const light of this.anim.lights || []) {
+        light.material.emissiveIntensity = 1.1 + Math.sin(elapsed * 5 + this.phase) * 0.5;
+      }
+      if (this.jamMat) this.jamMat.opacity = 0.09 + Math.sin(elapsed * 3 + this.phase) * 0.04;
     } else if (typeId === 'smog') {
       this.model.rotation.y += dt * 0.25;
       this.model.position.y = Math.sin(elapsed * 1.4 + this.phase) * 0.06;
