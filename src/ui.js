@@ -1564,7 +1564,7 @@ export class UI {
         <div class="legend-card-meta">${mapName} · ${difficulty}难度 · ${level.customWaves?.length || WAVES.length} 波${level.customWaves ? ' <b class="legend-rush">BOSS RUSH</b>' : ''}</div>
         <p>${level.blurb}</p>
         <div class="legend-goal">${(LEVEL_OBJECTIVES[level.id] || []).slice(1).map((objective) => objective.text).join(' · ')}</div>
-        <div class="legend-threat"><b>敌情</b>${this.threatTypes(level.id, level.boss, level.customWaves || null).map((type) => `<span class="legend-threat-chip">${icon('enemy-' + type)}<em>${ENEMY_TYPES[type]?.name || type}</em></span>`).join('')}</div>
+        <div class="legend-threat"><b>敌情</b>${this.threatTypes(level.id, level.boss, level.customWaves || null).map((type) => `<span class="legend-threat-chip"><img class="threat-thumb" src="assets/image/thumbs/enemy-${type}.png" alt=""><em>${ENEMY_TYPES[type]?.name || type}</em></span>`).join('')}</div>
         ${best ? `<div class="legend-best">最佳 ${formatTime(best.time)} · ★${best.stars}</div>` : ''}
         <div class="legend-card-foot">
           <span class="legend-stars">${starMarkup}</span>
@@ -1709,7 +1709,7 @@ export class UI {
       <b>${chapter.name} · ${chapter.subtitle}</b>
       <span>${mapName} · ${difficulty}难度 · ${stars > 0 ? `★${stars}` : '未通关'} · ${recordText}</span>
       <small>${goals}</small>
-      <div class="campaign-threats"><b>敌情</b>${this.threatTypes(chapter.id, chapter.finalBoss || 'boss').map((type) => `<span class="legend-threat-chip">${icon('enemy-' + type)}<em>${ENEMY_TYPES[type]?.name || type}</em></span>`).join('')}</div>
+      <div class="campaign-threats"><b>敌情</b>${this.threatTypes(chapter.id, chapter.finalBoss || 'boss').map((type) => `<span class="legend-threat-chip"><img class="threat-thumb" src="assets/image/thumbs/enemy-${type}.png" alt=""><em>${ENEMY_TYPES[type]?.name || type}</em></span>`).join('')}</div>
     </div>
     <div class="campaign-mini-wrap">${this.renderMiniMap(chapter.mapId)}</div>
     <button type="button" class="mini-btn" data-start-campaign="${chapter.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '进入' : `需 ${chapter.unlockStars} ★`}</button>`;

@@ -120,6 +120,7 @@ for (const viewport of viewports) {
   await page.waitForTimeout(350);
   check('campaign opens', await visible('#campaignModal'));
   check('campaign free maps show thumbnails', (await page.locator('#freeMapButtons .free-map-thumb .gallery-map').count()) === 5);
+  check('campaign threat thumbnails', await page.locator('#campaignDetail .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
 
   // Archive opened from campaign: one panel only, then back to campaign.
   await page.click('#archiveBtn');
@@ -211,6 +212,7 @@ for (const viewport of viewports) {
   const legendCards = await page.locator('#legendList button[data-legend]').count();
   check('legend list has 9 entries', legendCards === 9, `count=${legendCards}`);
   check('legend cards show map thumbnails', (await page.locator('#legendList .legend-card-map .gallery-map').count()) === 9);
+  check('legend threat thumbnails', await page.locator('#legendList .legend-threat .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.click('#legendModal [data-close="legendModal"]');
   await page.waitForTimeout(250);
   check('campaign restored after legends', (await panelVisibility('#campaignModal')) === 'visible' && !(await campaignUnder()));
