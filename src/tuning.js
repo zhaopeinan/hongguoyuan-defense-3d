@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '18.6.0',
+  version: '18.7.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -701,6 +701,17 @@ export const LEGENDS = [
     boss: 'graduation',
     reward: 5,
     blurb: '联赛夜的看台声浪把敌人推回跑道，快递堆与选课系统混编。',
+  },
+  {
+    id: 'fieldday',
+    name: '南操场 · 校运会',
+    mapId: 'southfield',
+    theme: 'spring',
+    difficulty: 'normal',
+    modifier: 'sportsMeet',
+    boss: 'boss',
+    reward: 4,
+    blurb: '校运会的人潮与广播混编，用击退把队伍推出跑道。',
   },
 ];
 
@@ -1574,6 +1585,11 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 13, text: '耐久不低于 13' },
     { type: 'useTowerType', value: 'stadium', text: '建造至少 1 座体育场塔' },
   ],
+  fieldday: [
+    { type: 'survive', text: '守住南操场' },
+    { type: 'hp', value: 14, text: '耐久不低于 14' },
+    { type: 'noTowerType', value: 'signal', text: '不建造信号塔' },
+  ],
 };
 
 export const LEVEL_WAVE_PROFILES = {
@@ -1598,6 +1614,7 @@ export const LEVEL_WAVE_PROFILES = {
   dormnight: { tag: '熄灯前', hpMul: 1.05, replace: { paper: 'parcel' }, extra: { 4: [{ type: 'bell', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'umbrella', count: 2, gap: 1.2, delay: 6 }] } },
   hillnight: { tag: '雾夜坡道', hpMul: 1.05, replace: { paper: 'wind' }, extra: { 5: [{ type: 'wind', count: 4, gap: 0.8, delay: 4 }], 8: [{ type: 'bell', count: 1, gap: 1, delay: 6 }] } },
   gymnight: { tag: '联赛夜', hpMul: 1.05, replace: { paper: 'parcel' }, extra: { 4: [{ type: 'ward', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'umbrella', count: 2, gap: 1.2, delay: 6 }] } },
+  fieldday: { tag: '校运会', hpMul: 1.0, replace: { paper: 'wind' }, extra: { 4: [{ type: 'speaker', count: 1, gap: 1, delay: 4 }], 8: [{ type: 'wind', count: 4, gap: 0.8, delay: 6 }] } },
 };
 
 export const HERO_MASTERY_XP = [0, 120, 300, 540, 840, 1200];
@@ -1616,7 +1633,7 @@ export const ACHIEVEMENTS = [
   { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次 Boss 阶段转换', kind: 'bossPhases', threshold: 3 },
   { id: 'drone_hunter', name: '空域管制', desc: '累计击落 20 架航拍无人机', kind: 'droneKills', threshold: 20 },
   { id: 'lab_master', name: '连锁反应', desc: '用实验室塔击败 40 个敌人', kind: 'labKills', threshold: 40 },
-  { id: 'all_legends', name: '传说收集者', desc: '通关全部 16 个校园传说', kind: 'legendStars', threshold: 16 },
+  { id: 'all_legends', name: '传说收集者', desc: '通关全部 17 个校园传说', kind: 'legendStars', threshold: 17 },
   { id: 'boss_rush', name: '加时赛冠军', desc: '通关期末加时赛', kind: 'bossRushWins', threshold: 1 },
   { id: 'medic_hunter', name: '补给拦截', desc: '累计拦截 10 辆医疗补给车', kind: 'medicKills', threshold: 10 },
   { id: 'daily_one', name: '今日事今日毕', desc: '完成 1 次每日挑战', kind: 'challenges', threshold: 1 },
@@ -1651,6 +1668,7 @@ export const LEVEL_ELITES = {
   dormnight: { wave: 8, name: '熄灯冲刺', groups: [{ type: 'bell', count: 1, gap: 1, delay: 2 }, { type: 'parcel', count: 3, gap: 1.4, delay: 5 }] },
   hillnight: { wave: 8, name: '雾夜冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'bell', count: 1, gap: 1, delay: 7 }] },
   gymnight: { wave: 8, name: '联赛冲刺', groups: [{ type: 'parcel', count: 3, gap: 1.4, delay: 2 }, { type: 'ward', count: 1, gap: 1, delay: 6 }] },
+  fieldday: { wave: 8, name: '校运会冲刺', groups: [{ type: 'wind', count: 6, gap: 0.7, delay: 2 }, { type: 'speaker', count: 1, gap: 1, delay: 6 }] },
 };
 
 export const TIPS = [
