@@ -6135,6 +6135,9 @@ body.reduce-motion *::after {
 }
 
 .challenge-modifier {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 1px 6px;
   border-radius: 99px;
   font-size: 8px;
@@ -6142,6 +6145,15 @@ body.reduce-motion *::after {
   color: var(--gold-light);
   background: rgba(232, 182, 76, 0.09);
   border: 1px solid rgba(232, 182, 76, 0.2);
+}
+
+.challenge-modifier svg {
+  width: 10px;
+  height: 10px;
+}
+
+.challenge-modifier em {
+  font-style: normal;
 }
 
 .challenge-card.done .challenge-modifier {

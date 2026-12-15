@@ -128,6 +128,7 @@ for (const viewport of viewports) {
   check('campaign panel hidden under archive', (await panelVisibility('#campaignModal')) === 'hidden');
   check('campaign marked under', await campaignUnder());
   check('challenge tab count', (await page.locator('#archiveChallengeCount').innerText()).trim() === '0/2');
+  check('challenge modifier icons', (await page.locator('#archiveChallenges .challenge-modifier svg').count()) === 2);
   check('record tab count', (await page.locator('#archiveRecordCount').innerText()).trim() === '0');
   await page.screenshot({ path: `/tmp/hgy-smoke-${viewport.width}-archive.png` });
   for (const tab of ['achievements', 'records', 'gallery', 'challenges']) {
