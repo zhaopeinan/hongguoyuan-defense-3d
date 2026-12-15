@@ -212,6 +212,49 @@ for (const viewport of viewports) {
   await page.close();
 }
 
+console.log('\n== archive records with seeded runs ==');
+{
+  const page = await browser.newPage({ viewport: { width: 952, height: 426 } });
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+  await page.addInitScript(() => {
+    localStorage.setItem('hongguoyuan-defense-3d-save-v2', JSON.stringify({
+      version: 2,
+      settings: {},
+      run: null,
+      meta: {
+        runs: [
+          { kind: 'chapter', id: 'autumn', name: '第一章 · 开学季', stars: 3, kills: 42, leaks: 0, time: 65, date: '2026-12-15' },
+          { kind: 'legend', id: 'ginkgo', name: '银杏大道 · 落叶阵', stars: 1, kills: 30, leaks: 2, time: 80, date: '2026-12-14' },
+        ],
+        records: {
+          autumn: { stars: 3, time: 65, kills: 42, date: '2026-12-15' },
+          ginkgo: { stars: 1, time: 80, kills: 30, date: '2026-12-14' },
+        },
+      },
+    }));
+  });
+  await page.goto(`http://127.0.0.1:${PORT}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await page.waitForTimeout(2400);
+  await page.click('#campaignBtn');
+  await page.waitForTimeout(300);
+  await page.click('#archiveBtn');
+  await page.waitForTimeout(350);
+  await page.click('[data-archive-tab="records"]');
+  await page.waitForTimeout(250);
+  const kinds = await page.locator('#recentRuns .record-kind').allInnerTexts();
+  const counts = await page.locator('.record-count').allInnerTexts();
+  const stars = await page.locator('.record-row .record-stars').count();
+  check('recent runs show mode badges', kinds.includes('战役') && kinds.includes('传说'), kinds.join(','));
+  check('record section counts', counts.every((text) => text.trim() === '2 条'), counts.join(','));
+  check('record rows show star glyphs', stars === 4, `stars=${stars}`);
+  check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await page.screenshot({ path: '/tmp/hgy-smoke-952-records.png' });
+  await page.close();
+}
+
 await browser.close();
 await new Promise((resolve) => server.close(resolve));
 

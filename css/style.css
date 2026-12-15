@@ -3064,6 +3064,22 @@ body.photo-mode .floaters {
 }
 .record-row b { color: var(--gold-light); font-weight: 600; }
 .record-row span { color: var(--cream-dim); }
+.record-row .record-stars { color: var(--gold-light); letter-spacing: 1px; }
+.record-row .record-stars em { font-style: normal; color: rgba(255, 255, 255, 0.24); }
+.record-kind {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 99px;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 7px;
+  vertical-align: 1px;
+  color: var(--blue);
+  background: rgba(120, 198, 232, 0.1);
+  border: 1px solid rgba(120, 198, 232, 0.2);
+}
+.record-count { margin-left: 5px; font-size: 8px; font-weight: 400; color: var(--cream-dim); }
 
 .gallery-group { margin-bottom: 6px; }
 .gallery-group > b { display: block; margin-bottom: 3px; font-size: 8.5px; color: var(--blue); letter-spacing: 0.06em; }

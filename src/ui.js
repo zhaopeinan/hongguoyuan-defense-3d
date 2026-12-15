@@ -134,7 +134,7 @@ export class UI {
       'titleStars', 'titlePoints', 'titleDailyBtn', 'titleDailyName', 'titleWeeklyBtn', 'titleWeeklyName', 'titleArchiveBtn', 'titleArchiveStats', 'celebrateLayer', 'screenFlash', 'coreLowVignette',
       'titleHeroName', 'titleHeroRoster',
       'campaignMap', 'campaignNodes', 'campaignDetail', 'perkList', 'freeMapButtons', 'legendsBtn', 'legendModal', 'legendList',
-      'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'galleryList', 'recordsList', 'recentRuns',
+      'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
       'heroesBtn', 'titleHeroesBtn', 'heroModal', 'heroSpotlight', 'heroList', 'heroRosterSummary', 'heroCard', 'heroAvatar',
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
       'heroSkillState', 'heroSkillRing', 'heroSkillIcon', 'heroUltimateBtn', 'heroUltimateName', 'heroUltimateState', 'heroUltimateRing', 'heroUltimateIcon', 'helpBtn', 'helpModal', 'helpTowers', 'helpEnemies',
@@ -1314,17 +1314,24 @@ export class UI {
         || MAPS[key]?.name
         || key;
     };
+    const starMarkup = (stars) => {
+      const filled = Math.max(0, Math.min(3, Number(stars) || 0));
+      return `<span class="record-stars">${'★'.repeat(filled)}<em>${'☆'.repeat(3 - filled)}</em></span>`;
+    };
+    const runKind = { chapter: '战役', legend: '传说', endless: '无尽', free: '自由' };
     this.el.recordsList.innerHTML = recordEntries.length
       ? recordEntries.map(([key, record]) => (
-        `<div class="record-row"><b>${recordName(key)}</b><span>★${record.stars} · ${formatTime(record.time)} · ${record.date}</span></div>`
+        `<div class="record-row"><b>${recordName(key)}</b><span>${starMarkup(record.stars)} · ${formatTime(record.time)} · ${record.date}</span></div>`
       )).join('')
       : '<div class="record-row"><span>还没有通关记录，去守住一次吧。</span></div>';
     const recentRuns = Array.isArray(meta.runs) ? meta.runs : [];
     this.el.recentRuns.innerHTML = recentRuns.length
       ? recentRuns.map((run) => (
-        `<div class="record-row recent-run" data-run-kind="${run.kind}" data-run-id="${run.id}" role="button" tabindex="0" aria-label="重玩 ${run.name}"><b>${run.name} ↻</b><span>★${run.stars} · ${formatTime(run.time)} · 漏 ${run.leaks} · ${run.date}</span></div>`
+        `<div class="record-row recent-run" data-run-kind="${run.kind}" data-run-id="${run.id}" role="button" tabindex="0" aria-label="重玩 ${run.name}"><b><i class="record-kind">${runKind[run.kind] || '战斗'}</i>${run.name} ↻</b><span>${starMarkup(run.stars)} · ${formatTime(run.time)} · 漏 ${run.leaks} · ${run.date}</span></div>`
       )).join('')
       : '<div class="record-row"><span>还没有战报，先去守一波。</span></div>';
+    if (this.el.recordsCount) this.el.recordsCount.textContent = recordEntries.length ? `${recordEntries.length} 条` : '';
+    if (this.el.recentRunsCount) this.el.recentRunsCount.textContent = recentRuns.length ? `${recentRuns.length} 条` : '';
     const gallery = [
       group('防御塔', Object.entries(TOWER_TYPES).map(([id, def]) => [id, def.name]), meta.towersUsed || {}),
       group('英雄', Object.entries(HERO_TYPES).map(([id, def]) => [id, def.name]), meta.heroesUsed || {}),
