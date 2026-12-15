@@ -1293,7 +1293,7 @@ export class Enemy {
         }
       }
     }
-    const speed = this.speed * (1 - this.slowFactor) * (1 + (this.speedBonus || 0));
+    const speed = this.speed * (this.game.challengeModifier === 'broadcast' ? 1.1 : 1) * (1 - this.slowFactor) * (1 + (this.speedBonus || 0));
     if (!blocked && !stunned) this.progress += speed * dt;
     if (this.progress >= this.game.world.curveLength) {
       this.leak();

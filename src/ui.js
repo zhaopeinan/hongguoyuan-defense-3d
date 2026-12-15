@@ -29,6 +29,8 @@ const MODIFIER_ICONS = {
   frugal: 'leaf',
   elite: 'special',
   fog: 'fog',
+  jam: 'enemy-jammer',
+  broadcast: 'enemy-speaker',
   noHero: 'solo',
 };
 
@@ -1262,6 +1264,8 @@ export class UI {
       { id: 'frugal', name: '紧预算', desc: '起始金币 -80' },
       { id: 'elite', name: '精英潮', desc: '敌人生命 +15%' },
       { id: 'fog', name: '低能见度', desc: '塔与远程英雄射程 -10%' },
+      { id: 'jam', name: '断网', desc: '防御塔攻速 -15%' },
+      { id: 'broadcast', name: '广播干扰', desc: '敌人移速 +10%' },
       { id: 'noHero', name: '独自守卫', desc: '本局没有英雄' },
     ];
     const modifier = modifiers[this.hashString(`${key}-mod`) % modifiers.length];
