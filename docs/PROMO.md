@@ -1,38 +1,45 @@
-# 《红果园保卫战》50 秒宣传片
+# 《红果园保卫战》48 秒宣传片（全动态版）
 
 ## 成片
 
-- `dist/红果园保卫战-宣传片-50s.mp4`
-- `dist/store/promo/hongguoyuan-promo-50s.mp4`
+- `dist/红果园保卫战-宣传片-48s.mp4`
+- `dist/store/promo/hongguoyuan-promo-48s.mp4`
 - 海报帧：`dist/store/promo/poster.jpg`
 - 关键帧联系表：`dist/store/promo/contact-sheet.jpg`
 
-规格：1920×1080 · 30fps · H.264/AAC · 50.0 秒 · 29 MB · 整体响度 -14.9 LUFS。
+规格：1920×1080 · 30fps · H.264/AAC · 48.0 秒 · 37 MB · 整体响度 -14.5 LUFS。
 
-## 分镜
+## 结构
 
-| 时间 | 画面 | 字幕 / 信息 |
+全片 12 个 4 秒实机战斗镜头，4 张地图（思源楼秋景、明湖、图书馆樱花、轨道实验室），每镜头都有独立推拉/横移/旋转与轻微震动：
+
+| 时间 | 镜头 | 字幕 |
 | --- | --- | --- |
-| 0–2.2s | 真机标题页，慢推近 | RED ORCHARD DEFENSE / 真实手机实机录制 |
-| 2.2–3.4s | 深蓝底，银杏金钟环扩散 | 校园没有安静。 |
-| 3.4–12s | 第 10 波 Boss 战，期末周与怪物海 | 期末周 · 最终决战；守住思源楼。 |
-| 12–22s | 实验室学姐 / 红果园学长 / 校队运动员肖像 + 真实战斗背景 | 全息实验 / 银杏盾 / 冲刺；五位守夜人 |
-| 22–32s | 真机建造面板（七塔）+ 怪物海数据 | 七种防御塔 · 十四种分支；13 种敌人 / 11 张地图 / 9 段传说 |
-| 32–42s | 校钟长鸣、全息实验、Boss 高潮 | 全息实验。守住思源楼。 |
-| 42–46s | key art + 标题卡 | 红果园保卫战 / 低多边形 · 3D 校园塔防 |
-| 46–50s | CTA | TapTap 搜索 · 红果园保卫战；立即试玩 |
+| 0–4s | 思源楼敌群压境，镜头推近 | 红果园保卫战 / 下课铃后的怪物海 |
+| 4–8s | 第 10 波，Boss 与论文雨 | 第 10 波 / 期末周 |
+| 8–12s | 怪物海正面冲击 | 怪物海压境。 |
+| 12–16s | 英雄技能爆发 | 全息实验。 |
+| 16–20s | 敌群图鉴 | 13 种敌人（数字滚动） |
+| 20–24s | 塔阵与敌群 | 七种防御塔 / 十四种分支 |
+| 24–28s | 防线中央混战 | 守住思源楼。 |
+| 28–32s | 校钟减速光环 | 校钟长鸣。 |
+| 32–36s | 期末周 Boss 阶段 | 期末周。 |
+| 36–40s | 英雄与敌群 | 五位守夜人。 |
+| 40–44s | 高潮混战 | 红果园保卫战 |
+| 44–48s | 敌群背景上的 CTA | TapTap 搜索 · 红果园保卫战 |
+
+没有静态图片：标题、数据与 CTA 都叠在真实运动画面上。
 
 ## 制作方式
 
-使用 OpenMontage `cinematic` 管线、C1 概念「下课铃后的怪物海」：
+OpenMontage `cinematic` 管线 · C1「下课铃后的怪物海」：
 
-- 运行时：Remotion，Atelier 手写 composition
+- 运行时：Remotion · Atelier 手写 composition
 - 项目：`openmontage-src/projects/hongguoyuan-promo/`
 - 主文件：`Composition.tsx`、`art-direction.md`
-- 产物：`artifacts/{research_brief,source_media_review,proposal_packet,script,scene_plan,asset_manifest,edit_decisions,render_report,final_review,publish_log}.json`
-- 素材：4 段真机横屏录制、9 张真机截图、key art、5 首游戏原声
-- 音乐：`title_theme.mp3` 3 秒引子 + `boss_theme.mp3` 两段拼接，ffmpeg 交叉淡化与限幅
-- 成本：$0（无生成模型调用）
+- 素材：H5 21.0.1 实机录制（4 张地图、28 + 18 敌人群、Boss、减速光环、技能特效）
+- 音乐：`boss_theme.mp3` 两段无缝拼接
+- 成本：$0
 
 重新渲染：
 
@@ -42,17 +49,13 @@ cd /Users/peinan/DevProjects/DevTemp/SkillTest/openmontage-src
 import json
 from tools.video.video_compose import VideoCompose
 ed=json.load(open('projects/hongguoyuan-promo/artifacts/edit_decisions.json'))
-VideoCompose().execute({'operation':'render','edit_decisions':ed,'output_path':'projects/hongguoyuan-promo/renders/final-v2.mp4'})
+VideoCompose().execute({'operation':'render','edit_decisions':ed,'output_path':'projects/hongguoyuan-promo/renders/final-v4.mp4'})
 PY
 ```
 
 ## TapTap
 
-- 宣传片已上传到 TapTap 素材库（trailer），videoId `6258634`
-- 真机截图 9 张 + 32 秒实机录屏（videoId `6257895`）+ 50 秒宣传片已写入新版本 `V-20261215-2` 的商店资料，审核中（审核单 `1499373`）
-- 审核通过后，商店页会替换为真机截图与宣传片
-
-## 素材来源
-
-真机：HONOR WKL-AN80 · Android 17 · 2868×1320 横屏
-原始素材：`dist/store/device/`（4 段原始录制 + 9 张截图 + 上传清单）
+- 新版 48 秒宣传片：videoId `6260843`
+- 已写入商店资料并提交审核（审核单 `1500935`，审核中）
+- 真机截图 9 张与 32 秒实机录屏 videoId `6257895` 已在线（V-20261215-2）
+- 旧版 50 秒静态偏多版本已替换，不再使用（旧 videoId `6258634`）
