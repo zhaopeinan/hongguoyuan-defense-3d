@@ -52,6 +52,7 @@ rsync -a --delete \
   --exclude tools \
   --exclude scripts \
   --exclude docs \
+  --exclude promo-shotcraft \
   --exclude package.json \
   --exclude package-lock.json \
   --exclude README.md \

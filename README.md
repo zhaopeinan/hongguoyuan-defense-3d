@@ -1,4 +1,4 @@
-# 红果园保卫战 · 3D 校园塔防
+# 红果园保卫战 · 秋日守卫
 
 <p align="center">
   <img src="docs/images/hero-banner.jpg" alt="红果园保卫战 — 秋日校园塔防" width="100%">
@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-21.8.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-21.8.1-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  把北京交通大学校园做成一张可以旋转、缩放、逐波防守的低多边形 3D 战场。<br>
+  把北京交通大学校园做成一张可以旋转、缩放、逐波防守的秋日战场。<br>
   网页端零构建的 Three.js 游戏；网页版可离线游玩，TapTap 商店 Android 版需登录并完成实名认证，随后同步成就。
 </p>
 
@@ -42,7 +42,7 @@
 
 ## 亮点
 
-- **低多边形 3D 校园**：思源楼、明湖、图书馆、红果园、天佑会堂、银杏大道、逸夫楼、轨道实验室、校史馆、西操场等 28 张独立地图；秋 / 冬 / 春三季场景。
+- **秋日校园**：思源楼、明湖、图书馆、红果园、天佑会堂、银杏大道、逸夫楼、轨道实验室、校史馆、西操场等 28 张独立地图；秋 / 冬 / 春三季场景。
 - **7 种防御塔 × 2 个 Lv.3 分支**：银杏塔减速、信号塔点射、天佑钟塔范围震击、图书馆光环、食堂范围减速、体育场击退、实验室连锁电击。
 - **战役解锁节奏**：第 1 章开放 3 座基础塔，之后每 2 颗章节星解锁一座新塔；自由守卫 / 传说 / 无尽 / 挑战开放全部塔。
 - **TapTap 成就（可选）**：25 个普通成就已映射到 TapTap Achievement；登录后自动补报本机进度，未登录时不联网、进度只存本机。
@@ -51,7 +51,7 @@
 - **30 个关卡**：5 章校园战役 + 25 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
 - **难度收益**：轻松 / 标准 / 硬核 / 噩梦分别提供 80% / 100% / 125% / 160% 的校园贡献。
 - **长线内容**：每日 / 每周挑战、25 个成就、校园图鉴、最佳记录、无尽晚自习、Boss Rush、NG+。
-- **完整表现层**：低多边形建模、程序化粒子与光束、5 条预渲染配乐、WebAudio 合成音效、拍照模式、震动反馈。
+- **完整表现层**：校园建模、程序化粒子与光束、5 条预渲染配乐、WebAudio 合成音效、拍照模式、震动反馈。
 - **移动端优先**：全屏 WebGL、动态镜头、安全区适配、小地图、自动开波、1×/2×/3× 加速、画质档位与可访问性选项。
 
 ## 画面
@@ -95,7 +95,7 @@ python3 -m http.server 8123
 ```bash
 # 可选：把 TapTap Client ID / Token 写入 android/local.properties（已在 gitignore）
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-21.8.0.apk
+adb install -r dist/HongguoyuanDefense-21.8.1.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。

@@ -38,7 +38,7 @@ try {
   });
 } catch (error) {
   console.error('WebGL unavailable', error);
-  loading.innerHTML = '<div class="loading-title">无法启动 3D 画面</div><div class="loading-sub">请确认设备支持 WebGL 后重试</div>';
+  loading.innerHTML = '<div class="loading-title">无法启动游戏画面</div><div class="loading-sub">当前设备暂不支持游戏画面，请更换浏览器或设备后重试</div>';
   throw error;
 }
 
@@ -572,5 +572,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '21.8.0',
+  version: '21.8.1',
 };

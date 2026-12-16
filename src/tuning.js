@@ -2,8 +2,8 @@
 
 export const GAME = {
   title: '红果园保卫战',
-  subtitle: '红果园 · 3D 校园塔防',
-  version: '21.8.0',
+  subtitle: '红果园 · 秋日守卫',
+  version: '21.8.1',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1950,7 +1950,7 @@ export const ACHIEVEMENTS = [
   { id: 'all_towers', name: '校园建设标兵', desc: `建造过全部 ${Object.keys(TOWER_TYPES).length} 种防御塔`, kind: 'towersUsed', threshold: Object.keys(TOWER_TYPES).length },
   { id: 'all_maps', name: '走遍校园', desc: `在全部 ${Object.keys(MAPS).length} 张地图上作战`, kind: 'mapsPlayed', threshold: Object.keys(MAPS).length },
   { id: 'hero_six', name: '满级学长', desc: '英雄在一局内达到 Lv.6', kind: 'maxHeroLevel', threshold: 6 },
-  { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次 Boss 阶段转换', kind: 'bossPhases', threshold: 3 },
+  { id: 'boss_phase', name: '阶段终结者', desc: '触发 3 次首领阶段转换', kind: 'bossPhases', threshold: 3 },
   { id: 'drone_hunter', name: '空域管制', desc: '累计击落 20 架航拍无人机', kind: 'droneKills', threshold: 20 },
   { id: 'lab_master', name: '连锁反应', desc: '用实验室塔击败 40 个敌人', kind: 'labKills', threshold: 40 },
   { id: 'all_legends', name: '传说收集者', desc: `通关全部 ${LEGENDS.length} 个校园传说`, kind: 'legendStars', threshold: LEGENDS.length },

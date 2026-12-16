@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
-  <title>红果园保卫战 · 3D 校园塔防</title>
+  <title>红果园保卫战 · 秋日守卫</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -22,9 +22,9 @@
         </svg>
       </div>
       <div class="loading-title">红果园保卫战</div>
-      <div class="loading-sub">正在生成校园…</div>
+      <div class="loading-sub">校园正在苏醒…</div>
       <div class="loading-bar"><i></i></div>
-      <div class="loading-meta">红果园 · 3D 校园塔防</div>
+      <div class="loading-meta">红果园 · 秋日守卫</div>
     </div>
 
     <header id="hud" class="hud hidden">
@@ -181,7 +181,7 @@
       <button id="titleSettingsBtn" class="title-sound title-settings-btn hud-btn" data-icon="settings" aria-label="设置"></button>
       <button id="titleSoundBtn" class="title-sound hud-btn" aria-label="音效开关"></button>
       <div class="title-content">
-        <div class="eyebrow"><span class="eyebrow-line"></span>红果园 · 3D 校园塔防<span class="eyebrow-line"></span></div>
+        <div class="eyebrow"><span class="eyebrow-line"></span>红果园 · 秋日守卫<span class="eyebrow-line"></span></div>
         <h1 class="game-title"><span class="title-accent">红果园</span><span>保卫战</span></h1>
         <p class="title-lead">银杏落满大道，期末周兵临城下。<br />在思源楼前，筑起最后一道防线。</p>
         <div class="title-primary-actions">
@@ -246,7 +246,6 @@
           <path d="M50 88 L50 61 C31 61 13 53 7 37 C25 39 41 46 50 57 C59 46 75 39 93 37 C87 53 69 61 50 61 Z" />
         </svg>
       </div>
-      <footer class="title-footer"><span>低多边形校园 · 实时生成</span><span>低多边形校园 · 2026</span></footer>
     </div>
 
     <div id="saveTransferModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="saveTransferTitle">
@@ -424,7 +423,7 @@
         </nav>
         <section class="archive-tab-panel" data-archive-panel="challenges">
           <div id="archiveChallenges" class="archive-challenges"></div>
-          <p class="archive-note">挑战每天/每周按日期生成；完成后可获得校园贡献，可重玩但不再重复奖励。</p>
+          <p class="archive-note">挑战每天 / 每周轮换；完成后可获得校园贡献，可重玩但不再重复奖励。</p>
         </section>
         <section class="archive-tab-panel hidden" data-archive-panel="achievements">
           <div id="archiveAchievementSummary" class="archive-summary"></div>
@@ -493,7 +492,6 @@
               <button type="button" data-quality="balanced">均衡</button>
               <button type="button" data-quality="low">低</button>
             </div></div>
-            <label class="setting-switch" title="显示 FPS"><span>FPS</span><input id="showFpsToggle" type="checkbox"><i></i></label>
             <label class="setting-switch" title="显示伤害数字"><span>伤害数字</span><input id="showDamageToggle" type="checkbox"><i></i></label>
             <label class="setting-switch" title="显示小地图"><span>小地图</span><input id="minimapToggle" type="checkbox"><i></i></label>
             <label class="setting-switch" title="减少界面动态"><span>减少动态</span><input id="reduceMotionToggle" type="checkbox"><i></i></label>
@@ -597,7 +595,7 @@
         <button id="restartBtn" class="primary-btn">再守一次</button>
         <div class="result-secondary">
           <button id="resultNextBtn" class="ghost-btn hidden">下一关</button>
-          <button id="resultNgPlusBtn" class="ghost-btn">NG+1</button>
+          <button id="resultNgPlusBtn" class="ghost-btn" type="button">进阶再战</button>
           <button id="resultCampaignBtn" class="ghost-btn">校园战役</button>
           <button id="resultShareBtn" class="ghost-btn">分享</button>
           <button id="resultHelpBtn" class="ghost-btn">查看玩法</button>
@@ -605,7 +603,6 @@
       </div>
     </div>
 
-    <div id="fpsMeter" class="fps-meter hidden">60 FPS</div>
 
     <div id="photoOverlay" class="photo-overlay hidden">
       <div class="photo-bar">

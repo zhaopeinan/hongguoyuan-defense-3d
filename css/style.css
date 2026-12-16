@@ -2415,29 +2415,10 @@ body.photo-mode .hud,
 body.photo-mode .dock,
 body.photo-mode .ability-btn,
 body.photo-mode .minimap,
-body.photo-mode .fps-meter,
 body.photo-mode .toasts,
 body.photo-mode .floaters {
   display: none !important;
 }
-
-.fps-meter {
-  position: absolute;
-  top: calc(54px + var(--safe-top));
-  right: calc(14px + var(--safe-right));
-  z-index: 35;
-  padding: 3px 8px;
-  border-radius: 999px;
-  font-family: ui-monospace, Menlo, Consolas, monospace;
-  font-size: 9.5px;
-  letter-spacing: 0.04em;
-  color: var(--cream-dim);
-  background: rgba(6, 22, 35, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  pointer-events: none;
-  white-space: nowrap;
-}
-
 
 /* campaign */
 .campaign-modal {
@@ -5352,24 +5333,6 @@ body.photo-mode .floaters {
   50% { transform: translate(10px, -10px) rotate(-12deg); }
 }
 
-.title-footer {
-  position: absolute;
-  left: calc(6vw + var(--safe-left));
-  right: calc(4vw + var(--safe-right));
-  bottom: calc(12px + var(--safe-bottom));
-  z-index: 2;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 12px;
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
-  color: rgba(217, 205, 184, 0.5);
-  pointer-events: none;
-}
-
-.title-footer span:first-child { display: none !important; }
-
 /* --------------------------------------------------------------- rotate */
 .rotate-hint {
   display: none;
@@ -5625,9 +5588,6 @@ body.sheet-open .ability-btn {
     font-size: 9px;
   }
 
-  .title-footer {
-    font-size: 8.5px;
-  }
 }
 
 @media (max-width: 760px) {

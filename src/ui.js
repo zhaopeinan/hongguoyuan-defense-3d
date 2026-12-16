@@ -213,9 +213,9 @@ export class UI {
       'photoOverlay', 'photoShareBtn', 'photoSaveBtn', 'photoExitBtn',
       'settingsModal', 'masterVolume', 'masterVolumeValue', 'musicVolume',
       'musicVolumeValue', 'sfxVolume', 'sfxVolumeValue', 'qualityGroup',
-      'showFpsToggle', 'showDamageToggle', 'cameraSensitivity', 'cameraSensitivityValue', 'saveTransferBtn', 'saveTransferModal', 'saveTransferText', 'saveCopyBtn', 'saveImportBtn', 'saveResetBtn', 'saveTransferPreview',
+      'showDamageToggle', 'cameraSensitivity', 'cameraSensitivityValue', 'saveTransferBtn', 'saveTransferModal', 'saveTransferText', 'saveCopyBtn', 'saveImportBtn', 'saveResetBtn', 'saveTransferPreview',
       'invertCameraToggle', 'minimapToggle', 'reduceMotionToggle', 'highContrastToggle', 'largeTextToggle', 'difficultyGroup',
-      'autoWaveToggle', 'minimap', 'resetSettingsBtn', 'targetModes', 'fpsMeter',
+      'autoWaveToggle', 'minimap', 'resetSettingsBtn', 'targetModes',
       'abilityBtn', 'abilityState', 'abilityRing',
       'resultModal', 'resultBadge', 'resultStars', 'resultTitle', 'resultSub', 'resultObjectives',
       'resultWaves', 'resultKills', 'resultLeaks', 'resultCoins', 'resultTime',
@@ -259,7 +259,7 @@ export class UI {
       const first = def.levels[0];
       const stats = typeId === 'library'
         ? `光环 ${first.auraRange.toFixed(1)}m · +${Math.round(first.rangeBoost * 100)}% 射程`
-        : `射程 ${first.range.toFixed(1)}m · DPS ${Math.round(first.damage / first.rate)}`;
+        : `射程 ${first.range.toFixed(1)}m · 秒伤 ${Math.round(first.damage / first.rate)}`;
       btn.innerHTML = `
         <span class="tc-icon"><img class="tc-thumb" src="assets/image/thumbs/tower-${typeId}.png" alt=""></span>
         <span class="tc-main">
@@ -952,10 +952,6 @@ export class UI {
       this.commitSettings();
       this.sfx.click();
     });
-    this.el.showFpsToggle.addEventListener('change', () => {
-      this.settings.showFps = this.el.showFpsToggle.checked;
-      this.commitSettings();
-    });
     this.el.showDamageToggle.addEventListener('change', () => {
       this.settings.showDamageNumbers = this.el.showDamageToggle.checked;
       this.commitSettings();
@@ -1011,7 +1007,6 @@ export class UI {
     setRange('musicVolume', 'musicVolumeValue', settings.musicVolume);
     setRange('sfxVolume', 'sfxVolumeValue', settings.sfxVolume);
     setRange('cameraSensitivity', 'cameraSensitivityValue', settings.cameraSensitivity);
-    this.el.showFpsToggle.checked = Boolean(settings.showFps);
     this.el.showDamageToggle.checked = Boolean(settings.showDamageNumbers);
     this.el.invertCameraToggle.checked = Boolean(settings.invertCameraY);
     this.el.minimapToggle.checked = settings.showMinimap !== false;
@@ -2041,7 +2036,7 @@ export class UI {
     const data = this.lastResult;
     const text = data
       ? `我在《红果园保卫战》守住了 ${data.wavesCleared}/${data.totalWaves} 波，击败 ${data.kills} 个敌人，获得 ${data.coinsEarned} 银杏币。`
-      : '红果园保卫战 · 3D 校园塔防';
+      : '红果园保卫战 · 秋日守卫';
     try {
       if (navigator.share) {
         await navigator.share({ title: '红果园保卫战', text });
@@ -2556,7 +2551,7 @@ export class UI {
       const nextDps = !info.support && info.nextStats?.rate ? info.nextStats.damage / info.nextStats.rate : 0;
       let preview = '';
       if (currentDps > 0 && nextDps > 0 && Math.round(currentDps) !== Math.round(nextDps)) {
-        preview = ` · DPS ${Math.round(currentDps)}→${Math.round(nextDps)}`;
+        preview = ` · 秒伤 ${Math.round(currentDps)}→${Math.round(nextDps)}`;
       } else {
         const currentRange = info.support ? info.stats.auraRange : info.stats.range;
         const nextRange = info.support ? info.nextStats?.auraRange : info.nextStats?.range;
@@ -2670,7 +2665,11 @@ export class UI {
         : '再布一次防线吧，这一次会守得更久。';
     }
     this.el.resultNgPlusBtn.classList.toggle('hidden', !won);
-    if (won) this.el.resultNgPlusBtn.textContent = `NG+${(this.game.ngPlus || 0) + 1}`;
+    if (won) {
+      const round = (this.game.ngPlus || 0) + 1;
+      this.el.resultNgPlusBtn.textContent = `进阶再战 · 第 ${round} 轮`;
+      this.el.resultNgPlusBtn.title = '敌人更强，保留熟练度再守一轮';
+    }
     this.nextResultTarget = null;
     if (won && this.game.chapter) {
       const index = CHAPTERS.findIndex((chapter) => chapter.id === this.game.chapterId);
