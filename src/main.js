@@ -6,6 +6,7 @@ import { TapSync } from './tap.js';
 import { Sfx } from './audio.js';
 import { clamp, smoothstep } from './utils.js';
 import { loadSave } from './save.js';
+import { MAPS } from './tuning.js';
 
 const canvas = document.getElementById('scene');
 const loading = document.getElementById('loading');
@@ -88,13 +89,14 @@ const lookTarget = new THREE.Vector3();
 let hasRenderedOnce = false;
 let frameCount = 0;
 
-const ORBIT_LIMITS = {
-  minYaw: baseYaw - 1.15,
-  maxYaw: baseYaw + 1.15,
-  minPitch: 0.62,
-  maxPitch: 1.34,
-  minZoom: 0.6,
-  maxZoom: 1.9,
+// Mobile tower-defense camera: one fixed reading angle, pan + pinch zoom.
+// Free yaw/pitch rotation is intentionally removed; it breaks spatial memory
+// and competes with the tap that places a tower.
+const CAMERA_LIMITS = {
+  minZoom: 0.85,
+  maxZoom: 1.3,
+  panMargin: 1.8,
+  panSpeed: 0.014,
 };
 const orbit = {
   yaw: baseYaw,
@@ -104,18 +106,68 @@ const orbit = {
   targetPitch: basePitch,
   targetZoom: 1,
 };
+const cameraFocus = cameraTarget.clone();
+const cameraFocusTarget = cameraTarget.clone();
+let cameraBounds = null;
+let cameraMapId = null;
+let lastGamePhase = game.phase;
+
+function mapCameraBounds(mapId) {
+  const map = MAPS[mapId] || MAPS.siyuan;
+  const points = (map?.path || []).map((point) => (Array.isArray(point) ? point : [point.x, point.z]));
+  for (const pad of map?.pads || []) points.push([pad.x, pad.z]);
+  if (!points.length) return { minX: -8, maxX: 8, minZ: -8, maxZ: 8, cx: 0, cz: 0 };
+  const xs = points.map(([x]) => x);
+  const zs = points.map(([, z]) => z);
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const minZ = Math.min(...zs);
+  const maxZ = Math.max(...zs);
+  return { minX, maxX, minZ, maxZ, cx: (minX + maxX) / 2, cz: (minZ + maxZ) / 2 };
+}
+
+function setCameraFocus(x, z, instant = false) {
+  let nextX = x;
+  let nextZ = z;
+  if (cameraBounds) {
+    const margin = CAMERA_LIMITS.panMargin;
+    nextX = clamp(x, cameraBounds.minX - margin, cameraBounds.maxX + margin);
+    nextZ = clamp(z, cameraBounds.minZ - margin, cameraBounds.maxZ + margin);
+  }
+  cameraFocusTarget.set(nextX, cameraTarget.y, nextZ);
+  if (instant) cameraFocus.set(nextX, cameraTarget.y, nextZ);
+}
+
+function syncCameraMap() {
+  if (game.mapId !== cameraMapId) {
+    cameraMapId = game.mapId;
+    cameraBounds = mapCameraBounds(game.mapId);
+    setCameraFocus(cameraBounds.cx, cameraBounds.cz, true);
+  }
+  if (game.phase !== lastGamePhase) {
+    if (game.phase === 'prep' && lastGamePhase === 'title') {
+      setCameraFocus(cameraBounds.cx, cameraBounds.cz, true);
+      orbit.zoom = 1;
+      orbit.targetZoom = 1;
+    }
+    lastGamePhase = game.phase;
+  }
+}
 
 function resetCamera() {
   orbit.targetYaw = baseYaw;
   orbit.targetPitch = basePitch;
+  orbit.zoom = 1;
   orbit.targetZoom = 1;
+  const bounds = cameraBounds || mapCameraBounds(game.mapId);
+  setCameraFocus(bounds.cx, bounds.cz, true);
 }
 
 function fitDistance() {
   const aspect = Math.max(0.35, window.innerWidth / Math.max(1, window.innerHeight));
   const vFov = THREE.MathUtils.degToRad(camera.fov);
-  const neededHeight = 39;
-  const neededWidth = 55;
+  const neededHeight = window.innerHeight < 410 ? 46 : 42;
+  const neededWidth = 58;
   const distanceForHeight = neededHeight / (2 * Math.tan(vFov / 2));
   const distanceForWidth = neededWidth / (2 * Math.tan(vFov / 2) * aspect);
   return Math.max(distanceForHeight, distanceForWidth);
@@ -163,10 +215,12 @@ if (window.visualViewport) {
 }
 
 function updateCamera(dt) {
+  syncCameraMap();
   const damping = 1 - Math.exp(-14 * Math.min(0.05, dt));
   orbit.yaw += (orbit.targetYaw - orbit.yaw) * damping;
   orbit.pitch += (orbit.targetPitch - orbit.pitch) * damping;
   orbit.zoom += (orbit.targetZoom - orbit.zoom) * damping;
+  cameraFocus.lerp(cameraFocusTarget, damping);
 
   const cosPitch = Math.cos(orbit.pitch);
   orbitDirection.set(
@@ -180,7 +234,7 @@ function updateCamera(dt) {
   const sway = Math.sin(game.realTime * 0.11) * 0.08;
   mixedDirection.copy(titleDirection).applyAxisAngle(upAxis, 0.24 + sway);
 
-  basePosition.copy(cameraTarget).addScaledVector(orbitDirection, distance);
+  basePosition.copy(cameraFocus).addScaledVector(orbitDirection, distance);
   titlePosition.copy(cameraTarget).addScaledVector(mixedDirection, titleDistance);
   titlePosition.y += 1.2;
 
@@ -195,7 +249,7 @@ function updateCamera(dt) {
     );
   }
   camera.position.add(shakeOffset);
-  lookTarget.copy(cameraTarget);
+  lookTarget.copy(cameraTarget).lerp(cameraFocus, blend);
   if (!settings.reduceMotion) {
     lookTarget.x += Math.sin(game.realTime * 43) * 0.04 * game.shake;
     lookTarget.y += Math.cos(game.realTime * 49) * 0.035 * game.shake;
@@ -332,8 +386,8 @@ window.addEventListener('pointermove', (event) => {
       if (distance > 0) {
         orbit.targetZoom = clamp(
           gesture.pinchStartZoom * (gesture.pinchStartDist / distance),
-          ORBIT_LIMITS.minZoom,
-          ORBIT_LIMITS.maxZoom,
+          CAMERA_LIMITS.minZoom,
+          CAMERA_LIMITS.maxZoom,
         );
       }
     }
@@ -353,16 +407,13 @@ window.addEventListener('pointermove', (event) => {
   if (gesture.moved) {
     const sensitivity = (Number(settings.cameraSensitivity) || 100) / 100;
     const invert = settings.invertCameraY ? -1 : 1;
-    orbit.targetYaw = clamp(
-      orbit.targetYaw - dx * 0.0035 * sensitivity,
-      ORBIT_LIMITS.minYaw,
-      ORBIT_LIMITS.maxYaw,
-    );
-    orbit.targetPitch = clamp(
-      orbit.targetPitch - dy * 0.003 * sensitivity * invert,
-      ORBIT_LIMITS.minPitch,
-      ORBIT_LIMITS.maxPitch,
-    );
+    const speed = CAMERA_LIMITS.panSpeed * orbit.zoom * sensitivity;
+    const cos = Math.cos(orbit.yaw);
+    const sin = Math.sin(orbit.yaw);
+    // Drag the map with the finger: content follows the pointer.
+    const nx = cameraFocusTarget.x + (-dx * cos - dy * sin * invert) * speed;
+    const nz = cameraFocusTarget.z + (dx * sin - dy * cos * invert) * speed;
+    setCameraFocus(nx, nz);
   }
 });
 
@@ -406,8 +457,8 @@ canvas.addEventListener('wheel', (event) => {
   const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
   orbit.targetZoom = clamp(
     orbit.targetZoom * Math.exp(delta * 0.0012),
-    ORBIT_LIMITS.minZoom,
-    ORBIT_LIMITS.maxZoom,
+    CAMERA_LIMITS.minZoom,
+    CAMERA_LIMITS.maxZoom,
   );
 }, { passive: false });
 
@@ -527,18 +578,21 @@ window.__TD__ = {
   resetCamera,
   setCamera: (state = {}) => {
     if (Number.isFinite(state.yaw)) {
-      orbit.targetYaw = Math.max(ORBIT_LIMITS.minYaw, Math.min(ORBIT_LIMITS.maxYaw, state.yaw));
-      orbit.yaw = orbit.targetYaw;
+      orbit.targetYaw = state.yaw;
+      orbit.yaw = state.yaw;
     }
     if (Number.isFinite(state.pitch)) {
-      orbit.targetPitch = Math.max(ORBIT_LIMITS.minPitch, Math.min(ORBIT_LIMITS.maxPitch, state.pitch));
-      orbit.pitch = orbit.targetPitch;
+      orbit.targetPitch = state.pitch;
+      orbit.pitch = state.pitch;
     }
     if (Number.isFinite(state.zoom)) {
-      orbit.targetZoom = Math.max(ORBIT_LIMITS.minZoom, Math.min(ORBIT_LIMITS.maxZoom, state.zoom));
+      orbit.targetZoom = Math.max(CAMERA_LIMITS.minZoom, Math.min(CAMERA_LIMITS.maxZoom, state.zoom));
       orbit.zoom = orbit.targetZoom;
     }
-    return { ...orbit };
+    if (Number.isFinite(state.x) && Number.isFinite(state.z)) {
+      setCameraFocus(state.x, state.z, true);
+    }
+    return { ...orbit, x: cameraFocus.x, z: cameraFocus.z };
   },
   audioState: () => ({
     context: sfx.ctx ? sfx.ctx.state : null,
@@ -562,7 +616,11 @@ window.__TD__ = {
     targetYaw: orbit.targetYaw,
     targetPitch: orbit.targetPitch,
     targetZoom: orbit.targetZoom,
-    distance: camera.position.distanceTo(cameraTarget),
+    distance: camera.position.distanceTo(cameraFocus),
+    focusX: cameraFocus.x,
+    focusZ: cameraFocus.z,
+    minZoom: CAMERA_LIMITS.minZoom,
+    maxZoom: CAMERA_LIMITS.maxZoom,
   }),
   screenProject: (x, y, z) => {
     const vector = new THREE.Vector3(x, y, z).project(camera);
@@ -572,5 +630,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '21.8.1',
+  version: '21.9.0',
 };

@@ -6954,3 +6954,91 @@ body.reduce-motion .tutorial-focus {
   outline: 2px solid var(--gold-light);
   outline-offset: 2px;
 }
+
+/* Compact landscape HUD: keep the road and tower pads out from under the
+   command chrome on short / narrow phones. */
+@media (max-width: 720px), (max-height: 440px) {
+  .minimap { display: none; }
+
+  .dock {
+    gap: 6px;
+    padding: 0 calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
+  }
+
+  .next-wave {
+    min-width: 0;
+    max-width: 152px;
+    padding: 4px 7px 5px;
+    border-radius: 10px;
+  }
+
+  .next-head { margin-bottom: 3px; gap: 6px; }
+  .next-head > span { font-size: 8px; letter-spacing: 0.1em; }
+  .next-head small { font-size: 8px; }
+  .next-enemies { gap: 2px 6px; min-height: 14px; }
+  .enemy-chip { gap: 2px; font-size: 8px; }
+  .enemy-chip svg { width: 12px; height: 12px; }
+
+  .hero-card {
+    width: 148px;
+    bottom: calc(74px + var(--safe-bottom));
+    padding: 4px 6px;
+    gap: 5px;
+    border-radius: 10px;
+  }
+  .hero-avatar { width: 28px; height: 28px; font-size: 12px; }
+  .hero-card-top b { font-size: 9px; }
+  .hero-card-top span { font-size: 8px; }
+  .hero-hp { height: 4px; }
+  .hero-xp, .hero-state { display: none; }
+
+  .ability-btn {
+    width: 54px;
+    min-height: 46px;
+    bottom: calc(6px + var(--safe-bottom));
+    padding: 3px;
+    border-radius: 11px;
+  }
+  .ability-btn .ability-name { font-size: 7.5px; }
+  .ability-btn .ability-state { font-size: 6.5px; }
+  .hero-skill {
+    left: calc(50% + 33px);
+    bottom: calc(6px + var(--safe-bottom));
+    width: 54px;
+    min-height: 46px;
+    padding: 3px;
+    border-radius: 11px;
+  }
+  .hero-skill .hero-skill-name { font-size: 7.5px; }
+  .hero-skill .hero-skill-state { font-size: 6.5px; }
+  .hero-ultimate {
+    left: calc(50% + 33px);
+    bottom: calc(60px + var(--safe-bottom));
+  }
+
+  .start-btn {
+    width: 158px;
+    min-height: 46px;
+    padding: 6px 12px;
+    border-radius: 11px;
+  }
+  .start-btn span { font-size: 13px; }
+  .start-btn small { font-size: 8px; }
+  .wave-hint { display: none; }
+
+  .sheet {
+    width: calc(100% - 10px);
+    padding: 6px 8px 8px;
+    border-radius: 13px;
+    bottom: calc(5px + var(--safe-bottom));
+  }
+  .build-sheet { max-height: 152px; }
+  .tower-sheet { max-height: 236px; }
+  .sheet-head { margin-bottom: 3px; }
+  .sheet-head h2 { font-size: 12px; }
+  .sheet-head p { display: none; }
+  .tower-card { flex-basis: 122px; padding: 5px 6px; gap: 5px; }
+  .tc-icon { width: 30px; height: 30px; }
+  .tc-top b { font-size: 11px; }
+  .tc-stats, .tc-tag { font-size: 7.5px; }
+}

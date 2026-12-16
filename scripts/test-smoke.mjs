@@ -292,15 +292,30 @@ for (const viewport of viewports) {
   await page.waitForTimeout(1600);
   check('game starts', !(await visible('#titleScreen')));
   await page.waitForFunction(() => window.__TD__.game.introBlend >= 0.999, null, { timeout: 5000 });
-  await page.evaluate(() => window.__TD__.setCamera({ yaw: 0 }));
-  await page.waitForTimeout(200);
-  const centerDistance = (await page.evaluate(() => window.__TD__.cameraState())).distance;
-  await page.evaluate(() => window.__TD__.setCamera({ yaw: -1.0, pitch: 0.75 }));
-  await page.waitForTimeout(200);
-  const cameraState = await page.evaluate(() => window.__TD__.cameraState());
-  check('camera orbit responds at limits', Math.abs(cameraState.yaw + 1.0) < 0.01 && cameraState.pitch >= 0.62 && cameraState.pitch <= 1.34, JSON.stringify(cameraState));
-  check('camera distance stays fixed while rotating', Math.abs(cameraState.distance - centerDistance) < 0.2, `${centerDistance} vs ${cameraState.distance}`);
+  const cameraBefore = await page.evaluate(() => window.__TD__.cameraState());
+  const cameraViewport = page.viewportSize();
+  const panX = cameraViewport.width * 0.5;
+  const panY = cameraViewport.height * 0.45;
+  await page.mouse.move(panX, panY);
+  await page.mouse.down();
+  await page.mouse.move(panX + 120, panY + 50, { steps: 6 });
+  await page.mouse.up();
+  await page.waitForTimeout(350);
+  const cameraPanned = await page.evaluate(() => window.__TD__.cameraState());
+  check('camera pan moves focus',
+    Math.abs(cameraPanned.focusX - cameraBefore.focusX) + Math.abs(cameraPanned.focusZ - cameraBefore.focusZ) > 0.2,
+    JSON.stringify({ before: cameraBefore, after: cameraPanned }));
+  check('camera pan keeps fixed yaw and pitch',
+    Math.abs(cameraPanned.yaw - cameraBefore.yaw) < 0.01 && Math.abs(cameraPanned.pitch - cameraBefore.pitch) < 0.01);
+  await page.evaluate(() => window.__TD__.setCamera({ zoom: 5 }));
+  const zoomMax = await page.evaluate(() => window.__TD__.cameraState().zoom);
+  await page.evaluate(() => window.__TD__.setCamera({ zoom: 0.1 }));
+  const zoomMin = await page.evaluate(() => window.__TD__.cameraState().zoom);
+  check('camera zoom clamps', zoomMax <= 1.31 && zoomMin >= 0.84, `${zoomMin}-${zoomMax}`);
   await page.evaluate(() => window.__TD__.resetCamera());
+  await page.waitForTimeout(300);
+  const cameraReset = await page.evaluate(() => window.__TD__.cameraState());
+  check('camera reset restores default zoom', Math.abs(cameraReset.zoom - 1) < 0.02);
   check('tower cards use 3D thumbs', (await page.locator('#towerCards img.tc-thumb').count()) === Object.keys(TOWER_TYPES).length);
   check('tower card thumbs loaded', await page.locator('#towerCards img.tc-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.evaluate(() => {
