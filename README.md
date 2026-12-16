@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-21.9.0-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-21.10.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
@@ -95,7 +95,7 @@ python3 -m http.server 8123
 ```bash
 # 可选：把 TapTap Client ID / Token 写入 android/local.properties（已在 gitignore）
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-21.9.0.apk
+adb install -r dist/HongguoyuanDefense-21.10.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
@@ -106,7 +106,8 @@ adb install -r dist/HongguoyuanDefense-21.9.0.apk
 
 ## 操作
 
-- **视角**：单指拖动平移；双指捏合或鼠标滚轮缩放；HUD 右上角 ↺ 或键盘 `R` 复位。
+- **视角**：单指拖动平移；双指捏合或鼠标滚轮缩放；双击空地、HUD 右上角 ↺ 或键盘 `R` 复位。小地图按钮可展开地图并点击跳转。
+- **建造/升级**：点击塔位选择塔，按住塔卡可预览射程；双击已建塔直接升级。波次中打开建造/升级面板会自动暂停，关闭后继续。
 - **建造**：点击发光的圆形塔位，选择防御塔；点击已建塔可升级，Lv.3 时二选一分支，或按 70% 返还出售。
 - **英雄**：点击左下角英雄卡，再点地面移动；英雄自动攻击、阻挡，倒下后会复活。
 - **技能**：校钟长鸣、英雄主动技能与 Lv.6 终极技能均有冷却环；暂停面板可查看本关 3 星目标。

@@ -19,8 +19,8 @@ android {
         applicationId 'com.hongguoyuan.defense3d'
         minSdk 24
         targetSdk 36
-        versionCode 285
-        versionName '21.9.0'
+        versionCode 286
+        versionName '21.10.0'
         buildConfigField 'String', 'TAPTAP_CLIENT_ID', "\"${tapClientId}\""
         buildConfigField 'String', 'TAPTAP_CLIENT_TOKEN', "\"${tapClientToken}\""
     }

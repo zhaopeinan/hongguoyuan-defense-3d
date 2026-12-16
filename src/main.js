@@ -71,6 +71,7 @@ const tap = new TapSync({
 });
 ui.tap = tap;
 game.tap = tap;
+game.onFocusWorld = (x, z) => ensureWorldVisible(x, z);
 window.__TD_TAP__ = tap;
 tap.init();
 
@@ -108,6 +109,7 @@ const orbit = {
 };
 const cameraFocus = cameraTarget.clone();
 const cameraFocusTarget = cameraTarget.clone();
+let lastEmptyTapAt = 0;
 let cameraBounds = null;
 let cameraMapId = null;
 let lastGamePhase = game.phase;
@@ -161,6 +163,30 @@ function resetCamera() {
   orbit.targetZoom = 1;
   const bounds = cameraBounds || mapCameraBounds(game.mapId);
   setCameraFocus(bounds.cx, bounds.cz, true);
+}
+
+function ensureWorldVisible(x, z) {
+  const vector = new THREE.Vector3(x, 0.3, z).project(camera);
+  if (vector.z > 1) return;
+  const marginX = 92;
+  const marginTop = 82;
+  const marginBottom = 118;
+  const sx = (vector.x * 0.5 + 0.5) * window.innerWidth;
+  const sy = (-vector.y * 0.5 + 0.5) * window.innerHeight;
+  let dx = 0;
+  let dy = 0;
+  if (sx < marginX) dx = marginX - sx;
+  else if (sx > window.innerWidth - marginX) dx = window.innerWidth - marginX - sx;
+  if (sy < marginTop) dy = marginTop - sy;
+  else if (sy > window.innerHeight - marginBottom) dy = window.innerHeight - marginBottom - sy;
+  if (!dx && !dy) return;
+  const speed = CAMERA_LIMITS.panSpeed * orbit.zoom;
+  const cos = Math.cos(orbit.yaw);
+  const sin = Math.sin(orbit.yaw);
+  setCameraFocus(
+    cameraFocusTarget.x + (-dx * cos - dy * sin) * speed,
+    cameraFocusTarget.z + (dx * sin - dy * cos) * speed,
+  );
 }
 
 function fitDistance() {
@@ -390,6 +416,26 @@ window.addEventListener('pointermove', (event) => {
           CAMERA_LIMITS.maxZoom,
         );
       }
+      if (gesture.pinchStartMid && gesture.pinchStartFocus) {
+        const points = [...activePointers.values()];
+        const mid = {
+          x: (points[0].x + points[1].x) / 2,
+          y: (points[0].y + points[1].y) / 2,
+        };
+        const dx = mid.x - gesture.pinchStartMid.x;
+        const dy = mid.y - gesture.pinchStartMid.y;
+        const sensitivity = (Number(settings.cameraSensitivity) || 100) / 100;
+        const invert = settings.invertCameraY ? -1 : 1;
+        const speed = CAMERA_LIMITS.panSpeed * orbit.zoom * sensitivity;
+        const cos = Math.cos(orbit.yaw);
+        const sin = Math.sin(orbit.yaw);
+        // Pinch with two fingers also pans, keeping the map under the fingers
+        // while the zoom changes.
+        setCameraFocus(
+          gesture.pinchStartFocus.x + (-dx * cos - dy * sin * invert) * speed,
+          gesture.pinchStartFocus.z + (dx * sin - dy * cos * invert) * speed,
+        );
+      }
     }
     return;
   }
@@ -430,7 +476,14 @@ function endPointer(event, cancelled) {
         && elapsed < 650 && rect.width > 0 && rect.height > 0
         && insideCanvas(event.clientX, event.clientY, rect)) {
       const ndc = canvasNdc(event.clientX, event.clientY, rect);
-      game.hitAt(ndc.x, ndc.y);
+      const hit = game.hitAt(ndc.x, ndc.y);
+      const now = performance.now();
+      if (!hit && now - lastEmptyTapAt < 320) {
+        resetCamera();
+        lastEmptyTapAt = 0;
+      } else {
+        lastEmptyTapAt = hit ? 0 : now;
+      }
     }
     gesture = null;
     return;
@@ -630,5 +683,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '21.9.0',
+  version: '21.10.0',
 };

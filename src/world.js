@@ -493,6 +493,49 @@ export function buildWorld(scene, { mobile = false } = {}) {
       }
     }
 
+    // Route readability: a warm ring at the entrance, a cool ring at the
+    // core, and three chevrons showing the direction enemies walk.
+    const spawnPoint = mapCurve.getPointAt(0.02);
+    const spawnRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.85, 1.22, 28),
+      new THREE.MeshBasicMaterial({
+        color: '#f0c75e', transparent: true, opacity: 0.82,
+        side: THREE.DoubleSide, depthWrite: false, toneMapped: false,
+      }),
+    );
+    spawnRing.rotation.x = -Math.PI / 2;
+    spawnRing.position.set(spawnPoint.x, 0.13, spawnPoint.z);
+    group.add(spawnRing);
+
+    const endPoint = mapCurve.getPointAt(0.985);
+    const endRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.72, 1.05, 28),
+      new THREE.MeshBasicMaterial({
+        color: '#78c6e8', transparent: true, opacity: 0.7,
+        side: THREE.DoubleSide, depthWrite: false, toneMapped: false,
+      }),
+    );
+    endRing.rotation.x = -Math.PI / 2;
+    endRing.position.set(endPoint.x, 0.13, endPoint.z);
+    group.add(endRing);
+
+    const chevronMat = new THREE.MeshBasicMaterial({
+      color: '#f4d27c', transparent: true, opacity: 0.82,
+      depthWrite: false, toneMapped: false,
+    });
+    const chevronGeo = new THREE.ConeGeometry(0.42, 1.05, 4);
+    for (const t of [0.2, 0.52, 0.82]) {
+      const point = mapCurve.getPointAt(t);
+      const tangent = mapCurve.getTangentAt(t);
+      tangent.y = 0;
+      if (tangent.lengthSq() < 0.0001) continue;
+      tangent.normalize();
+      const chevron = new THREE.Mesh(chevronGeo, chevronMat);
+      chevron.position.set(point.x, 0.28, point.z);
+      chevron.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+      group.add(chevron);
+    }
+
     const plaza = new THREE.Mesh(new THREE.CircleGeometry(4.1, 44), mats.path);
     plaza.rotation.x = -Math.PI / 2;
     plaza.position.set(13.1, 0.08, -6.2);

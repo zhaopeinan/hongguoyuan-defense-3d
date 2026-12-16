@@ -316,6 +316,35 @@ for (const viewport of viewports) {
   await page.waitForTimeout(300);
   const cameraReset = await page.evaluate(() => window.__TD__.cameraState());
   check('camera reset restores default zoom', Math.abs(cameraReset.zoom - 1) < 0.02);
+  check('minimap toggle is available on compact HUD', await page.locator('#minimapBtn').isVisible());
+  await page.click('#minimapBtn');
+  await page.waitForTimeout(250);
+  check('minimap opens on demand', await page.locator('#minimap').isVisible());
+  const minimapBox = await page.locator('#minimap').boundingBox();
+  const focusBeforeMinimap = await page.evaluate(() => window.__TD__.cameraState());
+  await page.mouse.click(minimapBox.x + minimapBox.width * 0.22, minimapBox.y + minimapBox.height * 0.8);
+  await page.waitForTimeout(300);
+  const focusAfterMinimap = await page.evaluate(() => window.__TD__.cameraState());
+  check('minimap click pans camera',
+    Math.abs(focusAfterMinimap.focusX - focusBeforeMinimap.focusX) + Math.abs(focusAfterMinimap.focusZ - focusBeforeMinimap.focusZ) > 0.15);
+  await page.click('#minimapBtn');
+  await page.waitForTimeout(200);
+  check('minimap closes on demand', !(await page.locator('#minimap').isVisible()));
+
+  const chipType = await page.locator('#nextEnemies .enemy-chip').first().getAttribute('data-enemy-type');
+  await page.locator('#nextEnemies .enemy-chip').first().click();
+  await page.waitForTimeout(180);
+  check('enemy chip opens bestiary hint',
+    (await page.locator('#toasts').innerText()).includes(ENEMY_TYPES[chipType].name), chipType);
+
+  await page.evaluate(() => window.__TD__.choosePad(0));
+  await page.waitForTimeout(200);
+  await page.locator('#towerCards [data-type="ginkgo"]').dispatchEvent('pointerdown');
+  await page.waitForTimeout(150);
+  check('tower card press previews range', await page.evaluate(() => Boolean(window.__TD__.game.buildGhost?.group.visible) && window.__TD__.game.rangeRing.visible));
+  await page.click('#buildClose');
+  await page.waitForTimeout(150);
+  check('build card preview clears on close', !(await page.evaluate(() => Boolean(window.__TD__.game.buildGhost?.group.visible))));
   check('tower cards use 3D thumbs', (await page.locator('#towerCards img.tc-thumb').count()) === Object.keys(TOWER_TYPES).length);
   check('tower card thumbs loaded', await page.locator('#towerCards img.tc-thumb').evaluateAll((imgs) => imgs.every((img) => img.complete && img.naturalWidth > 0)));
   await page.evaluate(() => {
@@ -334,14 +363,36 @@ for (const viewport of viewports) {
   check('enemies killed', state.stats.kills > 0, `kills=${state.stats.kills}`);
   check('no leaks', state.stats.leaked === 0, `leaked=${state.stats.leaked}`);
   check('core alive', state.hp > 0 && state.hp <= state.maxHp, `hp=${state.hp}/${state.maxHp}`);
+  const doubleTap = await page.evaluate(() => {
+    const T = window.__TD__;
+    const tower = T.game.towers[0];
+    const point = T.screenProject(tower.pad.x, 0.2, tower.pad.z);
+    const ndcX = (point.x / window.innerWidth) * 2 - 1;
+    const ndcY = -((point.y / window.innerHeight) * 2 - 1);
+    const before = tower.level;
+    T.game.hitAt(ndcX, ndcY);
+    T.game.hitAt(ndcX, ndcY);
+    return { before, after: tower.level };
+  });
+  check('double tap tower upgrades', doubleTap.after > doubleTap.before, JSON.stringify(doubleTap));
+  await page.evaluate(() => {
+    const T = window.__TD__;
+    if (T.game.phase === 'prep') {
+      T.startWave();
+      T.advance(1);
+    }
+  });
+  await page.waitForTimeout(150);
   await page.evaluate(() => {
     const T = window.__TD__;
     T.ui.showTowerPanel(T.game.towers[0]);
   });
   await page.waitForTimeout(250);
+  check('tower sheet pauses an active wave', await page.evaluate(() => window.__TD__.game.paused === true));
   check('tower panel shows 3D thumb', await page.locator('#towerThumb').evaluate((img) => img.complete && img.naturalWidth > 0 && img.getAttribute('src').includes('tower-ginkgo')));
   await page.click('#towerClose');
   await page.waitForTimeout(150);
+  check('closing tower sheet resumes the wave', await page.evaluate(() => window.__TD__.game.paused === false));
   check('no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   if (viewport.width === 952) await page.screenshot({ path: '/tmp/hgy-smoke-952-game.png' });
 

@@ -36,6 +36,7 @@ export class Game {
     this.sfx = sfx;
     this.mobile = mobile;
     this.ui = null;
+    this.onFocusWorld = null;
     this.effects = new Effects(scene);
 
     this.phase = 'title';
@@ -57,6 +58,7 @@ export class Game {
     this.realTime = 0;
     this.selectedPad = null;
     this.selectedTower = null;
+    this.lastTowerTap = null;
     this.shake = 0;
     this.introBlend = 0;
     this.cameraStarted = false;
@@ -426,6 +428,7 @@ export class Game {
     this.stats = this.freshStats();
     this.selectedPad = null;
     this.selectedTower = null;
+    this.lastTowerTap = null;
     this.rangeRing.visible = false;
     this.rangeFill.visible = false;
     this.buildPreview.visible = false;
@@ -1737,7 +1740,9 @@ export class Game {
     let bestDistance = Infinity;
     for (const pad of this.world.pads) {
       const distance = Math.hypot(pad.x - point.x, pad.z - point.z);
-      if (distance <= 1.7 && distance < bestDistance) {
+      // Forgiving mobile target: a pad is a ~1.2-unit disc, but a finger tap
+      // can land well outside it on a tilted camera.
+      if (distance <= 2.2 && distance < bestDistance) {
         bestDistance = distance;
         bestPad = pad;
       }
@@ -1751,8 +1756,19 @@ export class Game {
       return false;
     }
     this.hero?.setSelected(false);
-    if (bestPad.tower) this.selectTower(bestPad.tower);
-    else this.selectPad(bestPad);
+    if (bestPad.tower) {
+      const tower = bestPad.tower;
+      const now = performance.now();
+      const isDoubleTap = this.lastTowerTap
+        && this.lastTowerTap.tower === tower
+        && now - this.lastTowerTap.at < 320;
+      this.selectTower(tower);
+      this.lastTowerTap = isDoubleTap ? null : { tower, at: now };
+      if (isDoubleTap) this.upgradeSelected();
+    } else {
+      this.lastTowerTap = null;
+      this.selectPad(bestPad);
+    }
     return true;
   }
 
@@ -1852,6 +1868,7 @@ export class Game {
     this.clearSelectionState();
     this.selectedPad = pad;
     this.world.setPadActive(pad, true);
+    this.onFocusWorld?.(pad.x, pad.z);
     this.buildPreview.visible = true;
     this.buildPreview.position.set(pad.x, 0.1, pad.z);
     this.rangeRing.visible = false;
@@ -1865,6 +1882,7 @@ export class Game {
     this.selectedPad = tower.pad;
     this.selectedTower = tower;
     this.world.setPadActive(tower.pad, true);
+    this.onFocusWorld?.(tower.pad.x, tower.pad.z);
     this.rangeRing.visible = true;
     this.rangeRing.material.color.set(tower.def.accent);
     this.rangeRing.material.opacity = 0.8;
@@ -1886,6 +1904,7 @@ export class Game {
     if (this.selectedPad) this.world.setPadActive(this.selectedPad, false);
     this.selectedPad = null;
     this.selectedTower = null;
+    this.lastTowerTap = null;
     this.rangeRing.visible = false;
     this.rangeFill.visible = false;
     this.buildPreview.visible = false;
@@ -2047,7 +2066,7 @@ export class Game {
     return this.speed;
   }
 
-  setPaused(paused) {
+  setPaused(paused, silent = false) {
     if (this.phase !== 'prep' && this.phase !== 'wave') return;
     this.paused = paused;
     if (paused) {
@@ -2061,7 +2080,7 @@ export class Game {
         if (this.hero.targetRing) this.hero.targetRing.visible = false;
       }
     }
-    this.ui?.showPause(paused);
+    if (!silent) this.ui?.showPause(paused);
     this.ui?.sync(true);
   }
 

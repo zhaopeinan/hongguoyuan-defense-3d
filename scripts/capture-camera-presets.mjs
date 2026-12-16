@@ -65,6 +65,13 @@ for (const viewport of [{ width: 952, height: 426 }, { width: 844, height: 390 }
   await page.evaluate(() => window.__TD__.choosePad(0));
   await page.waitForTimeout(350);
   await page.screenshot({ path: `/tmp/hgy-${prefix}-${viewport.width}-build.png` });
+  await page.click('#buildClose');
+  await page.waitForTimeout(200);
+  if (await page.locator('#minimapBtn').isVisible()) {
+    await page.click('#minimapBtn');
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `/tmp/hgy-${prefix}-${viewport.width}-minimap.png` });
+  }
   await page.close();
 }
 await browser.close();

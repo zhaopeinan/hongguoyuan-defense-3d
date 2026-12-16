@@ -173,6 +173,7 @@ export class UI {
     this.selectedPad = null;
     this.currentTower = null;
     this.helpReturnToPause = false;
+    this.sheetPauseOwned = false;
     this.settingsReturnToPause = false;
     this.onSettingsChanged = null;
     this.photoMode = false;
@@ -189,7 +190,7 @@ export class UI {
 
     const ids = [
       'hud', 'dock', 'hpValue', 'hpFill', 'coinValue', 'waveLabel', 'waveState', 'objectivesBtn', 'objectivePopover',
-      'speedBtn', 'speedText', 'soundBtn', 'pauseBtn', 'startWaveBtn', 'startWaveText', 'autoWaveFill',
+      'speedBtn', 'speedText', 'soundBtn', 'pauseBtn', 'minimapBtn', 'startWaveBtn', 'startWaveText', 'autoWaveFill',
       'startWaveSub', 'waveHint', 'nextTag', 'nextEnemies', 'buildPanel', 'towerPanel',
       'towerCards', 'towerName', 'towerDesc', 'towerLevel', 'towerDot', 'towerThumb', 'statDamage',
       'statRange', 'statRate', 'statExtra', 'upgradeBtn', 'upgradeText', 'upgradeCost',
@@ -224,6 +225,21 @@ export class UI {
     for (const id of ids) this.el[id] = document.getElementById(id);
     this.el.hpCard = this.el.hud.querySelector('.hp-card');
     this.el.nextHeadLabel = this.el.dock.querySelector('.next-head > span');
+    this.el.nextEnemies.addEventListener('click', (event) => {
+      const chip = event.target.closest('.enemy-chip[data-enemy-type]');
+      if (!chip) return;
+      const def = ENEMY_TYPES[chip.dataset.enemyType];
+      if (!def) return;
+      this.sfx.click();
+      this.toast(`${def.name} · ${def.blurb}`, 'info');
+    });
+    this.el.nextEnemies.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const chip = event.target.closest('.enemy-chip[data-enemy-type]');
+      if (!chip) return;
+      event.preventDefault();
+      chip.click();
+    });
     this.minimapCtx = this.el.minimap ? this.el.minimap.getContext('2d') : null;
 
     this.paintStaticIcons();
@@ -303,8 +319,17 @@ export class UI {
         clearHold();
         this.game.hideBuildRange();
       });
+      const previewRange = () => {
+        if (!this.selectedPad || this.selectedPad.tower) return;
+        this.game.showBuildRange(typeId);
+      };
+      btn.addEventListener('pointerenter', previewRange);
+      btn.addEventListener('pointerdown', previewRange);
+      btn.addEventListener('pointerleave', () => this.game.hideBuildGhost());
+      btn.addEventListener('pointercancel', () => this.game.hideBuildGhost());
       btn.addEventListener('click', () => {
         clearHold();
+        this.game.hideBuildGhost();
         if (!this.selectedPad) return;
         if (!available()) {
           const stars = this.game.towerUnlockStars?.[typeId] || 0;
@@ -375,6 +400,25 @@ export class UI {
       this.sfx.unlock();
       this.game.startWave();
       this.sync(true);
+    });
+    this.el.minimapBtn?.addEventListener('click', () => {
+      const open = !document.body.classList.contains('minimap-open');
+      document.body.classList.toggle('minimap-open', open);
+      this.el.minimapBtn.setAttribute('aria-pressed', String(open));
+      this.el.minimapBtn.setAttribute('aria-label', open ? '隐藏地图' : '显示地图');
+      this.sfx.click();
+      this.drawMinimap(this.game.phase);
+    });
+    this.el.minimap?.addEventListener('click', (event) => {
+      const geometry = this.buildMinimapGeometry();
+      if (!geometry || !window.__TD__?.setCamera) return;
+      const rect = this.el.minimap.getBoundingClientRect();
+      const px = (event.clientX - rect.left) * (this.el.minimap.width / Math.max(1, rect.width));
+      const py = (event.clientY - rect.top) * (this.el.minimap.height / Math.max(1, rect.height));
+      const x = geometry.minX + (px - geometry.offsetX) / geometry.scale;
+      const z = geometry.minZ + (py - geometry.offsetY) / geometry.scale;
+      window.__TD__.setCamera({ x, z });
+      this.sfx.click();
     });
     this.el.speedBtn.addEventListener('click', () => {
       this.sfx.click();
@@ -2436,6 +2480,7 @@ export class UI {
     document.body.classList.remove('photo-mode');
     this.photoMode = false;
     this.helpReturnToPause = false;
+    this.sheetPauseOwned = false;
     this.settingsReturnToPause = false;
   }
 
@@ -2446,6 +2491,7 @@ export class UI {
   showPause(show) {
     this.el.pauseModal.classList.toggle('hidden', !show);
     if (show) {
+      this.sheetPauseOwned = false;
       this.el.helpModal.classList.add('hidden');
       this.el.settingsModal.classList.add('hidden');
       const objectives = this.game.objectivesForRun() || [];
@@ -2467,9 +2513,23 @@ export class UI {
       this.el.pauseModal.classList.remove('hidden');
     }
     this.helpReturnToPause = false;
+    this.sheetPauseOwned = false;
+  }
+
+  pauseForSheet() {
+    if (this.game.phase !== 'wave' || this.game.paused || this.sheetPauseOwned) return;
+    this.sheetPauseOwned = true;
+    this.game.setPaused(true, true);
+  }
+
+  resumeFromSheet() {
+    if (!this.sheetPauseOwned) return;
+    this.sheetPauseOwned = false;
+    if (this.game.paused) this.game.setPaused(false, true);
   }
 
   showBuildPanel(pad) {
+    this.pauseForSheet();
     this.selectedPad = pad;
     this.currentTower = null;
     this.el.towerPanel.classList.add('hidden');
@@ -2483,6 +2543,7 @@ export class UI {
   }
 
   showTowerPanel(tower) {
+    this.pauseForSheet();
     this.selectedPad = tower.pad;
     this.currentTower = tower;
     this.el.buildPanel.classList.add('hidden');
@@ -2575,6 +2636,7 @@ export class UI {
   }
 
   clearSelection() {
+    this.resumeFromSheet();
     this.selectedPad = null;
     this.currentTower = null;
     this.el.buildPanel.classList.add('hidden');
@@ -2718,6 +2780,7 @@ export class UI {
     this.el.towerPanel.classList.add('hidden');
     this.el.hud.classList.add('hidden');
     document.body.classList.remove('sheet-open');
+    this.sheetPauseOwned = false;
     this.el.resultModal.classList.remove('hidden');
     this.el.pauseModal.classList.add('hidden');
     this.el.dock.classList.add('hidden');
@@ -2954,13 +3017,22 @@ export class UI {
       x: offsetX + (x - minX) * scale,
       y: offsetY + (z - minZ) * scale,
     });
-    this.minimapGeometry = { points: points.map((point) => mapPoint(point.x, point.z)), mapPoint, scale };
+    this.minimapGeometry = {
+      points: points.map((point) => mapPoint(point.x, point.z)),
+      mapPoint,
+      scale,
+      minX,
+      minZ,
+      offsetX,
+      offsetY,
+    };
     return this.minimapGeometry;
   }
 
   drawMinimap(phase) {
     if (!this.minimapCtx || !this.el.minimap) return;
-    const visible = this.settings.showMinimap !== false
+    const open = document.body.classList.contains('minimap-open');
+    const visible = (this.settings.showMinimap !== false || open)
       && (phase === 'prep' || phase === 'wave');
     this.el.minimap.classList.toggle('hidden', !visible);
     if (!visible) return;
@@ -3054,6 +3126,24 @@ export class UI {
     ctx.strokeStyle = 'rgba(247, 236, 216, 0.9)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
+
+    // camera focus / viewport
+    const cameraState = window.__TD__?.cameraState?.();
+    if (cameraState && Number.isFinite(cameraState.focusX) && Number.isFinite(cameraState.focusZ)) {
+      const focus = geometry.mapPoint(cameraState.focusX, cameraState.focusZ);
+      const viewW = 40;
+      const viewH = 28;
+      ctx.save();
+      ctx.setLineDash([3, 2]);
+      ctx.strokeStyle = 'rgba(120, 198, 232, 0.9)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(focus.x - viewW / 2, focus.y - viewH / 2, viewW, viewH);
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(focus.x, focus.y, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220, 245, 255, 0.95)';
+      ctx.fill();
+    }
 
     // hero
     const hero = this.game.hero;
@@ -3149,7 +3239,7 @@ export class UI {
       this.el.nextEnemies.dataset.key = key;
       this.el.nextEnemies.innerHTML = entries.map(([type, count]) => {
         const def = ENEMY_TYPES[type];
-        return `<span class="enemy-chip ${def.boss ? 'boss' : ''}">${icon('enemy-' + type)}×${count}</span>`;
+        return `<span class="enemy-chip ${def.boss ? 'boss' : ''}" data-enemy-type="${type}" role="button" tabindex="0" title="${def.name}：${def.blurb}">${icon('enemy-' + type)}×${count}</span>`;
       }).join('');
     }
     this.el.nextTag.classList.toggle('boss', boss);

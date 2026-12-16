@@ -633,10 +633,22 @@ body.sheet-open .dock {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  padding: 2px 4px;
+  border-radius: 6px;
   font-size: 11px;
   color: var(--cream-soft);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.enemy-chip:hover,
+.enemy-chip:focus-visible {
+  color: var(--cream);
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
 }
 
 .enemy-chip svg {
@@ -2338,9 +2350,12 @@ body.sheet-open .ability-btn {
   background: rgba(6, 22, 35, 0.76);
   border: 1px solid rgba(232, 182, 76, 0.16);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   opacity: 0.94;
 }
+
+.minimap-toggle { display: none; }
 
 .settings-actions {
   display: flex;
@@ -6958,7 +6973,9 @@ body.reduce-motion .tutorial-focus {
 /* Compact landscape HUD: keep the road and tower pads out from under the
    command chrome on short / narrow phones. */
 @media (max-width: 720px), (max-height: 440px) {
-  .minimap { display: none; }
+  .minimap-toggle { display: inline-flex; }
+  .minimap { display: none; pointer-events: none; }
+  body.minimap-open .minimap { display: block; pointer-events: auto; }
 
   .dock {
     gap: 6px;

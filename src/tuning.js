@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 秋日守卫',
-  version: '21.9.0',
+  version: '21.10.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
