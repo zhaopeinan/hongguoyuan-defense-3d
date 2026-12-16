@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { ACHIEVEMENTS, CHAPTERS, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
+import { ACHIEVEMENTS, CHAPTERS, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TOWER_UNLOCK_STARS, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
 import { Tower } from './towers.js';
 import { Enemy } from './enemies.js';
 import { Hero } from './heroes.js';
@@ -369,6 +369,14 @@ export class Game {
     this.challenge = challenge;
     this.challengeModifier = challenge?.modifier?.id || null;
     this.challengeReward = null;
+    this.metaStars = meta.stars || 0;
+    this.towerUnlockStars = TOWER_UNLOCK_STARS;
+    this.towerLockActive = Boolean(chapter || tutorial) && !level && !endless && !challenge;
+    this.availableTowerIds = new Set(
+      Object.keys(TOWER_TYPES).filter(
+        (id) => !this.towerLockActive || this.metaStars >= (TOWER_UNLOCK_STARS[id] || 0),
+      ),
+    );
     this.newRecord = false;
     this.bestRecord = null;
     this.medicHintShown = false;
@@ -1778,10 +1786,26 @@ export class Game {
     return used;
   }
 
+  isTowerAvailable(typeId) {
+    return !this.availableTowerIds || this.availableTowerIds.has(typeId);
+  }
+
+  nextTowerUnlock() {
+    if (!this.towerLockActive || !this.availableTowerIds) return null;
+    let best = null;
+    for (const [id, stars] of Object.entries(TOWER_UNLOCK_STARS)) {
+      if (this.availableTowerIds.has(id)) continue;
+      if (!best || stars < best.stars) {
+        best = { id, name: TOWER_TYPES[id]?.name || id, stars };
+      }
+    }
+    return best;
+  }
+
   showBuildRange(typeId) {
     const def = TOWER_TYPES[typeId];
     const pad = this.selectedPad;
-    if (!def || !pad || pad.tower) return;
+    if (!def || !pad || pad.tower || !this.isTowerAvailable(typeId)) return;
     if (!this.buildGhost || this.buildGhostType !== typeId || this.buildGhostPad !== pad) {
       this.hideBuildGhost();
       this.buildGhost = new Tower(this, pad, typeId);
@@ -1892,6 +1916,11 @@ export class Game {
     const def = TOWER_TYPES[typeId];
     if (!pad || !def || pad.tower) {
       this.sfx.deny();
+      return false;
+    }
+    if (!this.isTowerAvailable(typeId)) {
+      this.sfx.deny();
+      this.ui?.toast(`${def.name}需 ${TOWER_UNLOCK_STARS[typeId] || 0} 星解锁`, 'warn');
       return false;
     }
     if (this.phase !== 'prep' && this.phase !== 'wave') return false;

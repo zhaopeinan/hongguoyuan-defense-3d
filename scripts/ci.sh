@@ -13,6 +13,8 @@ echo "== progress tests =="
 node scripts/test-progress.mjs
 echo "== pad placement audit =="
 node scripts/test-pad-placement.mjs
+echo "== pacing audit =="
+node scripts/test-pacing.mjs
 echo "== UI id audit =="
 node scripts/test-ui-ids.mjs
 echo "== audio asset audit =="

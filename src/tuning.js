@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '21.0.1',
+  version: '21.1.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -64,6 +64,17 @@ export const CHAPTERS = [
     finalBoss: 'delayTrain',
   },
 ];
+
+// Campaign pacing: each chapter unlock also brings one new tower.
+export const TOWER_UNLOCK_STARS = {
+  ginkgo: 0,
+  signal: 0,
+  bell: 0,
+  library: 3,
+  canteen: 6,
+  stadium: 9,
+  lab: 12,
+};
 
 export const DIFFICULTIES = {
   easy: { id: 'easy', name: '轻松', hp: 0.82, speed: 0.92, core: 0.8, reward: 0.8 },

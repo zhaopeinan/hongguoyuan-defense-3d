@@ -8,7 +8,7 @@ import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { chromium } from 'playwright';
-import { ACHIEVEMENTS, ENEMY_TYPES, FREE_MAP_IDS, HERO_ORDER, LEGENDS, MAPS, TOWER_TYPES } from '../src/tuning.js';
+import { ACHIEVEMENTS, CHAPTERS, ENEMY_TYPES, FREE_MAP_IDS, HERO_ORDER, LEGENDS, MAPS, TOWER_TYPES } from '../src/tuning.js';
 
 const MODEL_THUMBS = Object.keys(TOWER_TYPES).length + Object.keys(ENEMY_TYPES).length;
 const GALLERY_TOTAL = MODEL_THUMBS + HERO_ORDER.length + Object.keys(MAPS).length;
@@ -231,6 +231,16 @@ for (const viewport of viewports) {
   check('title roster opens heroes', await visible('#heroModal'));
   await page.click('#heroModal [data-close="heroModal"]');
   await page.waitForTimeout(200);
+
+  // Campaign pacing: chapter 1 begins with the three starter towers.
+  await page.evaluate((chapter) => {
+    window.__TD__.game.startGame({ chapter });
+    window.__TD__.ui.sync(true);
+  }, CHAPTERS[0]);
+  await page.waitForTimeout(150);
+  check('campaign starts with three towers', await page.evaluate(() => window.__TD__.game.availableTowerIds.size) === 3);
+  check('campaign shows four locked tower cards', (await page.locator('#towerCards .tower-card.locked').count()) === 4);
+  check('locked campaign tower cannot be built', await page.evaluate(() => window.__TD__.game.buildAt(0, 'library')) === false);
 
   // Short gameplay run: build three towers, clear wave 1.
   await page.evaluate(() => window.__TD__.start());

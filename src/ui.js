@@ -262,7 +262,8 @@ export class UI {
           <span class="tc-tag">${def.tag}</span>
           <span class="tc-stats">${stats}</span>
           <span class="tc-desc">${def.desc}</span>
-        </span>`;
+        </span>
+        <span class="tc-lock" hidden>${icon('lock')}<em>3★</em></span>`;
       let holdTimer = null;
       const clearHold = () => {
         if (holdTimer) {
@@ -270,11 +271,12 @@ export class UI {
           holdTimer = null;
         }
       };
+      const available = () => this.game?.isTowerAvailable?.(typeId) ?? true;
       btn.addEventListener('pointerenter', () => {
-        if (this.selectedPad) this.game.showBuildRange(typeId);
+        if (this.selectedPad && available()) this.game.showBuildRange(typeId);
       });
       btn.addEventListener('focus', () => {
-        if (this.selectedPad) this.game.showBuildRange(typeId);
+        if (this.selectedPad && available()) this.game.showBuildRange(typeId);
       });
       btn.addEventListener('pointerleave', () => {
         clearHold();
@@ -299,6 +301,11 @@ export class UI {
       btn.addEventListener('click', () => {
         clearHold();
         if (!this.selectedPad) return;
+        if (!available()) {
+          const stars = this.game.towerUnlockStars?.[typeId] || 0;
+          this.toast(`${def.name}需 ${stars} 星解锁`, 'warn');
+          return;
+        }
         this.game.buildAt(this.selectedPad.index, typeId);
         this.sync(true);
       });
@@ -2248,7 +2255,10 @@ export class UI {
     this.el.towerPanel.classList.add('hidden');
     this.el.buildPanel.classList.remove('hidden');
     document.body.classList.add('sheet-open');
-    this.el.waveHint.textContent = '选择一座塔开始布防';
+    const nextUnlock = this.game.nextTowerUnlock?.();
+    this.el.waveHint.textContent = nextUnlock
+      ? `选择一座塔开始布防 · ${nextUnlock.stars}★ 解锁${nextUnlock.name}`
+      : '选择一座塔开始布防';
     this.sync(true);
   }
 
@@ -2489,12 +2499,32 @@ export class UI {
     this.el.heroSkillBtn.classList.add('hidden');
   }
 
+  syncTowerUnlocks() {
+    if (!this.game || !this.el.towerCards) return;
+    const active = Boolean(this.game.towerLockActive);
+    for (const [typeId, btn] of Object.entries(this.towerCardEls)) {
+      const locked = active && !this.game.isTowerAvailable(typeId);
+      btn.classList.toggle('locked', locked);
+      btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
+      const badge = btn.querySelector('.tc-lock');
+      if (badge) {
+        badge.hidden = !locked;
+        const label = badge.querySelector('em');
+        if (label) label.textContent = `${this.game.towerUnlockStars?.[typeId] || 0}★ 解锁`;
+      }
+      btn.title = locked
+        ? `${TOWER_TYPES[typeId].name} · ${this.game.towerUnlockStars?.[typeId] || 0} 星解锁`
+        : TOWER_TYPES[typeId].desc;
+    }
+  }
+
   sync(force = false) {
     const game = this.game;
     if (game.phase === 'title') {
       this.el.tutorialCoach?.classList.add('hidden');
       return;
     }
+    this.syncTowerUnlocks();
     if (game.tutorial) this.syncTutorial();
     else this.el.tutorialCoach?.classList.add('hidden');
     if (this.last.mapId !== game.mapId) {

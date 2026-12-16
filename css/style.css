@@ -896,6 +896,47 @@ body.sheet-open .dock {
   transform: scale(0.99);
 }
 
+.tower-card.locked {
+  cursor: not-allowed;
+  opacity: 0.58;
+  filter: grayscale(0.45);
+}
+
+.tower-card.locked:hover {
+  transform: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.025));
+}
+
+.tower-card.locked .tc-thumb {
+  opacity: 0.45;
+}
+
+.tc-lock {
+  position: absolute;
+  inset: auto 8px 8px auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 7px 3px 5px;
+  border-radius: 999px;
+  background: rgba(12, 24, 34, 0.86);
+  border: 1px solid rgba(232, 182, 76, 0.34);
+  color: #e8b64c;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.tc-lock svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tc-lock[hidden] {
+  display: none;
+}
+
 .tower-card:disabled {
   opacity: 0.44;
   filter: saturate(0.5);
