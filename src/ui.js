@@ -1,4 +1,4 @@
-import { TOWER_TYPES, HERO_TYPES, HERO_ORDER, HERO_TALENTS, HERO_ULTIMATES, HERO_STORIES, ENEMY_TYPES, WAVES, GAME, DIFFICULTIES, CHAPTERS, MAPS, FREE_MAP_IDS, LEGENDS, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, LEVEL_ELITES, ACHIEVEMENTS, HERO_MASTERY_XP } from './tuning.js';
+import { TOWER_TYPES, HERO_TYPES, HERO_ORDER, HERO_TALENTS, HERO_ULTIMATES, HERO_STORIES, ENEMY_TYPES, WAVES, GAME, DIFFICULTIES, CHAPTERS, CHAPTER_ENEMY_POOLS, ENEMY_PACING_FALLBACK, MAPS, FREE_MAP_IDS, LEGENDS, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, LEVEL_ELITES, ACHIEVEMENTS, HERO_MASTERY_XP } from './tuning.js';
 import { DEFAULT_SETTINGS, clearProgress, exportSaveText, importSaveText, loadMeta, loadSavedRun, saveMeta, saveSettings } from './save.js';
 import { pickNextCampaignChapter } from './progress.js';
 
@@ -1795,6 +1795,13 @@ export class UI {
 
   threatTypes(key, boss, customWaves = null) {
     const types = new Set();
+    const chapter = CHAPTERS.find((item) => item.id === key) || null;
+    const pool = chapter ? new Set(CHAPTER_ENEMY_POOLS[chapter.id] || []) : null;
+    const resolve = (type) => {
+      if (!pool || pool.has(type) || ENEMY_TYPES[type]?.boss) return type;
+      const candidates = ENEMY_PACING_FALLBACK[type] || ['late'];
+      return candidates.find((id) => pool.has(id)) || 'late';
+    };
     if (customWaves) {
       for (const wave of customWaves) {
         for (const group of wave.groups || []) {
@@ -1806,13 +1813,13 @@ export class UI {
       for (const wave of WAVES) {
         for (const group of wave.groups) {
           if (group.type === 'boss') continue;
-          types.add(profile?.replace?.[group.type] || group.type);
+          types.add(resolve(profile?.replace?.[group.type] || group.type));
         }
       }
       for (const groups of Object.values(profile?.extra || {})) {
-        for (const group of groups) types.add(group.type);
+        for (const group of groups) types.add(resolve(group.type));
       }
-      for (const group of LEVEL_ELITES[key]?.groups || []) types.add(group.type);
+      for (const group of LEVEL_ELITES[key]?.groups || []) types.add(resolve(group.type));
     }
     const ordered = [...types].sort((a, b) => {
       const ai = THREAT_PRIORITY.indexOf(a);
