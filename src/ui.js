@@ -169,6 +169,7 @@ export class UI {
     this.sfx = sfx;
     this.settings = settings && typeof settings === 'object' ? settings : { ...DEFAULT_SETTINGS };
     this.savedRun = loadSavedRun();
+    this.pendingChallenge = null;
     this.selectedPad = null;
     this.currentTower = null;
     this.helpReturnToPause = false;
@@ -195,10 +196,14 @@ export class UI {
       'sellBtn', 'sellValue', 'maxNote', 'branchRow', 'branchButtons', 'toasts', 'floaters', 'titleScreen',
       'titleSoundBtn', 'titleSettingsBtn', 'titleProgress', 'playBtn', 'playBtnText',
       'newGameBtn', 'campaignBtn', 'campaignModal', 'campaignStars', 'campaignPoints', 'endlessBtn',
-      'titleStars', 'titlePoints', 'titleDailyBtn', 'titleDailyName', 'titleWeeklyBtn', 'titleWeeklyName', 'titleArchiveBtn', 'titleArchiveStats', 'celebrateLayer', 'screenFlash', 'coreLowVignette',
+      'titleStars', 'titlePoints', 'titleDailyBtn', 'titleDailyName', 'titleWeeklyBtn', 'titleWeeklyName', 'titleArchiveBtn', 'titleArchiveStats', 'titleCampaignDesc', 'celebrateLayer', 'screenFlash', 'coreLowVignette',
       'titleHeroName', 'titleHeroRoster',
       'campaignMap', 'campaignNodes', 'campaignDetail', 'perkList', 'freeMapButtons', 'legendsBtn', 'tutorialBtn', 'legendModal', 'legendList',
+      'freeMapsJump', 'freeMapsDetails', 'freeMapSummary', 'perkSummary', 'legendsModeDesc', 'tutorialModeDesc',
       'tutorialModal', 'archiveBtn', 'archiveModal', 'archiveTabs', 'archiveAchievementCount', 'archiveGalleryCount', 'archiveChallengeCount', 'archiveRecordCount', 'archiveAchievementSummary', 'archiveChallenges', 'achievementList', 'achievementFilters', 'achievementFilterAll', 'achievementFilterLocked', 'achievementFilterUnlocked', 'galleryList', 'recordsList', 'recentRuns', 'recordsCount', 'recentRunsCount',
+      'challengeModal', 'challengeTitle', 'challengeLead', 'challengeBody', 'challengeStart', 'challengeCancel',
+      'tapStatusChip', 'tapStatusText', 'tapStatusSub', 'tapSettingsStatus', 'tapLoginBtn', 'tapShowBtn', 'tapLogoutBtn', 'tapPrivacyBtn', 'privacyModal',
+      'complianceGate', 'complianceStatus', 'complianceActionBtn', 'compliancePrivacyBtn',
       'heroesBtn', 'titleHeroesBtn', 'heroModal', 'heroSpotlight', 'heroList', 'heroRosterSummary', 'heroCard', 'heroAvatar',
       'heroName', 'heroLevel', 'heroHpFill', 'heroXpFill', 'heroState', 'heroSkillBtn', 'heroSkillName',
       'heroSkillState', 'heroSkillRing', 'heroSkillIcon', 'heroUltimateBtn', 'heroUltimateName', 'heroUltimateState', 'heroUltimateRing', 'heroUltimateIcon', 'helpBtn', 'helpModal', 'helpTowers', 'helpEnemies',
@@ -596,27 +601,50 @@ export class UI {
     this.el.settingsModal.addEventListener('click', (event) => {
       if (event.target === this.el.settingsModal) this.closeSettings();
     });
+    this.el.tapStatusChip?.addEventListener('click', () => {
+      if (this.tap?.status?.loggedIn) this.tap.showAchievements();
+      else this.tap?.login();
+    });
+    this.el.tapLoginBtn?.addEventListener('click', () => this.tap?.login());
+    this.el.tapShowBtn?.addEventListener('click', () => this.tap?.showAchievements());
+    this.el.tapLogoutBtn?.addEventListener('click', () => this.tap?.logout());
+    this.el.tapPrivacyBtn?.addEventListener('click', () => this.openPrivacy());
+    this.el.complianceActionBtn?.addEventListener('click', () => {
+      if (this.tap?.status?.loggedIn) this.tap.startCompliance();
+      else this.tap?.login();
+    });
+    this.el.compliancePrivacyBtn?.addEventListener('click', () => this.openPrivacy());
+    this.el.privacyModal?.querySelectorAll('[data-close="privacyModal"]').forEach((btn) => {
+      btn.addEventListener('click', () => this.closePrivacy());
+    });
+    this.el.privacyModal?.addEventListener('click', (event) => {
+      if (event.target === this.el.privacyModal) this.closePrivacy();
+    });
     this.el.titleDailyBtn.addEventListener('click', () => {
-      const challenge = this.buildChallenge('daily');
+      this.openChallenge('daily');
+    });
+    this.el.titleWeeklyBtn.addEventListener('click', () => {
+      this.openChallenge('weekly');
+    });
+    this.el.challengeStart.addEventListener('click', () => {
+      const challenge = this.pendingChallenge;
       if (!challenge) return;
       this.sfx.unlock();
       this.sfx.click();
+      this.closeChallenge();
       this.closeCampaign();
       this.closeHeroModal();
       this.closeArchive();
+      this.closeLegend();
       this.savedRun = null;
       this.game.startChallenge(challenge);
     });
-    this.el.titleWeeklyBtn.addEventListener('click', () => {
-      const challenge = this.buildChallenge('weekly');
-      if (!challenge) return;
-      this.sfx.unlock();
-      this.sfx.click();
-      this.closeCampaign();
-      this.closeHeroModal();
-      this.closeArchive();
-      this.savedRun = null;
-      this.game.startChallenge(challenge);
+    this.el.challengeCancel.addEventListener('click', () => this.closeChallenge());
+    this.el.challengeModal.querySelectorAll('[data-close="challengeModal"]').forEach((btn) => {
+      btn.addEventListener('click', () => this.closeChallenge());
+    });
+    this.el.challengeModal.addEventListener('click', (event) => {
+      if (event.target === this.el.challengeModal) this.closeChallenge();
     });
     this.el.titleArchiveBtn.addEventListener('click', () => {
       this.sfx.unlock();
@@ -650,6 +678,12 @@ export class UI {
       this.closeLegend();
       this.savedRun = null;
       this.game.startTutorial();
+    });
+    this.el.freeMapsJump?.addEventListener('click', () => {
+      this.sfx.click();
+      if (!this.el.freeMapsDetails) return;
+      this.el.freeMapsDetails.open = true;
+      this.el.freeMapsDetails.scrollIntoView({ block: 'nearest' });
     });
     this.el.legendModal.querySelectorAll('[data-close="legendModal"]').forEach((btn) => {
       btn.addEventListener('click', () => this.closeLegend());
@@ -1022,6 +1056,50 @@ export class UI {
     if (this.el.campaignModal.classList.contains('modal-under')) this.setCampaignUnder(false);
   }
 
+  openChallenge(type) {
+    const challenge = this.buildChallenge(type);
+    if (!challenge) return;
+    this.sfx.unlock();
+    this.sfx.click();
+    this.pendingChallenge = challenge;
+    this.renderChallengePreview(challenge);
+    this.el.challengeModal.classList.remove('hidden');
+  }
+
+  closeChallenge() {
+    this.el.challengeModal.classList.add('hidden');
+    this.pendingChallenge = null;
+  }
+
+  renderChallengePreview(challenge) {
+    const meta = loadMeta();
+    const done = Boolean(meta.challenges?.[challenge.key]);
+    const level = challenge.levelId ? LEGENDS.find((item) => item.id === challenge.levelId) || null : null;
+    const chapter = challenge.chapterId ? CHAPTERS.find((item) => item.id === challenge.chapterId) || null : null;
+    const map = MAPS[level?.mapId || chapter?.mapId] || MAPS.siyuan;
+    const difficulty = DIFFICULTIES[challenge.difficulty]?.name || '标准';
+    const isDaily = challenge.type === 'daily';
+    const typeName = isDaily ? '每日挑战' : '每周挑战';
+    const cadence = isDaily ? '每天 1 关' : '每周 1 章';
+    this.el.challengeTitle.textContent = typeName;
+    this.el.challengeLead.textContent = `${cadence} · 固定${isDaily ? '关卡' : '章节'}和一条特殊规则。完成一次领取贡献，可重玩但奖励只发一次。`;
+    this.el.challengeBody.innerHTML = `<div class="challenge-hero">
+        <span class="challenge-map">${this.mapThumb(map)}</span>
+        <span class="challenge-hero-copy">
+          <b>${challenge.name}</b>
+          <span>${map.name}${chapter ? ` · ${chapter.subtitle}` : ''}</span>
+          <small>${done ? '本次奖励已领取 · 可重玩' : `剩余 ${this.challengeRemaining(challenge.type)} · 首次完成 +${challenge.reward} 贡献`}</small>
+        </span>
+      </div>
+      <div class="challenge-facts">
+        <div class="challenge-fact"><span>难度</span><b>${difficulty}</b></div>
+        <div class="challenge-fact"><span>奖励</span><b>${done ? `已领取 +${challenge.reward}` : `+${challenge.reward} 校园贡献`}</b></div>
+        <div class="challenge-fact modifier"><span>特殊规则 · ${challenge.modifier.name}</span><b>${challenge.modifier.desc}</b></div>
+      </div>
+      <p class="challenge-note">每日 0 点轮换，每周一 0 点轮换；失败可以立即重试。</p>`;
+    this.el.challengeStart.textContent = done ? '重玩（不再计奖）' : '开始挑战';
+  }
+
   openCampaign() {
     this.setCampaignUnder(false);
     this.refreshHeroLabels();
@@ -1128,22 +1206,30 @@ export class UI {
     if (this.el.titleStars) this.el.titleStars.textContent = String(meta.stars || 0);
     if (this.el.titlePoints) this.el.titlePoints.textContent = String(meta.points || 0);
     const daily = this.buildChallenge('daily');
+    const dailyDone = Boolean(daily && meta.challenges?.[daily.key]);
     if (this.el.titleDailyName) {
-      const done = daily && meta.challenges?.[daily.key];
       const streak = this.dailyStreak(meta);
-      this.el.titleDailyName.textContent = daily
-        ? `${daily.name} · ${daily.modifier?.name || '每日'}${done ? ' · ✓' : ` · 剩余 ${this.challengeRemaining('daily')}`}${streak > 1 ? ` · 连续${streak}天` : ''}`
-        : '今日轮换';
+      const status = dailyDone
+        ? (streak > 1 ? `连续 ${streak} 天 · 今日 ✓` : '今日已完成')
+        : `剩 ${this.challengeRemaining('daily')}`;
+      this.el.titleDailyName.textContent = `每天 1 关 · ${status}`;
     }
     const weekly = this.buildChallenge('weekly');
+    const weeklyDone = Boolean(weekly && meta.challenges?.[weekly.key]);
     if (this.el.titleWeeklyName) {
-      const done = weekly && meta.challenges?.[weekly.key];
-      this.el.titleWeeklyName.textContent = weekly
-        ? `${weekly.name} · ${weekly.modifier?.name || '每周'}${done ? ' · ✓' : ` · 剩余 ${this.challengeRemaining('weekly')}`}`
-        : '本周轮换';
+      const status = weeklyDone ? '本周已完成' : `剩 ${this.challengeRemaining('weekly')}`;
+      this.el.titleWeeklyName.textContent = `每周 1 章 · ${status}`;
     }
-    if (this.el.titleDailyBtn) this.el.titleDailyBtn.title = `每日挑战：${this.el.titleDailyName?.textContent || '今日轮换'}`;
-    if (this.el.titleWeeklyBtn) this.el.titleWeeklyBtn.title = `每周挑战：${this.el.titleWeeklyName?.textContent || '本周轮换'}`;
+    if (this.el.titleDailyBtn) {
+      this.el.titleDailyBtn.title = daily
+        ? `每日挑战 · ${daily.name} · ${daily.modifier?.name || '每日规则'} · ${dailyDone ? '今日已完成' : `剩余 ${this.challengeRemaining('daily')}`}`
+        : '每日挑战：今日轮换';
+    }
+    if (this.el.titleWeeklyBtn) {
+      this.el.titleWeeklyBtn.title = weekly
+        ? `每周挑战 · ${weekly.name} · ${weekly.modifier?.name || '每周规则'} · ${weeklyDone ? '本周已完成' : `剩余 ${this.challengeRemaining('weekly')}`}`
+        : '每周挑战：本周轮换';
+    }
     if (this.el.titleArchiveStats) {
       const achievementCount = Object.values(meta.achievements || {}).filter(Boolean).length;
       const galleryCount = ['towersUsed', 'heroesUsed', 'seenEnemies', 'mapsPlayed']
@@ -1156,7 +1242,12 @@ export class UI {
       if (this.el.titleArchiveBtn) this.el.titleArchiveBtn.title = `校园档案：${this.el.titleArchiveStats.textContent}`;
     }
     if (this.el.titleHeroesBtn) this.el.titleHeroesBtn.title = `英雄：${this.el.titleHeroName?.textContent || ''}`;
-    if (this.el.campaignBtn) this.el.campaignBtn.title = '校园战役：5 章 · 11 张地图';
+    if (this.el.titleCampaignDesc) {
+      this.el.titleCampaignDesc.textContent = `${CHAPTERS.length} 章主线 · ${LEGENDS.length} 个传说关`;
+    }
+    if (this.el.campaignBtn) {
+      this.el.campaignBtn.title = `校园战役：${CHAPTERS.length} 章主线 + ${LEGENDS.length} 个校园传说`;
+    }
     this.refreshTitleRoster(meta);
   }
 
@@ -1719,9 +1810,12 @@ export class UI {
     const meta = loadMeta();
     this.el.campaignStars.textContent = String(meta.stars);
     this.el.campaignPoints.textContent = String(meta.points);
-    if (this.el.legendsBtn) this.el.legendsBtn.textContent = `校园传说 · ${LEGENDS.length} 关`;
-    if (this.el.tutorialBtn) {
-      this.el.tutorialBtn.textContent = meta.tutorialLevelDone ? '新手教学 · 1 分钟' : '新手教学 · 推荐先学';
+    if (this.el.legendsModeDesc) this.el.legendsModeDesc.textContent = `${LEGENDS.length} 关 · 独立机制`;
+    if (this.el.tutorialModeDesc) {
+      this.el.tutorialModeDesc.textContent = meta.tutorialLevelDone ? '1 分钟 · 不计战绩' : '1 分钟 · 不计战绩 · 推荐';
+    }
+    if (this.el.freeMapSummary) {
+      this.el.freeMapSummary.textContent = `${FREE_MAP_IDS.length} 张地图 · 练手不影响进度`;
     }
     if (this.el.freeMapButtons) {
       this.el.freeMapButtons.innerHTML = FREE_MAP_IDS.map((id) => {
@@ -1763,6 +1857,8 @@ export class UI {
       <span class="campaign-node-name">校园传说 ${LEGENDS.length} 关</span>
     </button>`;
     this.renderCampaignDetail(meta, selected);
+    const ownedPerks = PERKS.filter((perk) => meta.perks[perk.id]).length;
+    if (this.el.perkSummary) this.el.perkSummary.textContent = `${ownedPerks}/${PERKS.length} 已启用`;
     this.el.perkList.innerHTML = PERKS.map((perk) => {
       const owned = Boolean(meta.perks[perk.id]);
       return `<div class="perk-row">
@@ -1962,10 +2058,91 @@ export class UI {
     }
   }
 
+  openPrivacy() {
+    this.el.privacyModal.classList.remove('hidden');
+    this.resetModalScroll('privacyModal');
+  }
+
+  closePrivacy() {
+    this.el.privacyModal.classList.add('hidden');
+  }
+
+  refreshTapStatus(status = this.tap?.status) {
+    const state = status && typeof status === 'object' ? status : {};
+    const available = Boolean(state.available);
+    const configured = state.configured !== false;
+    const loggedIn = Boolean(state.loggedIn);
+    const loggingIn = Boolean(state.loggingIn);
+    const chip = this.el.tapStatusChip;
+    const pending = this.tap?.pendingSummary?.() || { total: 0 };
+    const complianceRequired = available && configured && state.complianceRequired === true;
+    const compliancePassed = Boolean(state.compliancePassed);
+    const gate = this.el.complianceGate;
+    if (gate) {
+      const showGate = complianceRequired && !compliancePassed;
+      gate.classList.toggle('hidden', !showGate);
+      if (showGate) {
+        const inFlight = Boolean(state.complianceInFlight);
+        const loggedIn = Boolean(state.loggedIn);
+        let statusText;
+        if (inFlight) statusText = '正在实名认证…';
+        else if (state.complianceMessage) statusText = state.complianceMessage;
+        else if (!loggedIn) statusText = '请先登录 TapTap';
+        else statusText = '登录成功，请完成实名认证';
+        if (this.el.complianceStatus) this.el.complianceStatus.textContent = statusText;
+        if (this.el.complianceActionBtn) {
+          this.el.complianceActionBtn.textContent = !loggedIn
+            ? 'TapTap 登录'
+            : inFlight ? '认证中…' : '开始实名认证';
+          this.el.complianceActionBtn.disabled = inFlight;
+        }
+      }
+    }
+    if (chip) {
+      chip.classList.toggle('hidden', !available);
+      chip.classList.toggle('online', loggedIn);
+      let text = 'TapTap 登录';
+      let sub = '同步成就';
+      if (!configured) {
+        text = 'TapTap 未配置';
+        sub = '见设置';
+      } else if (loggingIn) {
+        text = '正在登录…';
+        sub = 'TapTap';
+      } else if (loggedIn) {
+        text = state.name || '已登录 TapTap';
+        sub = pending.total > 0 ? `${pending.total} 项待同步` : '成就已同步';
+      }
+      if (this.el.tapStatusText) this.el.tapStatusText.textContent = text;
+      if (this.el.tapStatusSub) this.el.tapStatusSub.textContent = sub;
+      chip.title = state.initError || (loggedIn ? 'TapTap 已登录 · 点击查看成就' : '登录 TapTap 并同步成就');
+      chip.disabled = !configured;
+    }
+    if (this.el.tapSettingsStatus) {
+      let text;
+      if (!available) text = '仅本机成就 · 当前环境不支持登录';
+      else if (!configured) text = '未配置 Client Token';
+      else if (loggingIn) text = '正在登录 TapTap…';
+      else if (loggedIn) {
+        text = `${state.name || '已登录'} · ${pending.total > 0 ? `${pending.total} 项待同步` : '成就已同步'}`;
+      } else {
+        text = state.initError || '未登录 · 成就只保存在本机';
+      }
+      this.el.tapSettingsStatus.textContent = text;
+    }
+    if (this.el.tapLoginBtn) {
+      this.el.tapLoginBtn.classList.toggle('hidden', !available || !configured || loggedIn);
+      this.el.tapLoginBtn.disabled = loggingIn;
+    }
+    if (this.el.tapShowBtn) this.el.tapShowBtn.disabled = !available || !configured;
+    if (this.el.tapLogoutBtn) this.el.tapLogoutBtn.classList.toggle('hidden', !loggedIn);
+  }
+
   openSettings(fromPause = false) {
     this.settingsReturnToPause = Boolean(fromPause);
     if (fromPause) this.el.pauseModal.classList.add('hidden');
     this.applySettingsToControls();
+    this.refreshTapStatus();
     this.el.settingsModal.classList.remove('hidden');
     this.resetModalScroll('settingsModal');
   }
@@ -2006,8 +2183,13 @@ export class UI {
     const hasRun = Boolean(run);
     const meta = loadMeta();
     const tutorialPending = !hasRun && !meta.tutorialLevelDone;
-    this.el.playBtnText.textContent = hasRun ? '继续守卫' : tutorialPending ? '新手教学' : '开始守卫';
-    this.el.playBtn.title = tutorialPending ? '新手教学 · 学会建塔、开波与升级' : '';
+    this.el.playBtnText.textContent = hasRun ? '继续本关' : tutorialPending ? '新手教学' : '开始守卫';
+    this.el.playBtn.title = hasRun
+      ? '继续上次未完成的关卡'
+      : tutorialPending
+        ? '新手教学 · 1 分钟学会建塔、开波与升级'
+        : '从下一关开始校园战役';
+    this.el.playBtn.setAttribute('aria-label', this.el.playBtn.title);
     this.el.newGameBtn.classList.toggle('hidden', !hasRun);
     this.el.titleProgress.classList.remove('hidden');
     if (hasRun) {
@@ -2017,12 +2199,21 @@ export class UI {
       const chapter = CHAPTERS.find((item) => item.id === run.chapterId)?.name;
       const legend = LEGENDS.find((item) => item.id === run.levelId)?.name;
       const mapName = MAPS[run.mapId]?.name || MAPS.siyuan.name;
-      this.el.titleProgress.textContent = `上次进度 · ${run.endless ? '无尽晚自习' : legend ? `${legend} · 校园传说` : chapter || `${mapName} · 自由守卫`} · 第 ${wave} 波前 · ${difficulty} · 思源楼耐久 ${hp}/${GAME.coreHp}`;
+      const mode = run.endless
+        ? '无尽晚自习'
+        : run.challenge
+          ? (run.challenge.type === 'daily' ? '每日挑战' : '每周挑战')
+          : legend
+            ? `${legend} · 校园传说`
+            : chapter || `${mapName} · 自由守卫`;
+      this.el.titleProgress.textContent = `继续 · ${mode} · 第 ${wave} 波前 · ${difficulty} · 耐久 ${hp}/${GAME.coreHp}`;
+    } else if (tutorialPending) {
+      this.el.titleProgress.textContent = '接下来 · 新手教学 · 1 分钟学会建塔、开波与升级，不计入战绩';
     } else {
       const next = this.nextCampaignChapter();
       this.el.titleProgress.textContent = next
-        ? `下一关 · ${next.name} · ${next.subtitle}`
-        : '全部章节已通关 · 可自由守卫';
+        ? `接下来 · 第 ${CHAPTERS.findIndex((item) => item.id === next.id) + 1} 章 ${next.name} · ${next.subtitle}`
+        : '主线已通关 · 试试每日挑战、校园传说或无尽晚自习';
     }
   }
 
@@ -2031,6 +2222,20 @@ export class UI {
     if (this.photoMode) {
       if (key === 'escape') {
         this.exitPhotoMode();
+        event.preventDefault();
+      }
+      return;
+    }
+    if (!this.el.privacyModal.classList.contains('hidden')) {
+      if (key === 'escape') {
+        this.closePrivacy();
+        event.preventDefault();
+      }
+      return;
+    }
+    if (!this.el.challengeModal.classList.contains('hidden')) {
+      if (key === 'escape') {
+        this.closeChallenge();
         event.preventDefault();
       }
       return;

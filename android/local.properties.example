@@ -1,0 +1,6 @@
+# Copy to android/local.properties and fill in your TapTap credentials.
+# Never commit the real file; it is listed in .gitignore.
+taptap.clientId=your-client-id
+taptap.clientToken=your-client-token
+# Optional on this machine; Android Studio usually creates this line.
+sdk.dir=/Users/you/Library/Android/sdk

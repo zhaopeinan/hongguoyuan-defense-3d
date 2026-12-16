@@ -21,6 +21,8 @@ echo "== audio asset audit =="
 node scripts/test-audio-assets.mjs
 echo "== image asset audit =="
 node scripts/test-image-assets.mjs
+echo "== TapTap achievement tests =="
+node scripts/test-tap-achievements.mjs
 
 FULL=0
 APK=0

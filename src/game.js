@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { ACHIEVEMENTS, CHAPTERS, CHAPTER_ENEMY_POOLS, ENEMY_PACING_FALLBACK, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TOWER_UNLOCK_STARS, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
+import { ACHIEVEMENTS, achievementValue as achievementProgressValue, CHAPTERS, CHAPTER_ENEMY_POOLS, ENEMY_PACING_FALLBACK, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TOWER_UNLOCK_STARS, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
 import { Tower } from './towers.js';
 import { Enemy } from './enemies.js';
 import { Hero } from './heroes.js';
@@ -1318,33 +1318,7 @@ export class Game {
   }
 
   achievementValue(kind, meta) {
-    switch (kind) {
-      case 'heroesUsed':
-        return Object.keys(meta.heroesUsed || {}).length;
-      case 'towersUsed':
-        return Object.keys(meta.towersUsed || {}).length;
-      case 'mapsPlayed':
-        return Object.keys(meta.mapsPlayed || {}).length;
-      case 'legendStars':
-        return Object.values(meta.legendStars || {}).filter((value) => value > 0).length;
-      case 'totalStars':
-        return meta.stars || 0;
-      case 'dailyStreak': {
-        const completed = meta.challenges || {};
-        const cursor = new Date();
-        cursor.setHours(0, 0, 0, 0);
-        let streak = 0;
-        while (true) {
-          const key = `daily-${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
-          if (!completed[key]) break;
-          streak += 1;
-          cursor.setDate(cursor.getDate() - 1);
-        }
-        return streak;
-      }
-      default:
-        return Number(meta.totals?.[kind]) || 0;
-    }
+    return achievementProgressValue(kind, meta);
   }
 
   recordProgress(won) {
@@ -1471,6 +1445,7 @@ export class Game {
     for (const achievement of unlocked) {
       this.ui?.toast(`成就解锁 · ${achievement.name}`, 'good');
     }
+    this.tap?.syncAchievements?.(meta);
     return { meta, unlocked };
   }
 

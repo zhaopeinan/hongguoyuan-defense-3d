@@ -164,6 +164,18 @@
     <div id="celebrateLayer" class="celebrate-layer" aria-hidden="true"></div>
     <div class="screen-vignette" aria-hidden="true"></div>
 
+    <div id="complianceGate" class="compliance-gate hidden" role="dialog" aria-modal="true" aria-labelledby="complianceTitle">
+      <div class="compliance-card">
+        <div class="compliance-mark" aria-hidden="true">✓</div>
+        <h2 id="complianceTitle">实名认证与防沉迷</h2>
+        <p>根据相关规定，进入游戏前需要完成 TapTap 登录与实名认证。认证由 TapTap 提供，本作不保存你的实名信息。</p>
+        <div id="complianceStatus" class="compliance-status">正在检查…</div>
+        <button id="complianceActionBtn" class="primary-btn" type="button">TapTap 登录</button>
+        <button id="compliancePrivacyBtn" class="ghost-btn compliance-privacy-btn" type="button">隐私政策</button>
+        <small>完成认证后自动进入游戏；未成年人将按防沉迷规则限制游玩时长。</small>
+      </div>
+    </div>
+
     <div id="titleScreen" class="overlay title-screen">
       <div class="title-scrim"></div>
       <button id="titleSettingsBtn" class="title-sound title-settings-btn hud-btn" data-icon="settings" aria-label="设置"></button>
@@ -184,30 +196,43 @@
         <div class="title-profile">
           <span class="title-profile-chip"><em>★</em><b id="titleStars">0</b><small>星星</small></span>
           <span class="title-profile-chip"><i data-icon="leaf"></i><b id="titlePoints">0</b><small>贡献</small></span>
-        </div>
-        <div class="title-menu-grid">
-          <button id="campaignBtn" class="title-card" type="button">
-            <span class="title-card-icon" data-icon="building"></span>
-            <span class="title-card-copy"><b>校园战役</b><small>5 章 · 28 张地图</small></span>
-          </button>
-          <button id="titleDailyBtn" class="title-card title-card-daily" type="button">
-            <span class="title-card-icon" data-icon="calendar"></span>
-            <span class="title-card-copy"><b>每日挑战</b><small id="titleDailyName">今日轮换</small></span>
-          </button>
-          <button id="titleWeeklyBtn" class="title-card title-card-weekly" type="button">
-            <span class="title-card-icon" data-icon="calendar"></span>
-            <span class="title-card-copy"><b>每周挑战</b><small id="titleWeeklyName">本周轮换</small></span>
-          </button>
-          <button id="titleHeroesBtn" class="title-card" type="button">
-            <span class="title-card-icon" data-icon="users"></span>
-            <span class="title-card-copy"><b>英雄</b><small id="titleHeroName">红果园学长</small></span>
-          </button>
-          <button id="titleArchiveBtn" class="title-card" type="button">
-            <span class="title-card-icon" data-icon="archive"></span>
-            <span class="title-card-copy"><b>校园档案</b><small id="titleArchiveStats">成就 · 图鉴 · 记录</small></span>
+          <button id="tapStatusChip" class="title-profile-chip title-tap-chip hidden" type="button" aria-label="TapTap 成就同步">
+            <span class="tap-chip-dot" aria-hidden="true"></span>
+            <b id="tapStatusText">TapTap 登录</b>
+            <small id="tapStatusSub">同步成就</small>
           </button>
         </div>
-        <button id="helpBtn" class="title-help-link" type="button">玩法说明 · 战斗指南 <span data-icon="arrow"></span></button>
+        <div class="title-menu-group" aria-labelledby="titlePlayHeading">
+          <div class="title-menu-label" id="titlePlayHeading"><b>开始一局</b><small>选择玩法</small></div>
+          <div class="title-menu-grid title-menu-modes">
+            <button id="campaignBtn" class="title-card title-card-campaign" type="button">
+              <span class="title-card-icon" data-icon="building"></span>
+              <span class="title-card-copy"><b>校园战役 <em class="title-card-tag">主线</em></b><small id="titleCampaignDesc">5 章主线 · 25 个传说关</small></span>
+            </button>
+            <button id="titleDailyBtn" class="title-card title-card-daily" type="button">
+              <span class="title-card-icon" data-icon="calendar"></span>
+              <span class="title-card-copy"><b>每日挑战</b><small id="titleDailyName">每天 1 关 · 今日轮换</small></span>
+            </button>
+            <button id="titleWeeklyBtn" class="title-card title-card-weekly" type="button">
+              <span class="title-card-icon" data-icon="calendar"></span>
+              <span class="title-card-copy"><b>每周挑战</b><small id="titleWeeklyName">每周 1 章 · 本周轮换</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="title-menu-group" aria-labelledby="titleMetaHeading">
+          <div class="title-menu-label" id="titleMetaHeading"><b>校园</b><small>英雄与收藏</small></div>
+          <div class="title-menu-grid title-menu-meta">
+            <button id="titleHeroesBtn" class="title-card" type="button">
+              <span class="title-card-icon" data-icon="users"></span>
+              <span class="title-card-copy"><b>英雄</b><small id="titleHeroName">红果园学长</small></span>
+            </button>
+            <button id="titleArchiveBtn" class="title-card" type="button">
+              <span class="title-card-icon" data-icon="archive"></span>
+              <span class="title-card-copy"><b>校园档案</b><small id="titleArchiveStats">成就 · 图鉴 · 战报</small></span>
+            </button>
+          </div>
+        </div>
+        <button id="helpBtn" class="title-help-link" type="button">怎么玩 · 玩法说明 <span data-icon="arrow"></span></button>
       </div>
 
       <div id="titleHeroRoster" class="title-hero-roster" aria-label="英雄阵容"></div>
@@ -242,6 +267,18 @@
       <div class="modal-panel help-panel">
         <div class="modal-head"><h2 id="helpTitle">玩法说明</h2><button class="modal-close" data-close="helpModal" aria-label="关闭">×</button></div>
         <div class="help-scroll">
+          <div class="help-section help-modes">
+            <h3>六种玩法</h3>
+            <div class="help-mode-grid">
+              <div class="help-mode-card main"><b>校园战役 <em>主线</em></b><p>5 章主线关卡，拿星星解锁下一章。第一次玩建议先完成新手教学。</p></div>
+              <div class="help-mode-card"><b>每日挑战</b><p>每天固定 1 关和一条特殊规则，首次完成 +15 贡献。</p></div>
+              <div class="help-mode-card"><b>每周挑战</b><p>每周固定 1 章、硬核难度，首次完成 +40 贡献。</p></div>
+              <div class="help-mode-card"><b>校园传说</b><p>25 个独立机制的短关卡，和主线分开计数。</p></div>
+              <div class="help-mode-card"><b>自由守卫</b><p>任选地图练手，不影响章节进度和星星。</p></div>
+              <div class="help-mode-card"><b>无尽晚自习</b><p>无限波生存，挑战自己的最高波次。</p></div>
+            </div>
+            <p class="help-note">推荐顺序：新手教学 → 校园战役 → 每日 / 每周挑战 → 校园传说与无尽晚自习。</p>
+          </div>
           <div class="help-hero">
             <span data-icon="building"></span>
             <div><b>目标</b><p>敌人会沿砖路穿过校园，直扑思源楼。漏掉一个敌人就会损失耐久，耐久归零即失守。守住全部 10 波，击退期末周。</p></div>
@@ -288,7 +325,6 @@
         <div class="campaign-summary">
           <div><span>星星</span><b id="campaignStars">0</b></div>
           <div><span>校园贡献</span><b id="campaignPoints">0</b></div>
-          <button id="endlessBtn" class="endless-card" type="button"><span>无尽晚自习</span><b>无限波</b></button>
         </div>
         <div class="campaign-body">
           <div class="campaign-world">
@@ -305,12 +341,29 @@
             <div id="campaignDetail" class="campaign-detail"></div>
           </div>
           <div class="campaign-side">
-            <button id="archiveBtn" class="archive-entry" type="button">校园档案 · 成就 / 图鉴</button>
-            <button id="heroesBtn" class="heroes-entry" type="button">英雄 · 红果园学长</button>
-            <button id="legendsBtn" class="legends-entry" type="button">校园传说 · 25 关</button>
-            <button id="tutorialBtn" class="tutorial-entry" type="button">新手教学 · 1 分钟</button>
-            <div class="free-maps">
-              <h3>自由守卫 · 地图</h3>
+            <section class="campaign-side-section" aria-labelledby="campaignModesTitle">
+              <div class="campaign-side-head"><h3 id="campaignModesTitle">更多玩法</h3><small>主线之外，随时开一局</small></div>
+              <div class="campaign-mode-grid">
+                <button id="legendsBtn" class="campaign-mode-card legend" type="button">
+                  <span class="campaign-mode-icon">✦</span>
+                  <span class="campaign-mode-copy"><b>校园传说</b><small id="legendsModeDesc">25 关 · 独立机制</small></span>
+                </button>
+                <button id="endlessBtn" class="campaign-mode-card endless" type="button">
+                  <span class="campaign-mode-icon">∞</span>
+                  <span class="campaign-mode-copy"><b>无尽晚自习</b><small>无限波 · 挑战纪录</small></span>
+                </button>
+                <button id="tutorialBtn" class="campaign-mode-card tutorial" type="button">
+                  <span class="campaign-mode-icon">?</span>
+                  <span class="campaign-mode-copy"><b>新手教学</b><small id="tutorialModeDesc">1 分钟 · 不计战绩</small></span>
+                </button>
+                <button id="freeMapsJump" class="campaign-mode-card free" type="button" title="展开自由守卫地图">
+                  <span class="campaign-mode-icon">◇</span>
+                  <span class="campaign-mode-copy"><b>自由守卫</b><small>任选地图 · 练手</small></span>
+                </button>
+              </div>
+            </section>
+            <details id="freeMapsDetails" class="free-maps">
+              <summary><span>选择自由守卫地图</span><small id="freeMapSummary">22 张地图</small></summary>
               <div id="freeMapButtons" class="free-map-buttons">
                 <button type="button" data-map="siyuan">思源楼广场</button>
                 <button type="button" data-map="minghu">明湖</button>
@@ -318,13 +371,29 @@
                 <button type="button" data-map="orchard">红果园</button>
                 <button type="button" data-map="hall">天佑会堂</button>
               </div>
+            </details>
+            <div class="campaign-side-links">
+              <button id="heroesBtn" class="heroes-entry" type="button">英雄 · 红果园学长</button>
+              <button id="archiveBtn" class="archive-entry" type="button">档案 · 成就 / 图鉴</button>
             </div>
-            <div class="campaign-perks">
-              <h3>校园建设 · 永久加成</h3>
+            <details class="campaign-perks">
+              <summary><span>校园建设 · 永久加成</span><small id="perkSummary"></small></summary>
               <div id="perkList" class="perk-list"></div>
-            </div>
-            <p class="campaign-note">章节胜利获得星星和贡献；星星解锁章节，贡献购买永久加成。加成在下一局生效。</p>
+            </details>
+            <p class="campaign-note">主线拿星星解锁章节；贡献购买永久加成。每日 / 每周挑战在首页。</p>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="challengeModal" class="modal challenge-modal hidden" role="dialog" aria-modal="true" aria-labelledby="challengeTitle">
+      <div class="modal-panel challenge-panel">
+        <div class="modal-head"><h2 id="challengeTitle">每日挑战</h2><button class="modal-close" data-close="challengeModal" aria-label="关闭">×</button></div>
+        <p id="challengeLead" class="challenge-lead">每天一张固定地图和一条特殊规则，完成一次即可领取贡献。</p>
+        <div id="challengeBody" class="challenge-body"></div>
+        <div class="challenge-actions">
+          <button id="challengeCancel" class="ghost-btn" type="button">返回首页</button>
+          <button id="challengeStart" class="primary-btn" type="button">开始挑战</button>
         </div>
       </div>
     </div>
@@ -410,13 +479,13 @@
       <div class="modal-panel settings-panel">
         <div class="modal-head"><h2 id="settingsTitle">设置</h2><button class="modal-close" data-close="settingsModal" aria-label="关闭">×</button></div>
         <div class="settings-scroll">
-          <section class="settings-section">
+          <section class="settings-section settings-audio">
             <h3>音频</h3>
             <label class="setting-slider"><span>主音量</span><input id="masterVolume" type="range" min="0" max="100" step="1"><b id="masterVolumeValue">80%</b></label>
             <label class="setting-slider"><span>音乐</span><input id="musicVolume" type="range" min="0" max="100" step="1"><b id="musicVolumeValue">45%</b></label>
             <label class="setting-slider"><span>音效</span><input id="sfxVolume" type="range" min="0" max="100" step="1"><b id="sfxVolumeValue">90%</b></label>
           </section>
-          <section class="settings-section">
+          <section class="settings-section settings-visual">
             <h3>画面</h3>
             <div class="setting-row"><span>画质</span><div id="qualityGroup" class="quality-group">
               <button type="button" data-quality="auto">自动</button>
@@ -431,12 +500,12 @@
             <label class="setting-switch" title="高对比度文字"><span>高对比度</span><input id="highContrastToggle" type="checkbox"><i></i></label>
             <label class="setting-switch" title="大字号说明"><span>大字号</span><input id="largeTextToggle" type="checkbox"><i></i></label>
           </section>
-          <section class="settings-section">
+          <section class="settings-section settings-camera">
             <h3>视角</h3>
             <label class="setting-slider"><span>拖动灵敏度</span><input id="cameraSensitivity" type="range" min="50" max="200" step="5"><b id="cameraSensitivityValue">100%</b></label>
             <label class="setting-switch"><span>反转纵向拖动</span><input id="invertCameraToggle" type="checkbox"><i></i></label>
           </section>
-          <section class="settings-section">
+          <section class="settings-section settings-game">
             <h3>游戏 · 下一局生效</h3>
             <div class="setting-row"><span>难度</span><div id="difficultyGroup" class="quality-group">
               <button type="button" data-difficulty="easy" title="敌人较弱，校园贡献 80%">轻松</button>
@@ -446,12 +515,48 @@
             </div></div>
             <label class="setting-switch"><span>自动开波</span><input id="autoWaveToggle" type="checkbox"><i></i></label>
           </section>
+          <section class="settings-section settings-tap" id="tapSettingsSection">
+            <h3>TapTap 成就</h3>
+            <div class="setting-row"><span>同步状态</span><b id="tapSettingsStatus">仅本机成就</b></div>
+            <div class="tap-settings-actions">
+              <button id="tapLoginBtn" class="ghost-btn" type="button">登录 TapTap</button>
+              <button id="tapShowBtn" class="ghost-btn" type="button">成就页</button>
+              <button id="tapLogoutBtn" class="ghost-btn hidden" type="button">退出登录</button>
+            </div>
+            <p class="settings-note">登录后把本机成就进度同步到 TapTap，可随时退出；不登录也能离线游玩，进度只保存在本机。同步会使用 TapTap openId、昵称与成就进度。</p>
+            <button id="tapPrivacyBtn" class="ghost-btn tap-privacy-btn" type="button">查看隐私政策</button>
+          </section>
         </div>
         <div class="settings-actions">
           <button id="resetSettingsBtn" class="ghost-btn">恢复默认</button>
           <button id="saveTransferBtn" class="ghost-btn" type="button">存档</button>
           <button class="primary-btn" data-close="settingsModal">完成</button>
         </div>
+      </div>
+    </div>
+
+    <div id="privacyModal" class="modal privacy-modal hidden" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+      <div class="modal-panel privacy-panel">
+        <div class="modal-head"><h2 id="privacyTitle">隐私政策</h2><button class="modal-close" data-close="privacyModal" aria-label="关闭">×</button></div>
+        <div class="privacy-scroll">
+          <p class="privacy-updated">更新日期：2026-12-16</p>
+          <p>网页版与未接入 TapTap 的本地构建默认完全离线运行：不需要账号，不发起网络请求，不收集或上传个人信息，游戏存档只保存在本机。TapTap 商店 Android 版在进入游戏前需要完成 TapTap 登录与实名认证（防沉迷）。</p>
+          <h3>TapTap 登录、实名认证与成就同步</h3>
+          <p>TapTap 商店 Android 版会通过 TapTap 登录与合规认证 SDK 完成实名认证；登录与认证信息由 TapTap 处理，本作不保存你的真实姓名或身份证号。随后游戏会向 TapTap 发送以下信息，用于同步成就：</p>
+          <ul>
+            <li>TapTap openId 与登录凭证；</li>
+            <li>TapTap 昵称与头像（用于显示登录状态）；</li>
+            <li>实名认证/防沉迷结果与年龄段（由 TapTap 合规认证 SDK 处理）；</li>
+            <li>成就解锁状态与分步进度。</li>
+          </ul>
+          <p>这些信息只用于登录与成就同步，不用于广告、用户画像或出售给第三方；除 TapTap 登录与成就服务外，游戏不会连接其他服务器。</p>
+          <h3>本地数据</h3>
+          <p>存档、设置和尚未同步的成就进度保存在本机的 WebView localStorage 与 Android SharedPreferences 中。清除应用数据或卸载游戏会删除这些内容。</p>
+          <h3>你的选择</h3>
+          <p>网页版可以不登录 TapTap，离线游玩全部关卡；TapTap 商店 Android 版必须完成登录与实名认证后才能进入游戏。你可以在设置中退出登录，退出后本机进度仍然保留，但不再同步，且需要重新认证才能继续游玩。</p>
+          <p>如对隐私有疑问，可通过 TapTap 商店页面的开发者联系方式反馈。</p>
+        </div>
+        <button class="primary-btn" data-close="privacyModal" type="button">知道了</button>
       </div>
     </div>
 

@@ -105,9 +105,19 @@ for (const viewport of viewports) {
 
   check('title screen visible', await visible('#titleScreen'));
   check('play button visible', await visible('#playBtn'));
+  check('title menu splits modes and collections', (await page.locator('.title-menu-label').count()) === 2);
+  check('campaign card explains mainline', (await page.locator('#titleCampaignDesc').innerText()).includes('章主线'));
+  check('daily card explains cadence', (await page.locator('#titleDailyName').innerText()).includes('每天 1 关'));
+  check('weekly card explains cadence', (await page.locator('#titleWeeklyName').innerText()).includes('每周 1 章'));
+  check('play CTA says what happens next', (await page.locator('#titleProgress').innerText()).includes('新手教学'));
 
   await page.click('#helpBtn');
   await page.waitForTimeout(300);
+  check('help explains all six modes', (await page.locator('.help-mode-card').count()) === 6);
+  const helpModes = await page.locator('.help-mode-grid').innerText();
+  check('help mode glossary names every mode',
+    ['校园战役', '每日挑战', '每周挑战', '校园传说', '自由守卫', '无尽晚自习'].every((name) => helpModes.includes(name)));
+  check('help recommends starting with tutorial', (await page.locator('.help-modes .help-note').innerText()).includes('新手教学'));
   const helpEnemies = await page.locator('#helpEnemies').innerText();
   check('help bestiary uses neutral enemy names',
     ['赶课身影', '瞌睡幽灵', '医疗补给车', '迷雾怪'].every((name) => helpEnemies.includes(name))
@@ -120,10 +130,37 @@ for (const viewport of viewports) {
   await page.click('#helpModal [data-close="helpModal"]');
   await page.waitForTimeout(200);
 
+  await page.click('#titleDailyBtn');
+  await page.waitForTimeout(250);
+  check('daily opens challenge preview', await visible('#challengeModal'));
+  check('challenge preview names daily mode', (await page.locator('#challengeTitle').innerText()).includes('每日挑战'));
+  const challengePreviewText = await page.locator('#challengeBody').innerText();
+  check('challenge preview explains rule and reward',
+    challengePreviewText.includes('特殊规则') && challengePreviewText.includes('贡献'), challengePreviewText.replace(/\n/g, ' ').slice(0, 100));
+  check('challenge preview does not start the game', await page.evaluate(() => window.__TD__.game.phase === 'title'));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  check('escape closes challenge preview', !(await visible('#challengeModal')));
+  await page.click('#titleWeeklyBtn');
+  await page.waitForTimeout(250);
+  check('weekly opens challenge preview', (await page.locator('#challengeTitle').innerText()).includes('每周挑战'));
+  await page.click('#challengeCancel');
+  await page.waitForTimeout(150);
+  check('challenge preview returns to title', !(await visible('#challengeModal')) && (await visible('#titleScreen')));
+
   await page.click('#campaignBtn');
   await page.waitForTimeout(350);
   check('campaign opens', await visible('#campaignModal'));
   check('campaign has tutorial entry', await visible('#tutorialBtn'));
+  check('campaign groups extra modes', (await page.locator('.campaign-mode-card').count()) === 4);
+  const modeText = await page.locator('.campaign-mode-grid').innerText();
+  check('campaign mode cards explain rules', ['独立机制', '无限波', '不计战绩', '练手'].every((word) => modeText.includes(word)), modeText.replace(/\n/g, ' '));
+  check('campaign free maps collapsed by default', await page.locator('#freeMapsDetails').evaluate((el) => !el.open));
+  await page.click('#freeMapsJump');
+  await page.waitForTimeout(150);
+  check('free map chooser expands', await page.locator('#freeMapsDetails').evaluate((el) => el.open));
+  await page.locator('#freeMapsDetails summary').click();
+  await page.waitForTimeout(150);
   check('campaign free maps show thumbnails', (await page.locator('#freeMapButtons .free-map-thumb .gallery-map').count()) === FREE_MAP_IDS.length);
   check('campaign threat thumbnails', await page.locator('#campaignDetail .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
   check('campaign shows next chapter star hint', (await page.locator('#campaignDetail').innerText()).includes('解锁下一章'));
@@ -477,6 +514,96 @@ console.log('\n== difficulty selection ==');
   });
   check('nightmare difficulty saves', savedDifficulty === 'nightmare', String(savedDifficulty));
   check('difficulty no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+  await page.close();
+}
+
+console.log('\n== TapTap bridge ==');
+{
+  const page = await browser.newPage({ viewport: { width: 952, height: 426 } });
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(`console: ${msg.text()}`); });
+  await page.addInitScript(() => {
+    window.__TAP_TEST_CALLS__ = [];
+    const status = {
+      available: true, configured: true, consent: true, initialized: true,
+      loggingIn: false, loggedIn: false, openId: '', name: '', pending: 0, initError: '',
+    };
+    window.TapTapBridge = {
+      getStatus() { return JSON.stringify(status); },
+      login() {
+        window.__TAP_TEST_CALLS__.push({ method: 'login' });
+        status.loggedIn = true;
+        status.openId = 'test-openid';
+        status.name = '测试同学';
+        window.__TD_TAP__?.onEvent(JSON.stringify({ ...status, type: 'login', ok: true }));
+      },
+      logout() {
+        window.__TAP_TEST_CALLS__.push({ method: 'logout' });
+        status.loggedIn = false;
+        status.openId = '';
+        status.name = '';
+        window.__TD_TAP__?.onEvent(JSON.stringify({ ...status, type: 'status', ok: true }));
+      },
+      showAchievements() { window.__TAP_TEST_CALLS__.push({ method: 'showAchievements' }); },
+      flush() {},
+      acceptPrivacy() {},
+      report(tapId, unlock, steps) {
+        window.__TAP_TEST_CALLS__.push({ method: 'report', tapId, unlock, steps });
+      },
+    };
+  });
+  await page.goto(`http://127.0.0.1:${port}/?debug=1`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => Boolean(window.__TD__), null, { timeout: 30000 });
+  await page.waitForTimeout(2200);
+
+  check('tap chip appears when bridge is available', await page.locator('#tapStatusChip').isVisible());
+  check('tap chip starts signed out', (await page.locator('#tapStatusChip').innerText()).includes('TapTap 登录'));
+  await page.click('#titleSettingsBtn');
+  await page.waitForTimeout(250);
+  check('tap settings explain local-only mode', (await page.locator('#tapSettingsStatus').innerText()).includes('未登录'));
+  await page.click('#tapPrivacyBtn');
+  await page.waitForTimeout(200);
+  check('privacy policy opens from settings', await page.locator('#privacyModal').isVisible());
+  const privacyText = await page.locator('.privacy-scroll').innerText();
+  check('privacy policy covers TapTap data', privacyText.includes('TapTap openId') && privacyText.includes('成就'));
+  await page.click('#privacyModal [data-close="privacyModal"]');
+  await page.waitForTimeout(150);
+  await page.click('#settingsModal [data-close="settingsModal"]');
+  await page.waitForTimeout(150);
+
+  await page.click('#tapStatusChip');
+  await page.waitForTimeout(250);
+  check('tap chip logs in through the bridge', (await page.locator('#tapStatusChip').innerText()).includes('测试同学'));
+  check('login call reached the bridge', (await page.evaluate(() => window.__TAP_TEST_CALLS__)).some((call) => call.method === 'login'));
+
+  const syncResult = await page.evaluate(() => {
+    const meta = {
+      achievements: { first_win: true },
+      totals: { victories: 3, kills: 120 },
+      heroesUsed: {}, towersUsed: {}, mapsPlayed: {}, legendStars: {}, stars: 0, challenges: {},
+    };
+    const first = window.__TD__.tap.syncAchievements(meta);
+    const second = window.__TD__.tap.syncAchievements(meta);
+    return {
+      first,
+      second,
+      calls: window.__TAP_TEST_CALLS__.filter((call) => call.method === 'report'),
+    };
+  });
+  check('tap reports achievement progress', syncResult.first === 4, JSON.stringify(syncResult));
+  check('tap report mode matches configured achievements',
+    syncResult.calls.some((call) => call.tapId === 'first_win' && call.unlock === true)
+      && syncResult.calls.some((call) => call.tapId === 'hundred_kills' && call.unlock === false && call.steps === 100));
+  check('tap sync is idempotent', syncResult.second === 0, JSON.stringify(syncResult));
+
+  await page.click('#titleSettingsBtn');
+  await page.waitForTimeout(200);
+  check('tap settings show signed-in state', (await page.locator('#tapSettingsStatus').innerText()).includes('测试同学'));
+  await page.click('#tapLogoutBtn');
+  await page.waitForTimeout(200);
+  check('tap logout updates the chip', (await page.locator('#tapStatusChip').innerText()).includes('TapTap 登录'));
+  check('tap no browser errors', errors.length === 0, errors.slice(0, 3).join(' | '));
   await page.close();
 }
 

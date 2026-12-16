@@ -14,7 +14,7 @@ ZIP="$DIST/HongguoyuanDefense-H5-${VERSION}.zip"
 rm -rf "$OUT"
 mkdir -p "$OUT/css" "$OUT/src" "$OUT/vendor" "$OUT/assets"
 
-cp "$ROOT/index.html" "$ROOT/favicon.svg" "$OUT/"
+cp "$ROOT/index.html" "$ROOT/favicon.svg" "$ROOT/privacy.html" "$OUT/"
 cp "$ROOT"/css/*.css "$OUT/css/"
 cp "$ROOT"/src/*.js "$OUT/src/"
 cp "$ROOT"/vendor/* "$OUT/vendor/"

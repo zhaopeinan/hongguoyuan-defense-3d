@@ -3,141 +3,71 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#081e30" />
   <title>红果园保卫战 · 隐私政策</title>
   <style>
-    :root {
-      --navy: #061927;
-      --panel: #0d2b3e;
-      --cream: #f7ecd8;
-      --soft: #d9cbb2;
-      --dim: #9aa8ad;
-      --gold: #e8b64c;
-      --line: rgba(232, 182, 76, 0.22);
-    }
+    :root { color-scheme: dark; --bg:#071b2b; --panel:#0e2d44; --gold:#e8b64c; --cream:#f4ead8; --dim:#c9bfae; }
     * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; background: var(--navy); color: var(--cream); }
-    body {
-      font: 16px/1.85 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-      background:
-        radial-gradient(ellipse at 78% 8%, rgba(232, 182, 76, 0.1), transparent 42%),
-        radial-gradient(ellipse at 12% 82%, rgba(120, 198, 232, 0.08), transparent 46%),
-        var(--navy);
-      min-height: 100vh;
-    }
-    main {
-      width: min(760px, calc(100% - 40px));
-      margin: 0 auto;
-      padding: 56px 0 72px;
-    }
-    .leaf {
-      width: 54px; height: 54px; margin-bottom: 18px;
-      border-radius: 50%;
-      display: grid; place-items: center;
-      background: rgba(232, 182, 76, 0.1);
-      border: 1px solid var(--line);
-    }
-    .leaf svg { width: 30px; height: 30px; fill: var(--gold); }
-    h1 {
-      margin: 0 0 6px;
-      font-family: "Songti SC", "STSong", serif;
-      font-size: clamp(30px, 6vw, 44px);
-      letter-spacing: 0.06em;
-      line-height: 1.2;
-    }
-    .meta { color: var(--dim); font-size: 13px; margin: 0 0 30px; }
-    .card {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 22px 24px;
-      margin: 0 0 18px;
-    }
-    h2 {
-      margin: 0 0 10px;
-      font-size: 17px;
-      color: var(--gold);
-      letter-spacing: 0.04em;
-    }
-    p, li { color: var(--soft); }
-    p { margin: 0 0 12px; }
-    p:last-child, ul:last-child { margin-bottom: 0; }
-    ul { margin: 0 0 12px; padding-left: 1.3em; }
-    li { margin: 4px 0; }
-    strong { color: var(--cream); font-weight: 600; }
-    a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(232, 182, 76, 0.35); }
-    a:hover { border-bottom-color: var(--gold); }
-    .note {
-      border-left: 2px solid var(--gold);
-      padding: 2px 0 2px 14px;
-      color: var(--soft);
-      margin: 12px 0 0;
-    }
-    footer {
-      margin-top: 34px; padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      color: var(--dim); font-size: 13px;
-      display: flex; flex-wrap: wrap; gap: 8px 18px;
-    }
-    footer a { color: var(--dim); border-bottom: 1px solid transparent; }
-    footer a:hover { color: var(--gold); }
+    body { margin:0; padding:32px 16px 64px; background:radial-gradient(circle at 70% 10%, #123e56, var(--bg) 55%); color:var(--cream); font:15px/1.8 -apple-system, "PingFang SC", "Noto Sans SC", sans-serif; }
+    main { max-width: 760px; margin: 0 auto; background: rgba(8, 28, 43, 0.86); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 28px clamp(18px, 5vw, 44px); box-shadow: 0 24px 60px rgba(0,0,0,0.35); }
+    h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: 0.08em; color: var(--gold); }
+    .date { margin: 0 0 24px; color: var(--dim); font-size: 13px; }
+    h2 { margin: 28px 0 8px; font-size: 18px; color: var(--gold); letter-spacing: 0.04em; }
+    p { margin: 0 0 12px; color: var(--cream); }
+    ul { margin: 0 0 14px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 14px; }
+    th, td { padding: 8px 10px; border: 1px solid rgba(255,255,255,0.1); text-align: left; vertical-align: top; }
+    th { color: var(--gold); background: rgba(232,182,76,0.08); }
+    .note { margin-top: 28px; padding: 12px 14px; border-radius: 10px; background: rgba(232,182,76,0.07); border: 1px solid rgba(232,182,76,0.22); color: var(--dim); font-size: 13px; }
+    a { color: var(--gold); }
   </style>
 </head>
 <body>
-  <main>
-    <div class="leaf" aria-hidden="true">
-      <svg viewBox="0 0 100 100"><path d="M50 86 L50 61 C31 61 13 53 7 37 C25 39 41 46 50 57 C59 46 75 39 93 37 C87 53 69 61 50 61 Z"/></svg>
-    </div>
-    <h1>红果园保卫战 · 隐私政策</h1>
-    <p class="meta">生效日期：2026 年 12 月 15 日 · 适用版本：Android 13.2.1 及以后</p>
+<main>
+  <h1>红果园保卫战 · 隐私政策</h1>
+  <p class="date">更新日期：2026-12-16　生效日期：2026-12-16</p>
 
-    <section class="card">
-      <h2>一、适用范围</h2>
-      <p>本隐私政策适用于《红果园保卫战》（以下简称“本游戏”），包括通过 TapTap 分发的 Android 版本，以及同一代码库发布的网页版本。本游戏由开发者「TAPlay工作室」独立制作。</p>
-      <p class="note">本游戏是校园题材的同人作品，与任何学校无隶属关系，也不代表任何学校的官方立场。</p>
-    </section>
+  <p>《红果园保卫战》（以下简称「本作」）是一款校园题材的单机塔防游戏。网页版与未接入 TapTap 的本地构建默认完全离线运行：不需要注册账号，不主动发起网络请求，不收集、不上传个人信息；游戏存档与设置只保存在本机。TapTap 商店 Android 版在进入游戏前需要完成 TapTap 登录与实名认证（防沉迷）。</p>
 
-    <section class="card">
-      <h2>二、我们不收集个人信息</h2>
-      <p>本游戏是<strong>完全离线的单机游戏</strong>，不需要注册或登录，不收集、不读取、不上传以下任何信息：</p>
-      <ul>
-        <li>姓名、手机号、邮箱、身份证号等身份信息；</li>
-        <li>位置、通讯录、短信、相册、相机、麦克风等设备信息；</li>
-        <li>设备标识符、广告标识符、IP 地址或使用行为统计。</li>
-      </ul>
-      <p>游戏声明了 Android 网络权限，仅用于 WebView 加载随安装包分发的本地页面；游戏本身不连接服务器、不发起网络请求，也不向任何第三方发送数据。</p>
-    </section>
+  <h2>一、默认离线时处理的数据</h2>
+  <ul>
+    <li>关卡进度、星星、贡献、成就、设置和未完成的对局检查点。</li>
+    <li>这些数据保存在浏览器的 localStorage，或 Android 应用的 WebView localStorage 与 SharedPreferences 中。</li>
+    <li>本作不会在后台读取通讯录、相册、位置、设备标识符等信息。</li>
+  </ul>
 
-    <section class="card">
-      <h2>三、本地存档</h2>
-      <p>为了保存关卡进度、设置与最佳记录，游戏会在你的设备本地写入存档数据。存档仅保存在本机，不会同步到云端。</p>
-      <p>你可以通过清除应用数据或卸载游戏删除存档；卸载后存档无法恢复。</p>
-    </section>
+  <h2>二、TapTap 登录、实名认证与成就同步</h2>
+  <p>TapTap 商店 Android 版会通过 TapTap 登录与合规认证 SDK 完成实名认证/防沉迷；认证信息由 TapTap 处理，本作不保存真实姓名或身份证号。随后本作通过 TapTap 登录与成就服务处理以下信息：</p>
+  <table>
+    <thead><tr><th>信息</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>TapTap openId、登录凭证</td><td>建立登录态，把成就写入当前 TapTap 账号</td></tr>
+      <tr><td>TapTap 昵称、头像</td><td>在游戏内显示当前登录状态</td></tr>
+      <tr><td>实名认证/防沉迷结果、年龄段</td><td>由 TapTap 合规认证 SDK 处理，用于限制未成年人的时段与时长</td></tr>
+      <tr><td>成就解锁状态、分步进度</td><td>同步到 TapTap 成就页</td></tr>
+    </tbody>
+  </table>
+  <p>这些信息仅用于登录、实名认证/防沉迷与成就同步，不用于广告投放、用户画像、信用评估或出售给第三方。除 TapTap 登录与成就服务外，本作不会连接其他服务器。</p>
+  <p>TapTap SDK 在其隐私政策允许的范围内处理登录、实名认证与成就数据。网页版可以选择不登录并离线游玩；TapTap 商店 Android 版必须完成登录与实名认证后才能进入游戏。</p>
 
-    <section class="card">
-      <h2>四、广告、内购与第三方 SDK</h2>
-      <p>本游戏<strong>没有广告、没有内购、没有付费内容</strong>，也不包含统计、推送、社交或广告类第三方 SDK。</p>
-      <p>游戏使用开源渲染库 Three.js（MIT 许可证），该库以本地文件形式随安装包分发，不会联网或收集数据。</p>
-    </section>
+  <h2>三、本地存储与删除</h2>
+  <ul>
+    <li>游戏存档、设置与尚未同步的成就进度保存在本机。</li>
+    <li>你可以在游戏设置中使用「存档」导入 / 导出或清空进度。</li>
+    <li>在 Android 系统中清除应用数据或卸载应用，会删除本机的 WebView 存储与成就队列。</li>
+    <li>退出 TapTap 登录后，本机进度保留，但不再继续同步。</li>
+  </ul>
 
-    <section class="card">
-      <h2>五、未成年人保护</h2>
-      <p>本游戏无付费、无抽奖、无社交聊天，适龄分级为 8+。我们建议未成年人在监护人指导下游玩，并合理安排游戏时间。</p>
-    </section>
+  <h2>四、未成年人</h2>
+  <p>本作不含广告、内购与付费抽奖。若你是未成年人，请在监护人指导下决定是否登录 TapTap 并同步成就。</p>
 
-    <section class="card">
-      <h2>六、政策更新与联系方式</h2>
-      <p>如果本游戏以后增加账号、云存档或联网功能，我们会同步更新本政策，并在更新时修改页面顶部的生效日期。</p>
-      <p>如对本政策有疑问，或希望反馈与隐私相关的问题，可以通过项目的公开问题页联系开发者：<br>
-        <a href="https://github.com/zhaopeinan/hongguoyuan-defense-3d/issues" rel="noopener">github.com/zhaopeinan/hongguoyuan-defense-3d/issues</a>
-      </p>
-    </section>
+  <h2>五、政策更新</h2>
+  <p>如果本作的联网功能或数据处理方式发生变化，我们会更新本政策并在游戏内和商店页面同步说明。</p>
 
-    <footer>
-      <span>TAPlay工作室</span>
-      <a href="./">返回游戏主页</a>
-      <a href="https://www.taptap.cn/app/1166455" rel="noopener">TapTap 商店页</a>
-    </footer>
-  </main>
+  <h2>六、联系我们</h2>
+  <p>如对本政策有疑问，可通过 TapTap 商店页《红果园保卫战》的开发者联系方式反馈。</p>
+
+  <p class="note">本页面可直接作为 TapTap 商店的隐私政策链接使用；部署到 GitHub Pages 后地址为 <code>https://zhaopeinan.github.io/hongguoyuan-defense-3d/privacy.html</code>。</p>
+</main>
 </body>
 </html>

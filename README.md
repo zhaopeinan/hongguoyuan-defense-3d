@@ -6,18 +6,18 @@
 
 <p align="center">
   <img src="https://github.com/zhaopeinan/hongguoyuan-defense-3d/actions/workflows/ci.yml/badge.svg" alt="CI">
-  <img src="https://img.shields.io/badge/version-21.5.1-e8b64c?style=flat-square" alt="version">
+  <img src="https://img.shields.io/badge/version-21.8.0-e8b64c?style=flat-square" alt="version">
   <img src="https://img.shields.io/badge/license-MIT-3da639?style=flat-square" alt="license">
   <img src="https://img.shields.io/badge/Three.js-r187-000000?style=flat-square" alt="three.js">
   <img src="https://img.shields.io/badge/platform-Web%20%7C%20Android-2f81f7?style=flat-square" alt="platform">
   <img src="https://img.shields.io/badge/build-none-8957e5?style=flat-square" alt="no build step">
-  <img src="https://img.shields.io/badge/tests-266%20checks-3da639?style=flat-square" alt="tests">
-  <img src="https://img.shields.io/badge/offline-yes-3da639?style=flat-square" alt="offline">
+  <img src="https://img.shields.io/badge/tests-336%20checks-3da639?style=flat-square" alt="tests">
+  <img src="https://img.shields.io/badge/offline-core-3da639?style=flat-square" alt="offline core">
 </p>
 
 <p align="center">
   把北京交通大学校园做成一张可以旋转、缩放、逐波防守的低多边形 3D 战场。<br>
-  纯前端 Three.js，零构建步骤，可离线运行，浏览器与 Android 共用同一套代码。
+  网页端零构建的 Three.js 游戏；网页版可离线游玩，TapTap 商店 Android 版需登录并完成实名认证，随后同步成就。
 </p>
 
 <p align="center">
@@ -26,6 +26,8 @@
   <a href="https://github.com/zhaopeinan/hongguoyuan-defense-3d/releases">下载 Android APK</a>
   &nbsp;·&nbsp;
   <a href="#快速开始">本地运行</a>
+  &nbsp;·&nbsp;
+  <a href="privacy.html">隐私政策</a>
 </p>
 
 ---
@@ -34,7 +36,7 @@
 
 **红果园保卫战**是一款同人性质的校园题材 3D 塔防游戏。你需要在思源楼前布置防线，抵挡十波从校门涌入的「期末周大军」：赶课身影、瞌睡幽灵、外卖车、论文堆、共享单车群、查重系统、航拍无人机、断网路由、校园广播、校园卡、雨伞精、快递堆、考试铃、晨跑风、选课系统、校车、共享充电宝……最后迎战终局 Boss「期末周」。
 
-游戏没有后端、没有构建流程、没有在线依赖。打开一个静态服务器就能玩，打包成 APK 后可以完全离线安装。
+游戏本体没有后端：打开一个静态服务器就能玩，打包成 APK 后不登录也能完全离线游玩。登录 TapTap 后才会连接 TapTap 登录与成就服务，把本机成就同步到账号。
 
 > 非北京交通大学官方产品。校园地标与角色均为风格化演绎，不含官方标识与真实人物。
 
@@ -43,6 +45,7 @@
 - **低多边形 3D 校园**：思源楼、明湖、图书馆、红果园、天佑会堂、银杏大道、逸夫楼、轨道实验室、校史馆、西操场等 28 张独立地图；秋 / 冬 / 春三季场景。
 - **7 种防御塔 × 2 个 Lv.3 分支**：银杏塔减速、信号塔点射、天佑钟塔范围震击、图书馆光环、食堂范围减速、体育场击退、实验室连锁电击。
 - **战役解锁节奏**：第 1 章开放 3 座基础塔，之后每 2 颗章节星解锁一座新塔；自由守卫 / 传说 / 无尽 / 挑战开放全部塔。
+- **TapTap 成就（可选）**：25 个普通成就已映射到 TapTap Achievement；登录后自动补报本机进度，未登录时不联网、进度只存本机。
 - **敌人逐章登场**：第 1 章只出现基础敌人，后续章节逐步加入迷雾怪、校园卡、快递堆、考试铃等，每波最多 2 种新敌人。
 - **5 位可移动英雄**：点到点移动、自动攻击、阻挡、死亡与复活、局内升级、主动技能、Lv.6 终极技能、熟练度与二选一天赋。
 - **30 个关卡**：5 章校园战役 + 25 个「校园传说」；每关独立地图、机制、3 星目标与 Boss 阶段。
@@ -90,14 +93,16 @@ python3 -m http.server 8123
 从 [Releases](https://github.com/zhaopeinan/hongguoyuan-defense-3d/releases) 下载最新 APK，或本地构建：
 
 ```bash
+# 可选：把 TapTap Client ID / Token 写入 android/local.properties（已在 gitignore）
 ./android/build_apk.sh
-adb install -r dist/HongguoyuanDefense-21.5.1.apk
+adb install -r dist/HongguoyuanDefense-21.8.0.apk
 ```
 
 - 包名 `com.hongguoyuan.defense3d`，`minSdk 24`，`targetSdk 36`，横屏全屏。
-- Android WebView + 自定义 `https://appassets.local` 资源服务，安装后完全离线。
-- 构建依赖：Android SDK build-tools 36.0.0、platforms/android-37.0、JDK 17（Android Studio JBR 即可）。无需 Gradle。
-- APK 使用本地自签名密钥；如要发布，请换成自己的签名。
+- Android WebView + 自定义 `https://appassets.local` 资源服务；网页版不登录时完全离线。
+- 构建：Gradle 9.6 + AGP 9.5.3 + TapSDK 4.11.3；Android SDK build-tools 36.0.0、platforms/android-37.0、JDK 17+（Android Studio JBR 即可）。
+- TapTap 凭据从 `android/local.properties` 读取，不进入 Git；缺失时 App 仍可离线构建与游玩，登录按钮会提示未配置。
+- APK 使用本地自签名密钥；签名 MD5 需与 TapTap 开发者中心一致（当前 `0fac8c491d3cdb2284806b461efcff13`）。如要换签名，需要同步更新后台与 Token。
 
 ## 操作
 
@@ -120,29 +125,33 @@ src/enemies.js        二十三种敌人模型、血条、治疗、减速抗性�
 src/heroes.js         英雄移动、攻击、技能、天赋与熟练度
 src/effects.js        粒子、光束、冲击波、投射物
 src/ui.js             DOM HUD、建造/升级面板、档案与结算
+src/tap.js            TapTap 成就映射、幂等同步与本地进度状态
 src/tuning.js         全部数值、路径、塔位、波次
 src/audio.js          预渲染音乐 + WebAudio 合成音效
 vendor/three.*        Three.js r187（本地）
-android/              WebView 壳、图标、签名与构建脚本
+android/              WebView 壳、Gradle + TapSDK、图标、签名与构建脚本
+privacy.html          可独立部署的隐私政策页
 scripts/              内容校验、进度测试、UI 审计、浏览器冒烟测试
 ```
 
 设计取舍：
 
-- **零构建**：原生 ES Modules + 本地 Three.js，克隆即可运行；也让 Android WebView 直接加载同一份资源。
+- **网页零构建**：原生 ES Modules + 本地 Three.js，克隆即可运行；Android WebView 直接加载同一份资源。Android 壳用 Gradle 构建并接入 TapSDK，网页端不需要构建。
 - **程序化资产**：模型、纹理与音效主体程序化生成；静态网格按材质合批，塔与敌人模型合并，阴影只保留给建筑、树木与塔位，显著降低移动端 draw call。
 - **自适应镜头**：根据窗口宽高比计算相机距离，横屏始终看到完整校园；竖屏浏览器提示横屏（APK 强制横屏）。
 - **不固定 16:9**：画布铺满屏幕，UI 读取 `env(safe-area-inset-*)`，适配刘海 / 挖孔与 20:9 宽屏。
+- **联网可选**：TapTap 商店 Android 版在进入游戏前需要 TapTap 登录与实名认证（防沉迷）；网页版保持离线可玩。
 
 ## 测试与质量
 
 ```bash
-npm run ci              # 语法、内容校验、进度测试、UI id 审计、资源审计
-npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，266 项检查）
+npm run ci              # 语法、内容校验、进度测试、UI id 审计、资源审计、TapTap 映射测试
+npm run ci -- --full    # 追加浏览器冒烟测试（3 种分辨率，336 项检查）
 ```
 
 - 内容校验覆盖 7 塔 / 14 分支、23 敌人、5 英雄、5 章、28 地图、25 传说、25 成就。
-- UI id 审计确保 180 个 DOM 绑定与 `index.html` 一致。
+- UI id 审计确保 217 个 DOM 绑定与 `index.html` 一致。
+- TapTap 单元测试覆盖 25 条成就映射、一次性 / 分步上报、幂等同步与多账号状态；浏览器冒烟用模拟桥验证登录、隐私弹窗、上报与退出。
 - 浏览器冒烟测试覆盖标题、战役、档案四栏、成就筛选、英雄详情与天赋、传说列表、记录页、建塔与波次结算。
 - Android 构建使用 `apksigner` 验签，`aapt2` 校验版本号、SDK 与权限。
 

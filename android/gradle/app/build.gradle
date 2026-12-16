@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application'
+}
+
+def tapProps = new Properties()
+def tapPropsFile = rootProject.file('../local.properties')
+if (tapPropsFile.exists()) {
+    tapPropsFile.withInputStream { tapProps.load(it) }
+}
+def tapClientId = tapProps.getProperty('taptap.clientId') ?: System.getenv('TAPTAP_CLIENT_ID') ?: ''
+def tapClientToken = tapProps.getProperty('taptap.clientToken') ?: System.getenv('TAPTAP_CLIENT_TOKEN') ?: ''
+
+android {
+    namespace 'com.hongguoyuan.defense3d'
+    compileSdk 37
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'com.hongguoyuan.defense3d'
+        minSdk 24
+        targetSdk 36
+        versionCode 283
+        versionName '21.8.0'
+        buildConfigField 'String', 'TAPTAP_CLIENT_ID', "\"${tapClientId}\""
+        buildConfigField 'String', 'TAPTAP_CLIENT_TOKEN', "\"${tapClientToken}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile '../../AndroidManifest.xml'
+            java.srcDirs = ['../../src']
+            res.srcDirs = ['../../res']
+            assets.srcDirs = ['../../assets']
+        }
+    }
+
+    signingConfigs {
+        release {
+            storeFile rootProject.file('../hongguoyuan-defense.keystore')
+            storePassword 'hongguoyuan'
+            keyAlias 'hongguoyuandefense'
+            keyPassword 'hongguoyuan'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        resources.excludes += ['META-INF/*.kotlin_module', 'META-INF/DEPENDENCIES', 'META-INF/LICENSE*', 'META-INF/NOTICE*']
+    }
+}
+
+dependencies {
+    implementation 'com.taptap.sdk:tap-core:4.11.3'
+    implementation 'com.taptap.sdk:tap-login:4.11.3'
+    implementation 'com.taptap.sdk:tap-achievement:4.11.3'
+    implementation 'com.taptap.sdk:tap-compliance:4.11.3'
+}

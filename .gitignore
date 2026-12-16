@@ -17,3 +17,11 @@ android/hongguoyuan-defense.keystore
 
 # Local Claude Code session state
 .claude/
+
+# TapTap credentials (never commit)
+android/local.properties
+
+# Gradle / Android Studio
+android/gradle/.gradle/
+android/gradle/build/
+android/gradle/app/build/

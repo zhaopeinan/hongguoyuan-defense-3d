@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '21.5.1',
+  version: '21.8.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1966,6 +1966,37 @@ export const ACHIEVEMENTS = [
   { id: 'nightmare_win', name: '噩梦幸存者', desc: '在噩梦难度通关一次', kind: 'nightmareWins', threshold: 1 },
   { id: 'all_stars', name: '校园全星', desc: '累计获得 15 颗章节星星', kind: 'totalStars', threshold: 15 },
 ];
+
+/** Current progress for an achievement kind, shared by the game and TapTap sync. */
+export function achievementValue(kind, meta) {
+  switch (kind) {
+    case 'heroesUsed':
+      return Object.keys(meta.heroesUsed || {}).length;
+    case 'towersUsed':
+      return Object.keys(meta.towersUsed || {}).length;
+    case 'mapsPlayed':
+      return Object.keys(meta.mapsPlayed || {}).length;
+    case 'legendStars':
+      return Object.values(meta.legendStars || {}).filter((value) => value > 0).length;
+    case 'totalStars':
+      return meta.stars || 0;
+    case 'dailyStreak': {
+      const completed = meta.challenges || {};
+      const cursor = new Date();
+      cursor.setHours(0, 0, 0, 0);
+      let streak = 0;
+      while (true) {
+        const key = `daily-${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+        if (!completed[key]) break;
+        streak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+    default:
+      return Number(meta.totals?.[kind]) || 0;
+  }
+}
 
 export const LEVEL_ELITES = {
   autumn: { wave: 8, name: '共享单车潮', groups: [{ type: 'bike', count: 6, gap: 0.8, delay: 2 }] },

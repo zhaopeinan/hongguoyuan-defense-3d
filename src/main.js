@@ -2,6 +2,7 @@ import * as THREE from '../vendor/three.module.js';
 import { buildWorld } from './world.js';
 import { Game } from './game.js';
 import { UI } from './ui.js';
+import { TapSync } from './tap.js';
 import { Sfx } from './audio.js';
 import { clamp, smoothstep } from './utils.js';
 import { loadSave } from './save.js';
@@ -63,6 +64,14 @@ sfx.loadMusicTracks?.({
 const game = new Game({ scene, camera, renderer, world, sfx, mobile, settings });
 const ui = new UI(game, sfx, settings);
 game.setUI(ui);
+const tap = new TapSync({
+  onChange: (status) => ui.refreshTapStatus(status),
+  toast: (message, type) => ui.toast(message, type),
+});
+ui.tap = tap;
+game.tap = tap;
+window.__TD_TAP__ = tap;
+tap.init();
 
 const cameraTarget = new THREE.Vector3(0.6, 0.35, 0.2);
 const gameplayDirection = new THREE.Vector3(0.08, 0.84, 0.54).normalize();
@@ -436,6 +445,11 @@ window.addEventListener('pagehide', () => game.saveCheckpoint());
 window.__TD_BACK__ = () => {
   const helpOpen = !document.getElementById('helpModal').classList.contains('hidden');
   const pauseOpen = !document.getElementById('pauseModal').classList.contains('hidden');
+  const challengeOpen = !document.getElementById('challengeModal').classList.contains('hidden');
+  if (challengeOpen) {
+    ui.closeChallenge();
+    return true;
+  }
   if (helpOpen) {
     ui.closeHelp();
     return true;
@@ -482,6 +496,7 @@ window.__TD__ = {
   game,
   sfx,
   ui,
+  tap,
   world,
   scene,
   camera,
@@ -557,5 +572,5 @@ window.__TD__ = {
       z: vector.z,
     };
   },
-  version: '21.5.1',
+  version: '21.8.0',
 };

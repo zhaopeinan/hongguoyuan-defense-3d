@@ -1,32 +1,42 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds the Android WebView wrapper and signs an installable APK.
-# Uses the Android SDK command-line tools; no Gradle project required.
+# Builds the Android WebView wrapper with Gradle + TapSDK and signs an
+# installable APK. The web game itself still has no build step.
+#
+# TapTap credentials live in android/local.properties (gitignored):
+#   taptap.clientId=...
+#   taptap.clientToken=...
+# Without them the app builds and stays fully offline; the in-game TapTap
+# login button reports "未配置 Client Token".
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 PROJECT="$(cd "$ROOT/.." && pwd)"
 SDK="${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}"
-BUILD_TOOLS="$SDK/build-tools/36.0.0"
-PLATFORM="$SDK/platforms/android-37.0/android.jar"
 JAVA_HOME_DEFAULT="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 export JAVA_HOME="${JAVA_HOME:-$JAVA_HOME_DEFAULT}"
+export ANDROID_HOME="${ANDROID_HOME:-$SDK}"
+export ANDROID_SDK_ROOT="${ANDROID_SDK_ROOT:-$SDK}"
 export PATH="$JAVA_HOME/bin:$PATH"
 
-for tool in "$BUILD_TOOLS/aapt2" "$BUILD_TOOLS/d8" "$BUILD_TOOLS/zipalign" \
-            "$BUILD_TOOLS/apksigner" "$PLATFORM"; do
-  if [ ! -e "$tool" ]; then
-    echo "Missing Android build dependency: $tool" >&2
-    exit 1
-  fi
-done
+if [ ! -x "$ROOT/gradle/gradlew" ]; then
+  echo "Missing Gradle wrapper: android/gradle/gradlew" >&2
+  exit 1
+fi
+chmod +x "$ROOT/gradle/gradlew"
 
-BUILD="$ROOT/build"
+if [ ! -f "$ROOT/local.properties" ]; then
+  echo "Warning: android/local.properties not found; TapTap login will be disabled." >&2
+else
+  if ! grep -q '^taptap.clientToken=.\+' "$ROOT/local.properties"; then
+    echo "Warning: taptap.clientToken is empty; TapTap login will be disabled." >&2
+  fi
+fi
+
 DIST="$PROJECT/dist"
-rm -rf "$BUILD"
-mkdir -p "$BUILD/res" "$BUILD/classes" "$BUILD/dex" "$DIST"
+BUILD="$ROOT/gradle/app/build"
 rm -rf "$ROOT/assets/game"
-mkdir -p "$ROOT/assets/game"
+mkdir -p "$ROOT/assets/game" "$DIST"
 
 echo "== generating launcher icons =="
 python3 "$ROOT/make_icons.py"
@@ -35,87 +45,54 @@ echo "== copying web game assets =="
 rsync -a --delete \
   --exclude .git \
   --exclude .claude \
+  --exclude .github \
   --exclude android \
   --exclude dist \
   --exclude node_modules \
   --exclude tools \
+  --exclude scripts \
+  --exclude docs \
   --exclude package.json \
   --exclude package-lock.json \
   --exclude README.md \
   --exclude ROADMAP.md \
-  --exclude ROADMAP-V3.md \
-  --exclude docs \
+  --exclude ITERATION-PLAN.md \
+  --exclude HEROES.md \
+  --exclude LEVELS.md \
+  --exclude CHANGELOG.md \
+  --exclude LICENSE \
   --exclude "*.md" \
   --exclude "*.pptx" \
+  --exclude changes.json \
+  --exclude package-selection.json \
+  --exclude platinum.json \
+  --exclude "*.keystore" \
   --exclude "assets/image/heroes/source" \
   --exclude "assets/image/source" \
   --exclude "assets/music/*.wav" \
-  --exclude scripts \
   --exclude icon-512.png \
   --exclude .DS_Store \
-  --exclude "*.keystore" \
   "$PROJECT"/ "$ROOT/assets/game/"
 rm -f "$ROOT/assets/game/assets/music/"*.wav
 
-echo "== compiling resources =="
-"$BUILD_TOOLS/aapt2" compile --dir "$ROOT/res" -o "$BUILD/res"
+echo "== building with Gradle (TapSDK 4.11.3) =="
+(cd "$ROOT/gradle" && ./gradlew :app:assembleRelease --no-daemon --console=plain)
 
-echo "== linking resources and assets =="
-"$BUILD_TOOLS/aapt2" link \
-  -o "$BUILD/app-unsigned.apk" \
-  -I "$PLATFORM" \
-  --manifest "$ROOT/AndroidManifest.xml" \
-  -A "$ROOT/assets" \
-  "$BUILD"/res/*.flat
-
-echo "== compiling Java =="
-javac \
-  -source 8 -target 8 \
-  -Xlint:-options \
-  -classpath "$PLATFORM" \
-  -d "$BUILD/classes" \
-  "$ROOT/src/com/hongguoyuan/defense3d/MainActivity.java"
-
-echo "== dexing =="
-"$BUILD_TOOLS/d8" \
-  --lib "$PLATFORM" \
-  --min-api 24 \
-  --output "$BUILD/dex" \
-  "$BUILD"/classes/com/hongguoyuan/defense3d/*.class
-
-echo "== adding classes.dex =="
-(cd "$BUILD/dex" && zip -q "$BUILD/app-unsigned.apk" classes.dex)
-
-# Pure-Java APK: no native libraries. TapTap treats a Java-only APK
-# as 64-bit compliant; fake .so markers only confuse ABI compatibility.
-
-echo "== aligning =="
-"$BUILD_TOOLS/zipalign" -f -p 4 \
-  "$BUILD/app-unsigned.apk" "$BUILD/app-aligned.apk"
-
-echo "== signing =="
-KEYSTORE="$ROOT/hongguoyuan-defense.keystore"
-if [ ! -f "$KEYSTORE" ]; then
-  keytool -genkeypair -v -noprompt \
-    -keystore "$KEYSTORE" \
-    -alias hongguoyuandefense \
-    -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass hongguoyuan -keypass hongguoyuan \
-    -dname "CN=Hongguoyuan Defense, OU=Game, O=BJTU Fan Game, L=Beijing, ST=Beijing, C=CN" \
-    >/dev/null
+VERSION="$(sed -n "s/.*versionName '\([^']*\)'.*/\1/p" "$ROOT/gradle/app/build.gradle" | head -1)"
+[ -n "$VERSION" ] || VERSION="21.7.0"
+VERSION_CODE="$(sed -n "s/.*versionCode \([0-9]*\).*/\1/p" "$ROOT/gradle/app/build.gradle" | head -1)"
+APK="$DIST/HongguoyuanDefense-$VERSION.apk"
+SOURCE_APK="$BUILD/outputs/apk/release/app-release.apk"
+if [ ! -f "$SOURCE_APK" ]; then
+  echo "Gradle did not produce $SOURCE_APK" >&2
+  exit 1
 fi
-
-APK="$DIST/HongguoyuanDefense-21.5.1.apk"
 rm -f "$APK" "$APK.idsig"
-"$BUILD_TOOLS/apksigner" sign \
-  --ks "$KEYSTORE" \
-  --ks-key-alias hongguoyuandefense \
-  --ks-pass pass:hongguoyuan \
-  --key-pass pass:hongguoyuan \
-  --out "$APK" \
-  "$BUILD/app-aligned.apk"
+cp "$SOURCE_APK" "$APK"
 
 echo "== verifying =="
+BUILD_TOOLS="$SDK/build-tools/36.0.0"
 "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK" | head -20
-"$BUILD_TOOLS/aapt2" dump badging "$APK" | head -6
+"$BUILD_TOOLS/aapt2" dump badging "$APK" | head -8
+echo "versionCode=$VERSION_CODE versionName=$VERSION"
 ls -lh "$APK"
