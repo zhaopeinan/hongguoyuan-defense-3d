@@ -86,19 +86,8 @@ echo "== dexing =="
 echo "== adding classes.dex =="
 (cd "$BUILD/dex" && zip -q "$BUILD/app-unsigned.apk" classes.dex)
 
-# Java-only APK: add small ABI marker libraries so TapTap and other stores
-# recognise the package as supporting arm64-v8a / armeabi-v7a / x86 / x86_64.
-# The libraries are never loaded; they only carry the ELF machine type.
-echo "== adding ABI markers =="
-for abi in arm64-v8a armeabi-v7a x86 x86_64; do
-  mkdir -p "$BUILD/lib/$abi"
-  cp "$BUILD_TOOLS/renderscript/lib/packaged/$abi/librsjni.so" "$BUILD/lib/$abi/libhgyabi.so"
-done
-(cd "$BUILD" && zip -q "$BUILD/app-unsigned.apk" \
-  lib/arm64-v8a/libhgyabi.so \
-  lib/armeabi-v7a/libhgyabi.so \
-  lib/x86/libhgyabi.so \
-  lib/x86_64/libhgyabi.so)
+# Pure-Java APK: no native libraries. TapTap treats a Java-only APK
+# as 64-bit compliant; fake .so markers only confuse ABI compatibility.
 
 echo "== aligning =="
 "$BUILD_TOOLS/zipalign" -f -p 4 \
@@ -116,7 +105,7 @@ if [ ! -f "$KEYSTORE" ]; then
     >/dev/null
 fi
 
-APK="$DIST/HongguoyuanDefense-21.5.0.apk"
+APK="$DIST/HongguoyuanDefense-21.5.1.apk"
 rm -f "$APK" "$APK.idsig"
 "$BUILD_TOOLS/apksigner" sign \
   --ks "$KEYSTORE" \
