@@ -1000,6 +1000,8 @@ function buildPowerBank() {
   return { group, anim: {} };
 }
 
+const TIP_ENEMIES = new Set(['medic', 'jammer', 'speaker', 'card', 'umbrella', 'bell', 'wind', 'ward']);
+
 const builders = {
   late: buildLateStudent,
   early: buildEarlyZombie,
@@ -1096,6 +1098,13 @@ export class Enemy {
     if (typeId === 'ward' && !this.game.wardHintShown) {
       this.game.wardHintShown = true;
       this.game.ui?.toast('选课系统正在减伤周围敌人 · 优先击破', 'warn');
+    }
+    if (!this.game.tutorial && !TIP_ENEMIES.has(typeId) && !this.type.boss) {
+      if (!this.game.seenEnemyTypes) this.game.seenEnemyTypes = new Set();
+      if (!this.game.seenEnemyTypes.has(typeId)) {
+        this.game.seenEnemyTypes.add(typeId);
+        this.game.ui?.toast(`新敌人 · ${this.type.name}：${this.type.blurb}`, 'info');
+      }
     }
 
     this.container = new THREE.Group();

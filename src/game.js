@@ -1,5 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
-import { ACHIEVEMENTS, CHAPTERS, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TOWER_UNLOCK_STARS, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
+import { ACHIEVEMENTS, CHAPTERS, CHAPTER_ENEMY_POOLS, ENEMY_PACING_FALLBACK, ENEMY_TYPES, GAME, HERO_MASTERY_XP, LEGENDS, LEVEL_ELITES, LEVEL_OBJECTIVES, LEVEL_WAVE_PROFILES, MAPS, TOWER_TYPES, TOWER_UNLOCK_STARS, TUTORIAL_WAVES, WAVES, DIFFICULTIES } from './tuning.js';
 import { Tower } from './towers.js';
 import { Enemy } from './enemies.js';
 import { Hero } from './heroes.js';
@@ -257,6 +257,18 @@ export class Game {
         wave.tag = `${elite.name} · ${wave.tag}`;
       }
     }
+    const chapter = CHAPTERS.find((item) => item.id === levelKey);
+    const pool = chapter ? new Set(CHAPTER_ENEMY_POOLS[chapter.id] || []) : null;
+    if (pool) {
+      for (const wave of waves) {
+        wave.groups = wave.groups.map((group) => {
+          if (pool.has(group.type) || ENEMY_TYPES[group.type]?.boss || group.type === 'boss') return group;
+          const candidates = ENEMY_PACING_FALLBACK[group.type] || ['late'];
+          const type = candidates.find((candidate) => pool.has(candidate)) || 'late';
+          return { ...group, type };
+        });
+      }
+    }
     return waves;
   }
 
@@ -377,6 +389,7 @@ export class Game {
         (id) => !this.towerLockActive || this.metaStars >= (TOWER_UNLOCK_STARS[id] || 0),
       ),
     );
+    this.seenEnemyTypes = new Set();
     this.newRecord = false;
     this.bestRecord = null;
     this.medicHintShown = false;

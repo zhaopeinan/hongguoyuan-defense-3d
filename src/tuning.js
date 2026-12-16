@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '21.1.0',
+  version: '21.2.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -1595,6 +1595,7 @@ export const WAVES = [
     bonus: 70,
     groups: [
       { type: 'train', count: 6, gap: 1.0, delay: 0 },
+      { type: 'bike', count: 4, gap: 1.1, delay: 2 },
       { type: 'late', count: 4, gap: 0.9, delay: 4 },
       { type: 'early', count: 4, gap: 0.8, delay: 5 },
     ],
@@ -1618,8 +1619,6 @@ export const WAVES = [
     groups: [
       { type: 'smog', count: 4, gap: 1.8, delay: 0 },
       { type: 'card', count: 3, gap: 1.1, delay: 4 },
-      { type: 'powerbank', count: 4, gap: 0.7, delay: 6 },
-      { type: 'bike', count: 4, gap: 1.2, delay: 5 },
       { type: 'train', count: 8, gap: 0.9, delay: 3 },
       { type: 'early', count: 4, gap: 0.8, delay: 2 },
     ],
@@ -1632,6 +1631,7 @@ export const WAVES = [
     groups: [
       { type: 'paper', count: 5, gap: 1.9, delay: 0 },
       { type: 'drone', count: 2, gap: 1.4, delay: 2 },
+      { type: 'powerbank', count: 4, gap: 0.7, delay: 5 },
       { type: 'jammer', count: 1, gap: 1, delay: 7 },
       { type: 'bell', count: 1, gap: 1, delay: 4 },
       { type: 'smog', count: 4, gap: 1.5, delay: 5 },
@@ -1875,6 +1875,33 @@ export const LEVEL_OBJECTIVES = {
     { type: 'hp', value: 15, text: '耐久不低于 15' },
     { type: 'noSell', text: '不出售任何防御塔' },
   ],
+};
+
+// Campaign enemy pacing: each chapter widens the pool by a few types.
+export const CHAPTER_ENEMY_POOLS = {
+  autumn: ['late', 'early', 'train', 'paper', 'bike'],
+  winter: ['late', 'early', 'train', 'paper', 'bike', 'smog', 'card'],
+  spring: ['late', 'early', 'train', 'paper', 'bike', 'smog', 'card', 'powerbank', 'umbrella', 'drone', 'delivery'],
+  orchard: ['late', 'early', 'train', 'paper', 'bike', 'smog', 'card', 'powerbank', 'umbrella', 'drone', 'delivery', 'jammer', 'speaker', 'parcel'],
+  hall: ['late', 'early', 'train', 'paper', 'bike', 'smog', 'card', 'powerbank', 'umbrella', 'drone', 'delivery', 'jammer', 'speaker', 'parcel', 'bell', 'medic', 'plagiarism', 'bus'],
+};
+
+export const ENEMY_PACING_FALLBACK = {
+  smog: ['early', 'paper'],
+  card: ['late', 'early'],
+  powerbank: ['train', 'late'],
+  umbrella: ['late', 'paper'],
+  drone: ['early', 'paper'],
+  delivery: ['train', 'late'],
+  jammer: ['paper', 'early'],
+  speaker: ['paper', 'early'],
+  parcel: ['train', 'paper'],
+  bell: ['smog', 'paper', 'early'],
+  medic: ['paper', 'early'],
+  plagiarism: ['paper', 'early'],
+  bus: ['train', 'paper'],
+  ward: ['paper', 'early'],
+  wind: ['early', 'late'],
 };
 
 export const LEVEL_WAVE_PROFILES = {

@@ -241,6 +241,11 @@ for (const viewport of viewports) {
   check('campaign starts with three towers', await page.evaluate(() => window.__TD__.game.availableTowerIds.size) === 3);
   check('campaign shows four locked tower cards', (await page.locator('#towerCards .tower-card.locked').count()) === 4);
   check('locked campaign tower cannot be built', await page.evaluate(() => window.__TD__.game.buildAt(0, 'library')) === false);
+  const chapterOneTypes = await page.evaluate(() => {
+    const pool = new Set(['late', 'early', 'train', 'paper', 'bike', 'boss']);
+    return window.__TD__.game.waves.flatMap((wave) => wave.groups.map((group) => group.type)).filter((type) => !pool.has(type));
+  });
+  check('chapter 1 uses the starter enemy pool', chapterOneTypes.length === 0, chapterOneTypes.join(','));
 
   // Short gameplay run: build three towers, clear wave 1.
   await page.evaluate(() => window.__TD__.start());
