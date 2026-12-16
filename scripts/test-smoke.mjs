@@ -126,6 +126,7 @@ for (const viewport of viewports) {
   check('campaign has tutorial entry', await visible('#tutorialBtn'));
   check('campaign free maps show thumbnails', (await page.locator('#freeMapButtons .free-map-thumb .gallery-map').count()) === FREE_MAP_IDS.length);
   check('campaign threat thumbnails', await page.locator('#campaignDetail .threat-thumb').evaluateAll((imgs) => imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0)));
+  check('campaign shows next chapter star hint', (await page.locator('#campaignDetail').innerText()).includes('解锁下一章'));
 
   // Archive opened from campaign: one panel only, then back to campaign.
   await page.click('#archiveBtn');

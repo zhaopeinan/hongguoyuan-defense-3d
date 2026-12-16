@@ -1838,10 +1838,15 @@ export class UI {
     const goals = (LEVEL_OBJECTIVES[chapter.id] || []).slice(1).map((objective) => objective.text).join(' · ');
     const record = meta.records?.[chapter.id];
     const recordText = record ? `最佳 ★${record.stars} · ${formatTime(record.time)}` : '暂无通关记录';
+    const nextChapter = CHAPTERS[CHAPTERS.findIndex((item) => item.id === chapter.id) + 1];
+    const nextNeed = nextChapter ? Math.max(0, nextChapter.unlockStars - meta.stars) : 0;
+    const paceNote = nextChapter
+      ? nextNeed > 0 ? `再拿 ${nextNeed}★ 解锁下一章` : '下一章已解锁'
+      : '通关本章完成校园战役';
     this.el.campaignDetail.innerHTML = `<div class="campaign-detail-copy">
       <b>${chapter.name} · ${chapter.subtitle}</b>
       <span>${mapName} · ${difficulty}难度 · ${stars > 0 ? `★${stars}` : '未通关'} · ${recordText}</span>
-      <small>${goals}</small>
+      <small>${goals} · ${paceNote}</small>
       <div class="campaign-threats"><b>敌情</b>${this.threatTypes(chapter.id, chapter.finalBoss || 'boss').map((type) => `<span class="legend-threat-chip"><img class="threat-thumb" src="assets/image/thumbs/enemy-${type}.png" alt=""><em>${ENEMY_TYPES[type]?.name || type}</em></span>`).join('')}</div>
     </div>
     <div class="campaign-mini-wrap">${this.renderMiniMap(chapter.mapId)}</div>
@@ -2461,6 +2466,8 @@ export class UI {
       const meta = loadMeta();
       if (next && meta.stars >= next.unlockStars) {
         this.nextResultTarget = { kind: 'chapter', id: next.id, name: next.name };
+      } else if (next) {
+        this.el.resultSub.textContent += ` · 再拿 ${next.unlockStars - meta.stars}★ 解锁下一章`;
       }
     } else if (won && this.game.level && !this.game.challenge) {
       const index = LEGENDS.findIndex((level) => level.id === this.game.levelId);
