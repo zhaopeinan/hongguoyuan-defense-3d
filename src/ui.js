@@ -827,6 +827,7 @@ export class UI {
       const chapter = CHAPTERS.find((item) => item.id === button.dataset.campaignNode);
       if (!chapter) return;
       this.sfx.click();
+      this.campaignManualPick = true;
       this.selectedCampaignId = chapter.id;
       this.renderCampaign();
     });
@@ -1024,6 +1025,7 @@ export class UI {
   openCampaign() {
     this.setCampaignUnder(false);
     this.refreshHeroLabels();
+    this.campaignManualPick = false;
     this.renderCampaign();
     this.el.campaignModal.classList.remove('hidden');
     this.resetModalScroll('campaignModal');
@@ -1735,9 +1737,15 @@ export class UI {
       orchard: [60, 36],
       hall: [78, 22],
     };
-    const selected = CHAPTERS.find((chapter) => chapter.id === this.selectedCampaignId)
-      || CHAPTERS.find((chapter) => meta.stars >= chapter.unlockStars && (meta.chapterStars[chapter.id] || 0) < 3)
-      || CHAPTERS[0];
+    const unlockedChapters = CHAPTERS.filter((chapter) => meta.stars >= chapter.unlockStars);
+    const stored = CHAPTERS.find((chapter) => chapter.id === this.selectedCampaignId);
+    const nextUnplayed = unlockedChapters.find((chapter) => !(meta.chapterStars[chapter.id] > 0));
+    const selected = (this.campaignManualPick && stored)
+      ? stored
+      : nextUnplayed
+        || stored
+        || unlockedChapters.find((chapter) => (meta.chapterStars[chapter.id] || 0) < 3)
+        || CHAPTERS[0];
     this.selectedCampaignId = selected.id;
     this.el.campaignNodes.innerHTML = CHAPTERS.map((chapter) => {
       const stars = meta.chapterStars[chapter.id] || 0;
@@ -1837,7 +1845,7 @@ export class UI {
       <div class="campaign-threats"><b>敌情</b>${this.threatTypes(chapter.id, chapter.finalBoss || 'boss').map((type) => `<span class="legend-threat-chip"><img class="threat-thumb" src="assets/image/thumbs/enemy-${type}.png" alt=""><em>${ENEMY_TYPES[type]?.name || type}</em></span>`).join('')}</div>
     </div>
     <div class="campaign-mini-wrap">${this.renderMiniMap(chapter.mapId)}</div>
-    <button type="button" class="mini-btn" data-start-campaign="${chapter.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '进入' : `需 ${chapter.unlockStars} ★`}</button>`;
+    <button type="button" class="mini-btn" data-start-campaign="${chapter.id}" ${unlocked ? '' : 'disabled'}>${unlocked ? '进入' : `还需 ${Math.max(0, chapter.unlockStars - meta.stars)} ★`}</button>`;
   }
 
   haptic(pattern = 12) {

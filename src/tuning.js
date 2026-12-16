@@ -3,7 +3,7 @@
 export const GAME = {
   title: '红果园保卫战',
   subtitle: '红果园 · 3D 校园塔防',
-  version: '21.2.0',
+  version: '21.3.0',
   maxWaves: 10,
   startCoins: 240,
   coreHp: 20,
@@ -27,8 +27,8 @@ export const CHAPTERS = [
     subtitle: '明湖防线',
     theme: 'winter',
     mapId: 'minghu',
-    difficulty: 'hard',
-    unlockStars: 3,
+    difficulty: 'normal',
+    unlockStars: 2,
     reward: 3,
   },
   {
@@ -38,7 +38,7 @@ export const CHAPTERS = [
     theme: 'spring',
     mapId: 'library',
     difficulty: 'hard',
-    unlockStars: 6,
+    unlockStars: 4,
     reward: 4,
     finalBoss: 'graduation',
   },
@@ -48,8 +48,8 @@ export const CHAPTERS = [
     subtitle: '果林守望',
     theme: 'autumn',
     mapId: 'orchard',
-    difficulty: 'normal',
-    unlockStars: 9,
+    difficulty: 'hard',
+    unlockStars: 6,
     reward: 5,
   },
   {
@@ -59,7 +59,7 @@ export const CHAPTERS = [
     theme: 'spring',
     mapId: 'hall',
     difficulty: 'hard',
-    unlockStars: 12,
+    unlockStars: 8,
     reward: 6,
     finalBoss: 'delayTrain',
   },
@@ -70,10 +70,10 @@ export const TOWER_UNLOCK_STARS = {
   ginkgo: 0,
   signal: 0,
   bell: 0,
-  library: 3,
-  canteen: 6,
-  stadium: 9,
-  lab: 12,
+  library: 2,
+  canteen: 4,
+  stadium: 6,
+  lab: 8,
 };
 
 export const DIFFICULTIES = {

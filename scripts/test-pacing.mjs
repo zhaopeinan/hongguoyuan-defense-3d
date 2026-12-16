@@ -21,6 +21,7 @@ check('campaign starts with three starter towers', starter.length === 3, starter
 
 const chapterStars = CHAPTERS.map((chapter) => chapter.unlockStars);
 check('chapter star gates ascend', chapterStars.every((value, index) => index === 0 || value > chapterStars[index - 1]), chapterStars.join(','));
+check('chapters do not require perfect clears', chapterStars.at(-1) <= (CHAPTERS.length - 1) * 2, chapterStars.join(','));
 const unlockStars = [...new Set(Object.values(TOWER_UNLOCK_STARS))].sort((a, b) => a - b);
 check('tower unlocks line up with chapter gates', chapterStars.slice(1).every((stars) => unlockStars.includes(stars)), `chapters=${chapterStars.join(',')} towers=${unlockStars.join(',')}`);
 
